@@ -5,6 +5,8 @@
  * tests/unit/admin-i18n.test.ts lists admin texts that still lack an entry.
  */
 export const adminEn: Record<string, string> = {
+  veces: "times",
+  vez: "time",
   "% de media": "% average",
   "% de ocupación": "% occupancy",
   "% de ocupación,": "% occupancy,",
