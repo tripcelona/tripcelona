@@ -1,4 +1,13 @@
-import { CalendarPlus, Clock, ExternalLink, Gauge, MapPin, Pencil } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarPlus,
+  Clock,
+  ExternalLink,
+  Gauge,
+  MapPin,
+  Pencil,
+} from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -23,6 +32,7 @@ import {
   addTourImage,
   cancelDepartureAction,
   createDeparture,
+  moveTourImage,
   removeTourImage,
   setTourCover,
   updateDeparture,
@@ -344,7 +354,7 @@ export default async function TourEdit({
           <Panel
             title="Fotos"
             id="fotos"
-            description="La primera foto es la principal: sale en la tarjeta y arriba de la ficha."
+            description="La primera foto es la principal: sale en la tarjeta y arriba de la ficha. Usa las flechas para cambiar el orden en que salen en la web."
           >
             {images && images.length > 0 ? (
               <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -362,13 +372,35 @@ export default async function TourEdit({
                             className="object-cover"
                           />
                         )}
-                        {i === 0 && (
-                          <span className="absolute top-2 left-2 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold shadow-xs">
-                            Principal
-                          </span>
-                        )}
+                        <span className="absolute top-2 left-2 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold shadow-xs">
+                          {i === 0 ? "Principal" : `${i + 1}`}
+                        </span>
                       </div>
                       <div className="flex flex-wrap gap-2">
+                        <form action={moveTourImage.bind(null, tour.id, img.id, -1)}>
+                          <Button
+                            type="submit"
+                            size="sm"
+                            variant="secondary"
+                            disabled={i === 0}
+                            aria-label={`Mover foto ${i + 1} antes`}
+                            title="Mover antes"
+                          >
+                            <ArrowLeft aria-hidden className="size-4" />
+                          </Button>
+                        </form>
+                        <form action={moveTourImage.bind(null, tour.id, img.id, 1)}>
+                          <Button
+                            type="submit"
+                            size="sm"
+                            variant="secondary"
+                            disabled={i === images.length - 1}
+                            aria-label={`Mover foto ${i + 1} después`}
+                            title="Mover después"
+                          >
+                            <ArrowRight aria-hidden className="size-4" />
+                          </Button>
+                        </form>
                         {i > 0 && (
                           <form action={setTourCover.bind(null, tour.id, img.id)}>
                             <Button type="submit" size="sm" variant="secondary">

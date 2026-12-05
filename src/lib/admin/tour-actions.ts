@@ -358,3 +358,37 @@ export async function setTourCover(tourId: string, imageId: string) {
   updateTag(TOURS_TAG);
   backWith(back, { ok: "foto_portada" });
 }
+
+/**
+ * Moves a photo one place earlier (-1) or later (+1) in the tour gallery.
+ * Renumbers every photo 0..n-1 so gaps or ties left by older edits disappear.
+ */
+export async function moveTourImage(tourId: string, imageId: string, dir: -1 | 1) {
+  const staff = await assertStaff("any");
+  const back = `/admin/excursiones/${tourId}#fotos`;
+  const db = await createClient();
+  const { data: rows, error: readError } = await db
+    .from("tour_images")
+    .select("id, sort_order")
+    .eq("tour_id", tourId)
+    .order("sort_order")
+    .order("id");
+  if (readError || !rows) backWith(back, { error: "No se pudo leer el orden de las fotos." });
+  const ids = rows.map((r) => r.id);
+  const from = ids.indexOf(imageId);
+  const to = from + dir;
+  if (from < 0 || to < 0 || to >= ids.length) backWith(back, { ok: "foto_orden" });
+  [ids[from], ids[to]] = [ids[to]!, ids[from]!];
+  for (const [i, id] of ids.entries()) {
+    if (rows.find((r) => r.id === id)?.sort_order === i) continue;
+    const { error } = await db
+      .from("tour_images")
+      .update({ sort_order: i })
+      .eq("id", id)
+      .eq("tour_id", tourId);
+    if (error) backWith(back, { error: `No se pudo cambiar el orden: ${error.message}` });
+  }
+  await audit(staff.id, "tour.image_move", "tour_images", imageId, { tourId, dir });
+  updateTag(TOURS_TAG);
+  backWith(back, { ok: "foto_orden" });
+}

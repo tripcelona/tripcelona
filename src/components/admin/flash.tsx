@@ -6,6 +6,7 @@ const MESSAGES: Record<string, string> = {
   foto_anadida: "Foto añadida.",
   foto_quitada: "Foto quitada de la excursión.",
   foto_portada: "Foto principal actualizada.",
+  foto_orden: "Orden de las fotos actualizado.",
   salida_cancelada: "Salida cancelada.",
   reenviado: "Email reenviado.",
   reembolsado: "Reserva reembolsada.",
