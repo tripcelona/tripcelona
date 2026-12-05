@@ -67,7 +67,7 @@ export default async function Activity({ searchParams }: PageProps<"/admin/activ
               </option>
             ))}
           </Select>
-          <Button type="submit" variant="secondary">
+          <Button type="submit" variant="secondary" className="h-11">
             Filtrar
           </Button>
         </form>

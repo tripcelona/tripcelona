@@ -184,7 +184,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
           icon={CalendarDays}
           label="Salidas en 30 días"
           value={soon?.length ?? 0}
-          hint={`${publishedTours ?? 0} excursiones publicadas`}
+          hint={`${publishedTours ?? 0} ${publishedTours === 1 ? "excursión publicada" : "excursiones publicadas"}`}
           href="/admin/excursiones"
         />
         <StatCard
@@ -212,7 +212,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
             icon={Inbox}
             label="Pendiente de responder"
             value={inbox.quotes + inbox.messages}
-            hint={`${inbox.quotes} presupuestos · ${inbox.messages} mensajes`}
+            hint={`${inbox.quotes} ${inbox.quotes === 1 ? "presupuesto" : "presupuestos"} · ${inbox.messages} ${inbox.messages === 1 ? "mensaje" : "mensajes"}`}
             href="/admin/solicitudes?estado=new"
           />
         )}

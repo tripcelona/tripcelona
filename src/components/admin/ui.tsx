@@ -6,10 +6,10 @@
  * metrics are recreated after the Untitled UI patterns with native markup,
  * so they render on the server. See THIRD_PARTY_NOTICES.md.
  */
-import { ChevronRight, HomeLine } from "@untitledui/icons";
+import { ArrowUpRight, ChevronRight, HomeLine } from "@untitledui/icons";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { BadgeWithDot } from "@/components/uui/base/badges/badges";
 import { cn } from "@/lib/cn";
 export { EmptyState } from "./empty-state";
@@ -62,6 +62,21 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
  * Page header: breadcrumbs, title, supporting text and actions over a
  * divider (Untitled UI "page header" / section header pattern).
  */
+/**
+ * The readable text of a title, for its breadcrumb. String(children) turned
+ * titles with a link inside ("Reserva <ref link>") into "[object Object]".
+ */
+function plainText(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(plainText).join("").replace(/\s+/g, " ").trim();
+  if (isValidElement<{ children?: ReactNode; reference?: string; label?: string }>(node)) {
+    const { children, reference, label } = node.props;
+    return children != null ? plainText(children) : (reference ?? label ?? "");
+  }
+  return "";
+}
+
 export function PageTitle({
   children,
   actions,
@@ -75,7 +90,7 @@ export function PageTitle({
   back?: { href: string; label: string };
   crumbs?: Crumb[];
 }) {
-  const trail = crumbs ?? (back ? [back, { label: String(children) }] : undefined);
+  const trail = crumbs ?? (back ? [back, { label: plainText(children) }] : undefined);
   return (
     <header className="mb-8">
       {trail && <Breadcrumbs items={trail} />}
@@ -262,14 +277,20 @@ export function StatCard({
 }) {
   const body = (
     <>
-      <div className="flex items-center gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-fg-tertiary ring-1 ring-secondary ring-inset">
+      <div className="flex items-start gap-2.5 sm:items-center sm:gap-3">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-fg-brand-primary ring-1 ring-brand ring-inset sm:size-8">
           <Icon aria-hidden className="size-4" />
         </span>
-        <span className="text-sm font-medium text-tertiary">{label}</span>
+        <span className="text-xs leading-5 font-medium text-tertiary sm:text-sm">{label}</span>
+        {href && (
+          <ArrowUpRight
+            aria-hidden
+            className="ml-auto hidden size-4 shrink-0 text-fg-quaternary transition-colors group-hover:text-fg-brand-primary sm:block"
+          />
+        )}
       </div>
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-2">
-        <span className="text-3xl leading-9 font-semibold tracking-[-0.03em] text-primary tabular-nums">
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-2 sm:mt-5">
+        <span className="text-2xl leading-8 font-semibold tracking-[-0.03em] text-primary tabular-nums sm:text-3xl sm:leading-9">
           {value}
         </span>
         {trend && (
@@ -285,14 +306,18 @@ export function StatCard({
           </span>
         )}
       </div>
-      {hint && <p className="mt-2 text-sm text-tertiary">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-tertiary sm:mt-2 sm:text-sm">{hint}</p>}
     </>
   );
-  const cls = "flex flex-col rounded-xl bg-primary p-5 ring-1 ring-secondary";
+  const cls =
+    "group flex flex-col rounded-xl bg-primary p-4 shadow-xs ring-1 ring-secondary sm:p-5";
   return href ? (
     <Link
       href={href}
-      className={cn(cls, "transition-colors hover:bg-secondary hover:ring-primary")}
+      className={cn(
+        cls,
+        "transition-[background-color,box-shadow] outline-focus-ring hover:bg-primary_hover hover:shadow-sm focus-visible:outline-2",
+      )}
     >
       {body}
     </Link>
@@ -302,7 +327,7 @@ export function StatCard({
 }
 
 export function StatGrid({ children }: { children: ReactNode }) {
-  return <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{children}</div>;
+  return <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{children}</div>;
 }
 
 type Tone = "neutral" | "brand" | "accent" | "success" | "danger";

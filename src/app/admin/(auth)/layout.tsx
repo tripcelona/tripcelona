@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AdminLanguageSwitch } from "@/components/admin/admin-language";
 import { SidebarBrand } from "@/components/admin/admin-nav";
 import { LoginCarousel, type Slide } from "@/components/admin/login-carousel";
 import { getPublishedTours } from "@/lib/tours/queries";
@@ -18,7 +19,10 @@ export default function AuthLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="grid min-h-dvh flex-1 bg-primary lg:grid-cols-2">
       <div className="flex flex-col px-4 py-8 md:px-8">
-        <SidebarBrand />
+        <div className="flex items-center justify-between gap-4">
+          <SidebarBrand />
+          <AdminLanguageSwitch />
+        </div>
         <main id="contenido" className="flex flex-1 items-center justify-center py-12">
           <div className="w-full max-w-90">{children}</div>
         </main>

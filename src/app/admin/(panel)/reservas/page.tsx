@@ -91,7 +91,7 @@ export default async function BookingsAdmin({ searchParams }: PageProps<"/admin/
             <option value="cancelled">Cancelada</option>
             <option value="refunded">Reembolsada</option>
           </Select>
-          <Button type="submit" variant="secondary">
+          <Button type="submit" variant="secondary" className="h-11">
             Filtrar
           </Button>
         </form>

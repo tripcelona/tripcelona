@@ -31,7 +31,11 @@ export default async function ReviewPoster() {
           Imprime con Ctrl+P / Cmd+P en A4. Pégalo en los asientos o enséñalo en la vuelta.
         </p>
       </div>
-      <section className="mx-auto flex max-w-[180mm] flex-col items-center gap-6 rounded-2xl border border-gray-200 bg-white p-10 text-center print:border-0">
+      <section
+        // The printed poster stays in its five languages whatever the admin language.
+        data-no-translate
+        className="mx-auto flex max-w-[180mm] flex-col items-center gap-6 rounded-2xl border border-gray-200 bg-white p-10 text-center print:border-0"
+      >
         <p className="text-3xl font-bold text-[#003882]">Tripcelona</p>
         <h1 className="text-4xl font-bold leading-tight">¿Te ha gustado la excursión?</h1>
         <p className="text-xl">Déjanos una reseña en Google. Solo 30 segundos.</p>
