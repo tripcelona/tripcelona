@@ -215,7 +215,9 @@ async function TourPageBody({
                   <InfoCard title={t("Antes de reservar")}>
                     <p className="mb-3 text-sm text-secondary">
                       <strong className="font-semibold text-primary">
-                        {t("Cancelación gratuita hasta 14 días antes del viaje (reembolso del 100 %).")}
+                        {t(
+                          "Cancelación gratuita hasta 14 días antes del viaje (reembolso del 100 %).",
+                        )}
                       </strong>{" "}
                       {t("A partir de entonces, no hay reembolso.")}
                     </p>

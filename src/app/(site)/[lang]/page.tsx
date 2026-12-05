@@ -39,7 +39,6 @@ const HERO_VIDEO = {
   mobile: library.heroVideo.mobile,
 };
 
-
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};

@@ -706,12 +706,14 @@ export const ca: Dictionary = {
   "Escribir una reseña": "Escriure una ressenya",
   "Reseña de Google": "Ressenya de Google",
   "{n} reseñas en Google": "{n} ressenyes a Google",
-  "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.": "Revisa bé el teu correu: t'hi enviarem el bitllet, que hauràs de mostrar el dia de l'excursió.",
-  "Cancelación gratuita hasta 14 días antes del viaje (reembolso del 100 %).": "Cancel·lació gratuïta fins a 14 dies abans del viatge (reemborsament del 100 %).",
+  "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.":
+    "Revisa bé el teu correu: t'hi enviarem el bitllet, que hauràs de mostrar el dia de l'excursió.",
+  "Cancelación gratuita hasta 14 días antes del viaje (reembolso del 100 %).":
+    "Cancel·lació gratuïta fins a 14 dies abans del viatge (reemborsament del 100 %).",
   "A partir de entonces, no hay reembolso.": "A partir d'aleshores, no hi ha reemborsament.",
-  "EXCELENTE": "EXCEL·LENT",
+  EXCELENTE: "EXCEL·LENT",
   "MUY BUENO": "MOLT BO",
-  "BUENO": "BO",
+  BUENO: "BO",
   "Basado en {n} reseñas": "Basat en {n} ressenyes",
   "Más reseñas de Google": "Més ressenyes de Google",
   "Reseñas destacadas": "Ressenyes destacades",

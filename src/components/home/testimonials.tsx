@@ -97,7 +97,8 @@ function ReviewCard({ review, inSlider = true }: { review: Review; inSlider?: bo
         )}
         <blockquote
           className={
-            "mt-4 text-md whitespace-pre-line text-secondary " + (open || !inSlider ? "" : "line-clamp-6")
+            "mt-4 text-md whitespace-pre-line text-secondary " +
+            (open || !inSlider ? "" : "line-clamp-6")
           }
         >
           {review.text}
