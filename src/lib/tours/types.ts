@@ -33,6 +33,7 @@ export type TourSummary = {
 };
 
 export type TourDetail = TourSummary & {
+  id: string;
   summary: string | null;
   description: import("@/lib/content/rich-text").RichDoc | null;
   highlights: string[];

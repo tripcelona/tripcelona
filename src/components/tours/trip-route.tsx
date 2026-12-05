@@ -168,13 +168,12 @@ export function TripRoute({ stops, fallback }: { stops: Stop[]; fallback: string
                       )}
                     </span>
                   ) : (
-                    <span className="relative inline-flex h-6 min-w-10 items-center justify-center rounded-full border border-secondary bg-primary px-2 font-mono text-[11px] font-medium text-tertiary tabular-nums transition-colors duration-500 group-data-reached/stop:border-brand-solid group-data-reached/stop:bg-brand-solid group-data-reached/stop:text-white motion-reduce:transition-none">
-                      <span className="sr-only">
-                        {t("Parada {i} de {n}", { i: row.index + 1, n: total })}
-                      </span>
-                      <span aria-hidden>
-                        {row.index + 1}/{total}
-                      </span>
+                    <span
+                      role="img"
+                      aria-label={t("Parada {i} de {n}", { i: row.index + 1, n: total })}
+                      className="relative inline-flex h-6 min-w-10 items-center justify-center rounded-full border border-secondary bg-primary px-2 font-mono text-[11px] font-medium text-tertiary tabular-nums transition-colors duration-500 group-data-reached/stop:border-brand-solid group-data-reached/stop:bg-brand-solid group-data-reached/stop:text-white motion-reduce:transition-none"
+                    >
+                      {row.index + 1}/{total}
                     </span>
                   )}
                 </span>

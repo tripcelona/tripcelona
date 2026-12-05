@@ -56,7 +56,7 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
   const price = next?.priceCents ?? tour.priceFromCents;
   const minutes = tour.durationMinutes ?? (next ? departureMinutes(next) : null);
   const meeting = tour.meetingPoint ?? site.meetingPoint;
-  const meetingShort = meeting.split(",")[0]?.trim() || meeting;
+  const meetingShort = meeting.split(/[,(]/)[0]?.trim() || meeting;
   const dateFmt = (opts: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...opts, timeZone: TZ }).format(new Date(next!.startsAt));
 

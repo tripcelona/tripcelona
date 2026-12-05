@@ -720,6 +720,18 @@ export const fr: Dictionary = {
   "Escribir una reseña": "Écrire un avis",
   "Reseña de Google": "Avis Google",
   "{n} reseñas en Google": "{n} avis sur Google",
+  "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.":
+    "Vérifiez bien votre e-mail : nous y enverrons votre billet, que vous devrez présenter le jour de l'excursion.",
+  "Cancelación gratuita hasta 14 días antes del viaje (reembolso del 100 %).":
+    "Annulation gratuite jusqu'à 14 jours avant le voyage (remboursement à 100 %).",
+  "A partir de entonces, no hay reembolso.": "Passé ce délai, aucun remboursement.",
+  EXCELENTE: "EXCELLENT",
+  "MUY BUENO": "TRÈS BIEN",
+  BUENO: "BIEN",
+  "Basado en {n} reseñas": "Basé sur {n} avis",
+  "Más reseñas de Google": "Plus d'avis Google",
+  "Reseñas destacadas": "Avis à la une",
+  "Lo que dicen de esta excursión en Google": "Ce que l'on dit de cette excursion sur Google",
   "Atención solo por WhatsApp (mensajes). No atendemos llamadas.":
     "Assistance uniquement par WhatsApp (messages). Nous ne prenons pas d'appels.",
   "¿Dudas? Escríbenos por WhatsApp: {phone}": "Des questions ? Écrivez-nous sur WhatsApp : {phone}",

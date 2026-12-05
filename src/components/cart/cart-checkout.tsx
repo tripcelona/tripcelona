@@ -96,7 +96,9 @@ export function CartCheckout({ provider }: { provider: PaymentProvider | "choice
             required
             defaultValue={values.email}
             error={errors.email ? t(errors.email) : undefined}
-            hint={t("Te enviaremos aquí la confirmación de cada excursión.")}
+            hint={t(
+              "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.",
+            )}
           />
         </FormCard>
         <FormCard title="Información adicional">

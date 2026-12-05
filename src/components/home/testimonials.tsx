@@ -1,13 +1,15 @@
 "use client";
 
 /*
- * Opinions carousel: a row of cards that scrolls with snap points and two
- * arrow buttons. Only real opinions approved in the admin are shown, and the
+ * Google reviews block: three highlighted reviews, then the "EXCELENTE"
+ * rating badge (average + count of our Google reviews), then a slider with
+ * the rest. Only real reviews approved in the admin are shown, and the
  * section does not render at all until there is at least one.
  */
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Review } from "@/lib/content/queries";
+import { pickFeatured } from "@/lib/content/reviews";
 import { useT } from "@/components/i18n/provider";
 import { SectionHeader } from "./sections";
 
@@ -22,12 +24,54 @@ function initials(name: string): string {
   return letters.join("") || "?";
 }
 
-function ReviewCard({ review }: { review: Review }) {
+/** Reviewer photo from Google, or their initials when there is none or it fails to load. */
+function Avatar({ name, src }: { name: string; src: string | null }) {
+  const [broken, setBroken] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  // An image that failed before React hydrated never fires onError: check it once mounted.
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) setBroken(true);
+  }, []);
+  if (src && !broken) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- tiny remote avatar, no optimisation needed
+      <img
+        ref={ref}
+        src={src}
+        alt=""
+        width={48}
+        height={48}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setBroken(true)}
+        className="size-12 shrink-0 rounded-full object-cover ring-1 ring-secondary"
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-primary text-sm font-semibold text-fg-brand-primary ring-1 ring-brand-200/60 ring-inset"
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+function ReviewCard({ review, inSlider = true }: { review: Review; inSlider?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const long = review.text.length > LONG;
+  // Highlighted cards always show the whole text; slider cards clamp long ones.
+  const long = inSlider && review.text.length > LONG;
   return (
-    <li className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
+    <li
+      className={
+        inSlider
+          ? "w-[85%] shrink-0 snap-start sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
+          : ""
+      }
+    >
       <figure className="flex h-full flex-col rounded-3xl bg-primary p-7 shadow-lg ring-1 ring-secondary ring-inset">
         <svg aria-hidden viewBox="0 0 32 24" className="h-6 w-8 text-brand-300" fill="currentColor">
           <path d="M0 24V14.4C0 6.4 4.5 1.3 12 0l1.6 3.2C9.7 4.5 8 7 7.8 10H13v14H0Zm19 0V14.4C19 6.4 23.5 1.3 31 0l1.6 3.2c-3.9 1.3-5.6 3.8-5.8 6.8H32v14H19Z" />
@@ -53,7 +97,8 @@ function ReviewCard({ review }: { review: Review }) {
         )}
         <blockquote
           className={
-            "mt-4 text-md whitespace-pre-line text-secondary " + (open ? "" : "line-clamp-6")
+            "mt-4 text-md whitespace-pre-line text-secondary " +
+            (open || !inSlider ? "" : "line-clamp-6")
           }
         >
           {review.text}
@@ -69,12 +114,7 @@ function ReviewCard({ review }: { review: Review }) {
           </button>
         )}
         <figcaption className="mt-auto flex items-center gap-3 pt-6">
-          <span
-            aria-hidden
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-primary text-sm font-semibold text-fg-brand-primary ring-1 ring-brand-200/60 ring-inset"
-          >
-            {initials(review.author)}
-          </span>
+          <Avatar name={review.author} src={review.avatarUrl} />
           <span>
             <span className="block font-semibold text-primary">{review.author}</span>
             <span className="flex items-center gap-1.5 text-sm text-tertiary">
@@ -117,8 +157,11 @@ export function Testimonials({
   reviews,
   reviewUrl,
   summary,
+  title,
 }: {
   locale?: string;
+  /** Section title; defaults to the general one used on the home page. */
+  title?: string;
   reviews: Review[];
   /** Average rating and review count shown on the Google Business Profile. */
   summary?: { rating: number; count: number };
@@ -139,6 +182,14 @@ export function Testimonials({
   const arrow =
     "flex size-12 items-center justify-center rounded-full bg-primary text-primary shadow-xs ring-1 ring-primary ring-inset transition hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 
+  const { featured, rest } = pickFeatured(reviews);
+  const label =
+    summary && summary.rating >= 4.5
+      ? t("EXCELENTE")
+      : summary && summary.rating >= 4
+        ? t("MUY BUENO")
+        : t("BUENO");
+
   return (
     <section
       aria-labelledby="opiniones-heading"
@@ -148,22 +199,66 @@ export function Testimonials({
         <SectionHeader
           id="opiniones-heading"
           eyebrow={t("Reseñas de Google")}
-          title={t("Lo que dicen de nosotros en Google Maps")}
-          action={
-            <div className="flex flex-wrap items-center gap-3">
-              {reviewUrl && (
-                <a
-                  href={reviewUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary shadow-xs ring-1 ring-primary ring-inset transition hover:bg-secondary"
-                >
-                  <GoogleG className="size-5" />
-                  {t("Escribir una reseña")}
-                </a>
-              )}
-              {reviews.length > 1 && (
-                <>
+          title={title ?? t("Lo que dicen de nosotros en Google Maps")}
+        />
+
+        <ul aria-label={t("Reseñas destacadas")} className="mt-10 grid gap-6 md:grid-cols-3">
+          {featured.map((r) => (
+            <ReviewCard key={r.id} review={r} inSlider={false} />
+          ))}
+        </ul>
+
+        {summary && summary.count > 0 && (
+          <div className="mx-auto mt-10 flex max-w-xl flex-col items-center gap-2 rounded-3xl bg-secondary px-6 py-7 text-center ring-1 ring-secondary ring-inset">
+            <p className="text-xl font-bold tracking-[0.12em] text-primary">{label}</p>
+            <p
+              className="flex gap-1"
+              role="img"
+              aria-label={t("{n} de 5 estrellas", {
+                n: summary.rating.toLocaleString(locale, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                }),
+              })}
+            >
+              {Array.from({ length: 5 }, (_, i) => (
+                <Star
+                  key={i}
+                  aria-hidden
+                  className={
+                    i < Math.round(summary.rating)
+                      ? "size-6 fill-[#fcb92c] text-[#fcb92c]"
+                      : "size-6 text-quaternary"
+                  }
+                />
+              ))}
+            </p>
+            <p className="text-md text-secondary">
+              {t("Basado en {n} reseñas", { n: summary.count })}
+            </p>
+            <span role="img" aria-label="Google" className="flex items-center gap-2">
+              <GoogleG className="size-6" />
+              <GoogleWord />
+            </span>
+            {reviewUrl && (
+              <a
+                href={reviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary shadow-xs ring-1 ring-primary ring-inset transition hover:bg-secondary"
+              >
+                {t("Escribir una reseña")}
+              </a>
+            )}
+          </div>
+        )}
+
+        {rest.length > 0 && (
+          <div className="mt-12">
+            <div className="flex items-center justify-between gap-4">
+              <h3 className="text-lg font-semibold text-primary">{t("Más reseñas de Google")}</h3>
+              {rest.length > 1 && (
+                <div className="flex gap-3">
                   <button
                     type="button"
                     aria-label={t("Opiniones anteriores")}
@@ -180,41 +275,45 @@ export function Testimonials({
                   >
                     <ChevronRight aria-hidden className="size-5" />
                   </button>
-                </>
+                </div>
               )}
             </div>
-          }
-        />
-        {summary && (
-          <p className="mt-6 flex flex-wrap items-center gap-2 text-md text-secondary">
-            <GoogleG className="size-5" />
-            <span className="font-semibold text-primary">
-              {summary.rating.toLocaleString(locale, {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              })}
-            </span>
-            <span className="flex gap-0.5" aria-hidden>
-              {Array.from({ length: 5 }, (_, i) => (
-                <Star key={i} className="size-4 fill-[#fcb92c] text-[#fcb92c]" />
+            <ul
+              ref={track}
+              tabIndex={0}
+              aria-label={t("Opiniones de clientes")}
+              className="mt-6 flex snap-x snap-mandatory items-stretch gap-6 overflow-x-auto scroll-smooth pb-6 [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+            >
+              {rest.map((r) => (
+                <ReviewCard key={r.id} review={r} />
               ))}
-            </span>
-            <span>{t("{n} reseñas en Google", { n: summary.count })}</span>
-          </p>
-        )}
-        {reviews.length > 0 && (
-          <ul
-            ref={track}
-            tabIndex={0}
-            aria-label={t("Opiniones de clientes")}
-            className="mt-10 flex snap-x snap-mandatory items-stretch gap-6 overflow-x-auto scroll-smooth pb-6 [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
-          >
-            {reviews.map((r) => (
-              <ReviewCard key={r.id} review={r} />
-            ))}
-          </ul>
+            </ul>
+          </div>
         )}
       </div>
     </section>
+  );
+}
+
+/** The "Google" wordmark in its four colours (SVG text, so it is decoration only). */
+function GoogleWord() {
+  const letters: [string, string][] = [
+    ["G", "#4285F4"],
+    ["o", "#EA4335"],
+    ["o", "#FBBC05"],
+    ["g", "#4285F4"],
+    ["l", "#34A853"],
+    ["e", "#EA4335"],
+  ];
+  return (
+    <svg aria-hidden viewBox="0 0 74 26" className="h-6 w-auto">
+      <text x="0" y="20" fontSize="22" fontWeight="600" fontFamily="Arial, Helvetica, sans-serif">
+        {letters.map(([l, c], i) => (
+          <tspan key={i} fill={c}>
+            {l}
+          </tspan>
+        ))}
+      </text>
+    </svg>
   );
 }

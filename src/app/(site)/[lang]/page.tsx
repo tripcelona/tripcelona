@@ -12,7 +12,7 @@ import {
 } from "@/components/home/landing";
 import { ContactSection } from "@/components/home/sections";
 import { Testimonials } from "@/components/home/testimonials";
-import { isGoogleReview } from "@/lib/content/reviews";
+import { isGoogleReview, ratingSummary, uniqueReviews } from "@/lib/content/reviews";
 import { getApprovedReviews, getPublishedFaqs } from "@/lib/content/queries";
 import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
@@ -38,12 +38,6 @@ const HERO_VIDEO = {
   poster: library.heroVideo.poster,
   mobile: library.heroVideo.mobile,
 };
-
-/**
- * Rating on the Google Business Profile, from Google's review summary email
- * (4 Dec 2026: 46 reviews, 45 five-star and 1 four-star). Update by hand.
- */
-const GOOGLE_RATING = { rating: 5.0, count: 46 };
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -143,9 +137,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         locale={locale}
       />
       <Testimonials
-        reviews={reviews.filter(isGoogleReview)}
+        reviews={uniqueReviews(reviews.filter(isGoogleReview))}
         reviewUrl={site.reviewUrl}
-        summary={GOOGLE_RATING}
+        summary={ratingSummary(reviews.filter(isGoogleReview))}
         locale={locale}
       />
       <HowItWorks title={home.stepsTitle} steps={home.steps} locale={locale} />

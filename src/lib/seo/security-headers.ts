@@ -60,7 +60,7 @@ export function securityHeaders(env: {
     `script-src ${src("'self'", "'unsafe-inline'", adScripts, vercel)}`,
     `style-src 'self' 'unsafe-inline'`,
     // OpenStreetMap tiles for route maps in tour descriptions (no API key).
-    `img-src ${src("'self'", "data:", "blob:", supabase, "https://tripcelona.com", "https://tile.openstreetmap.org", adImages, vercel)}`,
+    `img-src ${src("'self'", "data:", "blob:", supabase, "https://tripcelona.com", "https://tile.openstreetmap.org", "https://lh3.googleusercontent.com", adImages, vercel)}`,
     // Mixkit CDN serves the default free-license hero video.
     `media-src ${src("'self'", supabase, "https://assets.mixkit.co")}`,
     `font-src 'self' data:`,

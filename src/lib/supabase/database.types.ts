@@ -763,7 +763,9 @@ export type Database = {
       reviews: {
         Row: {
           author: string;
+          avatar_url: string | null;
           created_at: string;
+          featured: boolean;
           id: string;
           rating: number | null;
           source: string;
@@ -775,7 +777,9 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           author: string;
+          avatar_url?: string | null;
           created_at?: string;
+          featured?: boolean;
           id?: string;
           rating?: number | null;
           source: string;
@@ -786,7 +790,9 @@ export type Database = {
         };
         Update: {
           author?: string;
+          avatar_url?: string | null;
           created_at?: string;
+          featured?: boolean;
           id?: string;
           rating?: number | null;
           source?: string;

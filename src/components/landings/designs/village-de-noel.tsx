@@ -185,7 +185,7 @@ export function VillageDeNoel({ tour, locale, meetingPoint }: LandingProps) {
     : tour
       ? `/excursiones/${tour.slug}`
       : "/ofertas-de-viajes";
-  const meetingShort = meetingPoint.split(",")[0]?.trim() || meetingPoint;
+  const meetingShort = meetingPoint.split(/[,(]/)[0]?.trim() || meetingPoint;
   const banner = tour?.gallery?.[0] ?? tour?.image ?? null;
   const maxTravellers = Math.min(departure?.seatsLeft ?? 1, MAX_TRAVELLERS);
   const dayLabel = departure

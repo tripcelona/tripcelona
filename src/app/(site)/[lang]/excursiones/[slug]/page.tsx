@@ -15,7 +15,8 @@ import { PhotoCards } from "@/components/tours/photo-cards";
 import { TourHero, loraVariable, serif } from "@/components/tours/tour-hero";
 import { TripRoute } from "@/components/tours/trip-route";
 import { Testimonials } from "@/components/home/testimonials";
-import { isGoogleReview } from "@/lib/content/reviews";
+import { isGoogleReview, ratingSummary, uniqueReviews } from "@/lib/content/reviews";
+import { getSiteSettings } from "@/lib/settings";
 import { BADGES, PAYMENT_METHODS } from "@/lib/brand-assets";
 import { Reveal } from "@/components/motion/reveal";
 import { getApprovedReviews } from "@/lib/content/queries";
@@ -85,10 +86,12 @@ async function TourPageBody({
   const t = createT(locale);
   const tour = await getTourBySlug(slug, locale);
   if (!tour) notFound();
-  const [published, reviews] = await Promise.all([
+  const [published, reviews, settings] = await Promise.all([
     getPublishedTours(locale),
     getApprovedReviews().catch(() => []),
+    getSiteSettings(),
   ]);
+  const googleReviews = reviews.filter(isGoogleReview);
   const related = relatedTours(published, tour);
   const next = tour.departures.find((d) => d.status === "open") ?? null;
   // The cover is the hero photo; the rest become the "Qué vas a vivir" cards.
@@ -210,6 +213,14 @@ async function TourPageBody({
                     </a>
                   </InfoCard>
                   <InfoCard title={t("Antes de reservar")}>
+                    <p className="mb-3 text-sm text-secondary">
+                      <strong className="font-semibold text-primary">
+                        {t(
+                          "Cancelación gratuita hasta 14 días antes del viaje (reembolso del 100 %).",
+                        )}
+                      </strong>{" "}
+                      {t("A partir de entonces, no hay reembolso.")}
+                    </p>
                     <ul className="space-y-2 text-sm font-medium text-primary">
                       {[
                         [t("Política de cancelación"), "/politica-de-devoluciones"],
@@ -262,7 +273,13 @@ async function TourPageBody({
         </div>
       </div>
 
-      <Testimonials reviews={reviews.filter(isGoogleReview)} />
+      <Testimonials
+        reviews={uniqueReviews(googleReviews.filter((r) => r.tourId === tour.id))}
+        title={t("Lo que dicen de esta excursión en Google")}
+        summary={ratingSummary(googleReviews)}
+        reviewUrl={settings.reviewUrl}
+        locale={locale}
+      />
 
       {related.length > 0 && (
         <section

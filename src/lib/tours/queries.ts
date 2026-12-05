@@ -184,6 +184,7 @@ export async function getTourBySlug(
   const summary = toSummary(data as unknown as Parameters<typeof toSummary>[0], Date.now(), tr);
   return {
     ...summary,
+    id: data.id,
     summary: str(tr.summary, data.summary),
     description: tr.description
       ? sanitizeDoc(tr.description)

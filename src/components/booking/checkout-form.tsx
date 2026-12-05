@@ -101,7 +101,9 @@ export function CheckoutForm({
             required
             defaultValue={values.email}
             error={errors.email ? t(errors.email) : undefined}
-            hint={t("Te enviaremos aquí la confirmación.")}
+            hint={t(
+              "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.",
+            )}
           />
         </FormCard>
 
