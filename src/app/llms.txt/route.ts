@@ -19,7 +19,7 @@ export async function GET() {
     "> Tripcelona es una agencia de Barcelona que organiza excursiones de un día en grupo, en autocar, por Cataluña, el Pirineo y Aragón. Salidas los domingos desde Barcelona; también tours a medida para empresas y grupos.",
     "",
     `- Punto de salida: ${s.meetingPoint}`,
-    `- Teléfono / WhatsApp: ${s.phoneDisplay}`,
+    `- WhatsApp (solo mensajes, no atendemos llamadas): ${s.phoneDisplay} (https://wa.me/${s.phoneDisplay.replace(/\D/g, "")})`,
     ...(s.email ? [`- Email: ${s.email}`] : []),
     "- Idiomas de la web: español, inglés, francés, catalán e italiano",
     "",

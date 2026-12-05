@@ -732,4 +732,11 @@ export const fr: Dictionary = {
   "Más reseñas de Google": "Plus d'avis Google",
   "Reseñas destacadas": "Avis à la une",
   "Lo que dicen de esta excursión en Google": "Ce que l'on dit de cette excursion sur Google",
+  "Atención solo por WhatsApp (mensajes). No atendemos llamadas.":
+    "Assistance uniquement par WhatsApp (messages). Nous ne prenons pas d'appels.",
+  "¿Dudas? Escríbenos por WhatsApp: {phone}": "Des questions ? Écrivez-nous sur WhatsApp : {phone}",
+  "¿Dudas? Escríbenos por WhatsApp:": "Des questions ? Écrivez-nous sur WhatsApp :",
+  "Escríbenos por WhatsApp:": "Écrivez-nous sur WhatsApp :",
+  "Escríbenos por WhatsApp o por email para reservas y excursiones para grupos.":
+    "Écrivez-nous sur WhatsApp ou par email pour les réservations et les excursions de groupe.",
 };

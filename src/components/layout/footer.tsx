@@ -1,6 +1,7 @@
 import { CookieSettingsButton } from "@/components/tracking/tracking";
 import { BADGES, PAYMENT_METHODS } from "@/lib/brand-assets";
-import { ArrowUpRight, Mail, Phone } from "lucide-react";
+import { ArrowUpRight, Lock, Mail, ShieldCheck } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/icons";
 import Image from "next/image";
 import Link from "@/components/i18n/link";
 import { Logo } from "@/components/brand/logo";
@@ -12,7 +13,13 @@ import { getPublishedTours } from "@/lib/tours/queries";
 import { createT } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 
-/** Card brands the bank terminal accepts, shown as supplied by the owner. */
+/**
+ * Company identity shown in the footer trust block. The street address is the
+ * owner's private one and stays only on the Aviso legal page.
+ */
+const LEGAL_NAME = "Tripcelona S.L.";
+const LEGAL_NIF = "B05917125";
+
 /**
  * Light footer: brand block and a contact card on top, five link columns,
  * then a one-line legal band. Hairlines separate the three rows.
@@ -67,24 +74,29 @@ export async function Footer({ locale }: { locale: Locale }) {
           <div className="rounded-xl bg-secondary p-6 ring-1 ring-secondary ring-inset md:p-7">
             <h2 className="text-lg font-semibold tracking-tight">{t("¿Tienes alguna duda?")}</h2>
             <p className="mt-2 text-sm text-tertiary">
-              {t(
-                "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.",
-              )}
+              {t("¿Dudas? Escríbenos por WhatsApp: {phone}", { phone: site.whatsappDisplay })}
             </p>
             <a
-              href={site.email ? `mailto:${site.email}` : "/contactanos"}
+              href={site.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
               className={buttonClasses({ variant: "secondary", size: "lg" }, "mt-5 w-full")}
             >
-              <Mail aria-hidden className="size-5" />
-              {t("Escríbenos por email")}
+              <WhatsAppIcon />
+              {t("Escríbenos por WhatsApp")}
             </a>
-            <a
-              href={site.phoneHref}
-              className="mt-3 flex items-center justify-center gap-2 text-sm text-tertiary hover:text-primary"
-            >
-              <Phone aria-hidden className="size-4" />
-              {t("o llámanos al {phone}", { phone: site.phoneDisplay })}
-            </a>
+            <p className="mt-3 text-center text-xs text-tertiary">
+              {t("Atención solo por WhatsApp (mensajes). No atendemos llamadas.")}
+            </p>
+            {site.email && (
+              <a
+                href={`mailto:${site.email}`}
+                className="mt-2 flex items-center justify-center gap-2 text-sm text-tertiary hover:text-primary"
+              >
+                <Mail aria-hidden className="size-4" />
+                {site.email}
+              </a>
+            )}
           </div>
         </div>
 
@@ -105,21 +117,38 @@ export async function Footer({ locale }: { locale: Locale }) {
           ))}
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-secondary py-6 sm:flex-row sm:items-center sm:gap-5">
-          <p className="text-sm font-medium text-secondary">{t("Aceptamos")}</p>
-          <ul className="flex flex-wrap gap-2" aria-label={t("Tarjetas aceptadas")}>
-            {PAYMENT_METHODS.map((m) => (
-              <li key={m.name}>
-                <Image
-                  src={m.src}
-                  alt={m.name}
-                  width={72}
-                  height={45}
-                  className="h-8 w-auto rounded-md ring-1 ring-secondary ring-inset"
-                />
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-col gap-4 border-t border-secondary py-6 sm:flex-row sm:items-center sm:gap-6">
+          {/* Trust block: registered company + secure card payment. */}
+          <div
+            data-testid="legal-identity"
+            className="flex flex-col gap-3 rounded-xl bg-secondary px-4 py-3 ring-1 ring-secondary ring-inset sm:flex-row sm:items-center sm:gap-4"
+          >
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck aria-hidden className="size-5 shrink-0 text-brand-secondary" />
+              <div className="leading-tight">
+                <p className="text-sm font-semibold text-primary">
+                  {LEGAL_NAME} · {t("NIF")} {site.legal.nif ?? LEGAL_NIF}
+                </p>
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-tertiary">
+                  <Lock aria-hidden className="size-3" />
+                  {t("Pago seguro con tarjeta")}
+                </p>
+              </div>
+            </div>
+            <ul className="flex flex-wrap gap-1.5" aria-label={t("Tarjetas aceptadas")}>
+              {PAYMENT_METHODS.map((m) => (
+                <li key={m.name}>
+                  <Image
+                    src={m.src}
+                    alt={m.name}
+                    width={72}
+                    height={45}
+                    className="h-6 w-auto rounded ring-1 ring-secondary ring-inset"
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center sm:gap-5">
             <p className="text-sm font-medium text-secondary">{t("Reconocimientos")}</p>
             <ul
@@ -160,18 +189,6 @@ export async function Footer({ locale }: { locale: Locale }) {
               {" · "}
               <CookieSettingsButton />
             </p>
-            {/* LSSI-CE art. 10: holder, tax ID and address, from Admin > Ajustes > Datos legales. */}
-            {(site.legal.titular || site.legal.nif || site.legal.domicilio) && (
-              <p data-testid="legal-identity">
-                {[
-                  site.legal.titular,
-                  site.legal.nif && `${t("NIF")} ${site.legal.nif}`,
-                  site.legal.domicilio,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            )}
           </div>
           {socials.length > 0 && (
             <ul className="flex flex-wrap gap-4" aria-label={t("Redes sociales")}>

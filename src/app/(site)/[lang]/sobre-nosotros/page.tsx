@@ -9,7 +9,8 @@ import { Suspense } from "react";
 import { PhotoGallery, type GalleryPhoto } from "@/components/home/photo-gallery";
 import { SectionHeader } from "@/components/home/sections";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonClasses } from "@/components/ui/button";
+import { WhatsAppIcon } from "@/components/ui/icons";
 import { HeroIntro, Reveal } from "@/components/motion/reveal";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getPageBySlug } from "@/lib/content/queries";
@@ -276,9 +277,15 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
               <ButtonLink href="/crea-tu-tour" size="lg">
                 {t("Pedir presupuesto")}
               </ButtonLink>
-              <ButtonLink href={site.phoneHref} size="lg" variant="outline">
-                {site.phoneDisplay}
-              </ButtonLink>
+              <a
+                href={site.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClasses({ size: "lg", variant: "outline" })}
+              >
+                <WhatsAppIcon />
+                {t("Escríbenos por WhatsApp")}
+              </a>
             </div>
           </div>
         </div>

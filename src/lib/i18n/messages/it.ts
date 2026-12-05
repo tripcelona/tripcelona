@@ -721,4 +721,11 @@ export const it: Dictionary = {
   "Más reseñas de Google": "Altre recensioni Google",
   "Reseñas destacadas": "Recensioni in evidenza",
   "Lo que dicen de esta excursión en Google": "Cosa dicono di questa gita su Google",
+  "Atención solo por WhatsApp (mensajes). No atendemos llamadas.":
+    "Assistenza solo via WhatsApp (messaggi). Non rispondiamo alle chiamate.",
+  "¿Dudas? Escríbenos por WhatsApp: {phone}": "Domande? Scrivici su WhatsApp: {phone}",
+  "¿Dudas? Escríbenos por WhatsApp:": "Domande? Scrivici su WhatsApp:",
+  "Escríbenos por WhatsApp:": "Scrivici su WhatsApp:",
+  "Escríbenos por WhatsApp o por email para reservas y excursiones para grupos.":
+    "Scrivici su WhatsApp o via email per prenotazioni ed escursioni di gruppo.",
 };

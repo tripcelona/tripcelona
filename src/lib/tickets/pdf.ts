@@ -446,7 +446,7 @@ async function drawTicket(
 
   // Footer under the cards.
   const host = siteUrl().replace(/^https?:\/\//, "");
-  page.drawText(pdfSafe(`¿Dudas? ${site.phoneDisplay}  ·  ${host}`), {
+  page.drawText(pdfSafe(`¿Dudas? Escríbenos por WhatsApp: ${site.phoneDisplay}  ·  ${host}`), {
     x: CARD_X + 8,
     y: yOf(detTop + detH + 24),
     size: 9.5,

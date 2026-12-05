@@ -5,7 +5,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import type { NavLink } from "@/lib/site-content-shared";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { iconButtonClasses } from "@/components/ui/icon-button";
 import { useLocale, useT } from "@/components/i18n/provider";
@@ -125,19 +125,17 @@ export function MobileNav({
         </div>
         <div className="flex flex-col gap-2 border-t border-secondary p-6">
           <a
-            href={site.phoneHref}
-            className="flex items-center gap-2 py-2 font-medium text-brand-secondary"
-          >
-            <Phone size={18} aria-hidden /> {site.phoneDisplay}
-          </a>
-          <a
             href={site.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 py-2 font-medium text-whatsapp"
           >
-            <WhatsAppIcon /> WhatsApp
+            <WhatsAppIcon /> {t("Escríbenos por WhatsApp")}
           </a>
+          <p className="text-sm text-tertiary">
+            {site.phoneDisplay} ·{" "}
+            {t("Atención solo por WhatsApp (mensajes). No atendemos llamadas.")}
+          </p>
         </div>
       </dialog>
     </div>

@@ -13,7 +13,6 @@ import {
   CreditCard,
   MailCheck,
   MapPin,
-  Phone,
   ShieldCheck,
   UserCheck,
   Users,
@@ -25,6 +24,7 @@ import Link from "@/components/i18n/link";
 import { buttonClasses } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/motion/reveal";
+import { HeroVideo } from "@/components/home/hero-video";
 import { createT } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 import { destinations } from "@/lib/site";
@@ -100,10 +100,10 @@ const trust = [
  */
 const MOBILE_MEDIA = "(max-width: 767px)";
 
-type HeroVideo = {
+type HeroVideoProps = {
   src: string;
   poster: string;
-  mobile: { webm: string; mp4: string; poster: string };
+  mobile: { mp4: string; poster: string };
 };
 
 export function LandingHero({
@@ -116,7 +116,7 @@ export function LandingHero({
 }: {
   locale: Locale;
   /** Self-hosted background clip: landscape for desktop, vertical cut for phones. */
-  video?: HeroVideo;
+  video?: HeroVideoProps;
   next: NextTrip;
   fromCents: number | null;
   title: string;
@@ -136,25 +136,11 @@ export function LandingHero({
             <source media={MOBILE_MEDIA} srcSet={video.mobile.poster} />
             <img src={video.poster} alt="" className="absolute inset-0 size-full object-cover" />
           </picture>
-          {/* Tripcelona's own clip, self-hosted. The browser picks the first
-              matching source once, so phones get the vertical cut and desktop
-              never downloads it. */}
-          <video
-            className="absolute inset-0 size-full object-cover motion-reduce:hidden"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            data-no-motion
-          >
-            <source src={video.mobile.webm} type="video/webm" media={MOBILE_MEDIA} />
-            <source src={video.mobile.mp4} type="video/mp4" media={MOBILE_MEDIA} />
-            <source src={video.src} type="video/mp4" />
-          </video>
-          {/* A breath of the Tripcelona blue over the footage, between the clip
-              and the copy, so the white text sits on the brand tone. */}
-          <span className="absolute inset-0 bg-blue/15" />
+          {/* Tripcelona's own clip (IMG_7394), self-hosted; see HeroVideo. */}
+          <HeroVideo video={video} />
+          {/* Light Tripcelona navy (#003882 at 20 %) over the footage so the
+              white copy reads, without hiding the clip. */}
+          <span className="absolute inset-0 bg-[#003882]/20" />
         </div>
       ) : null}
       <div className="container-site grid min-h-[600px] items-end gap-10 pt-24 pb-14 md:min-h-[680px] md:pb-20 lg:grid-cols-[1.4fr_1fr]">
@@ -547,13 +533,16 @@ export function GroupsBanner({
             </Link>
             <a
               href={phoneHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${t("Escríbenos por WhatsApp")}: ${phoneDisplay}`}
               className={buttonClasses(
                 { size: "lg" },
                 "bg-white/10 text-white ring-white/30 backdrop-blur hover:bg-white/20",
               )}
             >
-              <Phone aria-hidden className="size-4" />
-              {phoneDisplay}
+              <WhatsAppIcon />
+              {t("Escríbenos por WhatsApp")}
             </a>
           </div>
         </div>
