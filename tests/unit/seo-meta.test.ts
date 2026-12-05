@@ -21,7 +21,7 @@ describe("pageMeta", () => {
       locale: "en_GB",
       title: "X | Tripcelona",
     });
-    expect(JSON.stringify(m.openGraph?.images)).toContain("hero-poster.jpg");
+    expect(JSON.stringify(m.openGraph?.images)).toContain("hero-poster-v3.jpg");
   });
 });
 

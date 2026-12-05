@@ -18,7 +18,7 @@ export function organizationJsonLd(s: SiteSettings): Json {
     name: site.name,
     url: siteUrl(),
     logo: `${siteUrl()}/brand/tripcelona-logo.png`,
-    image: `${siteUrl()}/video/hero-poster.jpg`,
+    image: `${siteUrl()}/video/hero-poster-v3.jpg`,
     description: site.tagline,
     telephone: s.phoneDisplay.replace(/\s/g, ""),
     ...(s.email ? { email: s.email } : {}),
