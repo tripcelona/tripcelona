@@ -1,6 +1,7 @@
 import { CookieSettingsButton } from "@/components/tracking/tracking";
 import { BADGES, PAYMENT_METHODS } from "@/lib/brand-assets";
-import { ArrowUpRight, Lock, Mail, Phone, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Lock, Mail, ShieldCheck } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/icons";
 import Image from "next/image";
 import Link from "@/components/i18n/link";
 import { Logo } from "@/components/brand/logo";
@@ -73,24 +74,29 @@ export async function Footer({ locale }: { locale: Locale }) {
           <div className="rounded-xl bg-secondary p-6 ring-1 ring-secondary ring-inset md:p-7">
             <h2 className="text-lg font-semibold tracking-tight">{t("¿Tienes alguna duda?")}</h2>
             <p className="mt-2 text-sm text-tertiary">
-              {t(
-                "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.",
-              )}
+              {t("¿Dudas? Escríbenos por WhatsApp: {phone}", { phone: site.whatsappDisplay })}
             </p>
             <a
-              href={site.email ? `mailto:${site.email}` : "/contactanos"}
+              href={site.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
               className={buttonClasses({ variant: "secondary", size: "lg" }, "mt-5 w-full")}
             >
-              <Mail aria-hidden className="size-5" />
-              {t("Escríbenos por email")}
+              <WhatsAppIcon />
+              {t("Escríbenos por WhatsApp")}
             </a>
-            <a
-              href={site.phoneHref}
-              className="mt-3 flex items-center justify-center gap-2 text-sm text-tertiary hover:text-primary"
-            >
-              <Phone aria-hidden className="size-4" />
-              {t("o llámanos al {phone}", { phone: site.phoneDisplay })}
-            </a>
+            <p className="mt-3 text-center text-xs text-tertiary">
+              {t("Atención solo por WhatsApp (mensajes). No atendemos llamadas.")}
+            </p>
+            {site.email && (
+              <a
+                href={`mailto:${site.email}`}
+                className="mt-2 flex items-center justify-center gap-2 text-sm text-tertiary hover:text-primary"
+              >
+                <Mail aria-hidden className="size-4" />
+                {site.email}
+              </a>
+            )}
           </div>
         </div>
 

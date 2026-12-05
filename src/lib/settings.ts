@@ -82,7 +82,8 @@ export function settingsFromRows(rows: { key: string; value: unknown }[]): SiteS
       : null;
   return {
     phoneDisplay: phone,
-    phoneHref: `tel:${digits(phone)}`,
+    // WhatsApp only, no calls (owner rule 2026-12-05): never a tel: link.
+    phoneHref: `https://wa.me/${digits(whatsapp).replace(/^\+/, "")}`,
     whatsappDisplay: whatsapp,
     whatsappHref: `https://wa.me/${digits(whatsapp).replace(/^\+/, "")}`,
     email: str("email"),
@@ -138,23 +139,20 @@ export function whatsappLink(settings: SiteSettings, message?: string): string {
     : settings.whatsappHref;
 }
 
-/** The only public page that shows the company's street address. */
-export const AVISO_LEGAL_SLUG = "aviso-legal";
-
 /**
- * Values for `[tripola dato="x"]` tokens in the legal pages. The street
- * address is the owner's private one, so it is only filled in on the Aviso
- * legal page (owner rule, 2026-12-05); other pages just say the city.
+ * Values for `[tripola dato="x"]` tokens in the legal pages. Tripcelona is an
+ * online agency and the site shows no street address anywhere, Aviso legal
+ * included (owner rule, 2026-12-05): the domicilio token only says the city.
+ * The number is WhatsApp only.
  */
-export function legalTokens(
-  s: SiteSettings,
-  { address = false }: { address?: boolean } = {},
-): Record<string, string> {
-  const t: Record<string, string> = { web: "tripcelona.com", telefono: s.phoneDisplay };
+export function legalTokens(s: SiteSettings): Record<string, string> {
+  const t: Record<string, string> = {
+    web: "tripcelona.com",
+    telefono: s.whatsappDisplay,
+  };
   if (s.email) t.email = s.email;
   if (s.legal.titular) t.titular = s.legal.titular;
   if (s.legal.nif) t.nif = s.legal.nif;
-  if (address && s.legal.domicilio) t.domicilio = s.legal.domicilio;
-  else t.domicilio = "Barcelona, España";
+  t.domicilio = "Barcelona"; // pages write "[domicilio], España"
   return t;
 }

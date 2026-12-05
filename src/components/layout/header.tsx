@@ -1,4 +1,4 @@
-import { ChevronDown, Phone } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import Link from "@/components/i18n/link";
 import { getSiteSettings } from "@/lib/settings";
@@ -81,22 +81,17 @@ export async function Header({ locale }: { locale: Locale }) {
 
         <div className="flex items-center justify-self-end gap-2">
           <a
-            href={site.phoneHref}
+            href={site.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
             className="hidden items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-tertiary whitespace-nowrap hover:bg-secondary hover:text-primary 2xl:flex"
           >
-            <Phone size={18} aria-hidden />
-            <span>{site.phoneDisplay}</span>
-          </a>
-          <a
-            href={site.phoneHref}
-            className={cn(action, "hidden md:inline-flex 2xl:hidden")}
-            aria-label={t("Llamar al {phone}", { phone: site.phoneDisplay })}
-          >
-            <Phone size={18} aria-hidden />
+            <WhatsAppIcon />
+            <span>{site.whatsappDisplay}</span>
           </a>
           <a
             href={site.whatsappHref}
-            className={action}
+            className={cn(action, "2xl:hidden")}
             aria-label={t("Escríbenos por WhatsApp")}
             target="_blank"
             rel="noopener noreferrer"

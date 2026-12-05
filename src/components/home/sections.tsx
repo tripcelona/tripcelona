@@ -5,7 +5,7 @@
  * CTA band. Built from scratch where the original block is PRO-only. Copy
  * only states facts already published on the site.
  */
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+import { MapPin, MessageCircle } from "lucide-react";
 import Link from "@/components/i18n/link";
 import type { ReactNode } from "react";
 import { FeaturedIcon } from "@/components/uui/foundations/featured-icon/featured-icon";
@@ -61,12 +61,11 @@ export function ContactSection({
 }) {
   const t = createT(locale);
   const items = [
-    { icon: Phone, title: t("Teléfono"), body: phoneDisplay, href: phoneHref },
     {
       icon: MessageCircle,
-      title: "WhatsApp",
-      body: t("Escríbenos por WhatsApp"),
-      href: whatsappHref,
+      title: t("Escríbenos por WhatsApp"),
+      body: `${phoneDisplay} · ${t("Atención solo por WhatsApp (mensajes). No atendemos llamadas.")}`,
+      href: whatsappHref || phoneHref,
     },
     {
       icon: MapPin,

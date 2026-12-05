@@ -13,7 +13,6 @@ import {
   CreditCard,
   MailCheck,
   MapPin,
-  Phone,
   ShieldCheck,
   UserCheck,
   Users,
@@ -534,13 +533,16 @@ export function GroupsBanner({
             </Link>
             <a
               href={phoneHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${t("Escríbenos por WhatsApp")}: ${phoneDisplay}`}
               className={buttonClasses(
                 { size: "lg" },
                 "bg-white/10 text-white ring-white/30 backdrop-blur hover:bg-white/20",
               )}
             >
-              <Phone aria-hidden className="size-4" />
-              {phoneDisplay}
+              <WhatsAppIcon />
+              {t("Escríbenos por WhatsApp")}
             </a>
           </div>
         </div>

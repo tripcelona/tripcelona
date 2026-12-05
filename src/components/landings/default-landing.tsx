@@ -78,7 +78,17 @@ export function DefaultLanding({
           </li>
           <li>
             <p className="font-semibold">{t("¿Dudas?")}</p>
-            <p className="text-tertiary">{phoneDisplay}</p>
+            <p className="text-tertiary">
+              {t("Escríbenos por WhatsApp:")}{" "}
+              <a
+                href={`https://wa.me/${phoneDisplay.replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-brand-secondary underline"
+              >
+                {phoneDisplay}
+              </a>
+            </p>
           </li>
         </ul>
         {tour && <TourCard tour={tour} locale={locale} departure={next} priority />}

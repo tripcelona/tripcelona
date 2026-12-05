@@ -22,7 +22,7 @@ describe("settingsFromRows", () => {
       { key: "whatsapp", value: "+34 699 00 00 00" },
       { key: "email", value: "  " },
     ]);
-    expect(s.phoneHref).toBe("tel:+34600112233");
+    expect(s.phoneHref).toBe("https://wa.me/34699000000");
     expect(s.whatsappHref).toBe("https://wa.me/34699000000");
     expect(s.email).toBeNull();
     expect(whatsappLink(s, "Hola y adiós")).toBe(
@@ -69,15 +69,17 @@ describe("legalTokens", () => {
     expect(t.nif).toBeUndefined();
   });
 
-  it("shows the street address only on the Aviso legal page", () => {
+  it("never shows the street address, only the city", () => {
     const s = settingsFromRows([
       { key: "legal_identity", value: { titular: "Empresa SL", domicilio: "Calle Falsa 1" } },
     ]);
-    expect(legalTokens(s).domicilio).toBe("Barcelona, España");
-    expect(legalTokens(s, { address: true }).domicilio).toBe("Calle Falsa 1");
-    expect(legalTokens(settingsFromRows([]), { address: true }).domicilio).toBe(
-      "Barcelona, España",
-    );
+    expect(legalTokens(s).domicilio).toBe("Barcelona");
+  });
+
+  it("sends the contact number to WhatsApp, never to a call", () => {
+    const s = settingsFromRows([{ key: "phone", value: "+34 600 11 22 33" }]);
+    expect(s.phoneHref).toBe("https://wa.me/34600112233");
+    expect(legalTokens(s).telefono).toBe("+34 600 11 22 33");
   });
 });
 

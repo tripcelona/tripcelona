@@ -19,9 +19,7 @@ export async function generateMetadata({
   const t = createT(lang);
   return pageMeta(lang, "/contactanos", {
     title: t("Contacto"),
-    description: t(
-      "Escríbenos, llámanos o envíanos un WhatsApp para reservas y excursiones para grupos.",
-    ),
+    description: t("Escríbenos por WhatsApp o por email para reservas y excursiones para grupos."),
   });
 }
 
@@ -55,14 +53,22 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         <aside className="space-y-6">
           <Illustration name="mail" className="aspect-[4/3] w-full max-w-[320px]" />
           <div>
-            <h2 className="text-display-sm">{t("Llámanos")}</h2>
-            <a href={s.phoneHref} className="mt-1 block font-semibold text-blue underline">
-              {s.phoneDisplay}
-            </a>
-          </div>
-          <div>
             <h2 className="text-display-sm">WhatsApp</h2>
-            <div className="mt-2">
+            <p className="mt-1">
+              {t("¿Dudas? Escríbenos por WhatsApp:")}{" "}
+              <a
+                href={s.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-blue underline"
+              >
+                {s.whatsappDisplay}
+              </a>
+            </p>
+            <p className="mt-1 text-sm text-tertiary">
+              {t("Atención solo por WhatsApp (mensajes). No atendemos llamadas.")}
+            </p>
+            <div className="mt-3">
               <WhatsAppCta
                 message="Hola Tripcelona, quiero información sobre vuestras excursiones."
                 label="Escríbenos por WhatsApp"
