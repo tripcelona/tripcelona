@@ -739,4 +739,6 @@ export const fr: Dictionary = {
   "Escríbenos por WhatsApp:": "Écrivez-nous sur WhatsApp :",
   "Escríbenos por WhatsApp o por email para reservas y excursiones para grupos.":
     "Écrivez-nous sur WhatsApp ou par email pour les réservations et les excursions de groupe.",
+  "Lo que nuestros clientes dicen de nosotros": "Ce que nos clients disent de nous",
+  "A base de {n} reseñas": "Sur la base de {n} avis",
 };

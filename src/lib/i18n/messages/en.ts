@@ -720,4 +720,6 @@ export const en: Dictionary = {
   "Escríbenos por WhatsApp:": "Message us on WhatsApp:",
   "Escríbenos por WhatsApp o por email para reservas y excursiones para grupos.":
     "Message us on WhatsApp or by email for bookings and group trips.",
+  "Lo que nuestros clientes dicen de nosotros": "What our customers say about us",
+  "A base de {n} reseñas": "Based on {n} reviews",
 };

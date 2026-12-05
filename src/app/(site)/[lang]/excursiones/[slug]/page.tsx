@@ -275,7 +275,6 @@ async function TourPageBody({
 
       <Testimonials
         reviews={uniqueReviews(googleReviews.filter((r) => r.tourId === tour.id))}
-        title={t("Lo que dicen de esta excursión en Google")}
         summary={ratingSummary(googleReviews)}
         reviewUrl={settings.reviewUrl}
         locale={locale}

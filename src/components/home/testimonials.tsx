@@ -1,9 +1,9 @@
 "use client";
 
 /*
- * Google reviews block: three highlighted reviews, then the "EXCELENTE"
- * rating badge (average + count of our Google reviews), then a slider with
- * the rest. Only real reviews approved in the admin are shown, and the
+ * Google reviews block: "Opiniones" title, five highlighted reviews in a
+ * slider, then the "EXCELENTE" rating badge (average + count of our Google
+ * reviews, Google wordmark), then a slider with the rest. Only real reviews approved in the admin are shown, and the
  * section does not render at all until there is at least one.
  */
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
@@ -11,7 +11,6 @@ import { useEffect, useRef, useState } from "react";
 import type { Review } from "@/lib/content/queries";
 import { pickFeatured } from "@/lib/content/reviews";
 import { useT } from "@/components/i18n/provider";
-import { SectionHeader } from "./sections";
 
 const LONG = 240;
 
@@ -170,10 +169,11 @@ export function Testimonials({
 }) {
   const t = useT();
   const track = useRef<HTMLUListElement>(null);
+  const featuredTrack = useRef<HTMLUListElement>(null);
   if (reviews.length === 0) return null;
 
-  const scrollBy = (dir: 1 | -1) => {
-    const el = track.current;
+  const scrollBy = (ref: React.RefObject<HTMLUListElement | null>, dir: 1 | -1) => {
+    const el = ref.current;
     if (!el) return;
     const card = el.querySelector("li")?.getBoundingClientRect().width ?? el.clientWidth;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -182,13 +182,15 @@ export function Testimonials({
   const arrow =
     "flex size-12 items-center justify-center rounded-full bg-primary text-primary shadow-xs ring-1 ring-primary ring-inset transition hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 
-  const { featured, rest } = pickFeatured(reviews);
+  const { featured, rest } = pickFeatured(reviews, 5);
   const label =
     summary && summary.rating >= 4.5
       ? t("EXCELENTE")
       : summary && summary.rating >= 4
         ? t("MUY BUENO")
         : t("BUENO");
+  // "A base de {n} reseñas" with the number in bold, in every language.
+  const [before, after] = t("A base de {n} reseñas", { n: "\u0000" }).split("\u0000");
 
   return (
     <section
@@ -196,56 +198,71 @@ export function Testimonials({
       className="border-t border-secondary py-16 md:py-24"
     >
       <div className="container-site">
-        <SectionHeader
-          id="opiniones-heading"
-          eyebrow={t("Reseñas de Google")}
-          title={title ?? t("Lo que dicen de nosotros en Google Maps")}
-        />
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-sm font-bold tracking-[0.2em] text-brand-secondary uppercase">
+            {t("Opiniones")}
+          </p>
+          <h2
+            id="opiniones-heading"
+            className="mt-4 text-3xl leading-[1.1] font-bold text-primary uppercase md:text-5xl md:leading-[1.1]"
+          >
+            {title ?? t("Lo que nuestros clientes dicen de nosotros")}
+          </h2>
+        </div>
 
-        <ul aria-label={t("Reseñas destacadas")} className="mt-10 grid gap-6 md:grid-cols-3">
-          {featured.map((r) => (
-            <ReviewCard key={r.id} review={r} inSlider={false} />
-          ))}
-        </ul>
+        <div className="mt-10 md:mt-14">
+          {featured.length > 1 && (
+            <div className="mb-4 hidden justify-end gap-3 md:flex">
+              <button
+                type="button"
+                aria-label={t("Opiniones anteriores")}
+                onClick={() => scrollBy(featuredTrack, -1)}
+                className={arrow}
+              >
+                <ChevronLeft aria-hidden className="size-5" />
+              </button>
+              <button
+                type="button"
+                aria-label={t("Más opiniones")}
+                onClick={() => scrollBy(featuredTrack, 1)}
+                className={arrow}
+              >
+                <ChevronRight aria-hidden className="size-5" />
+              </button>
+            </div>
+          )}
+          <ul
+            ref={featuredTrack}
+            tabIndex={0}
+            aria-label={t("Reseñas destacadas")}
+            className="flex snap-x snap-mandatory items-stretch gap-6 overflow-x-auto scroll-smooth pb-6 [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+          >
+            {featured.map((r) => (
+              <ReviewCard key={r.id} review={r} />
+            ))}
+          </ul>
+        </div>
 
         {summary && summary.count > 0 && (
-          <div className="mx-auto mt-10 flex max-w-xl flex-col items-center gap-2 rounded-3xl bg-secondary px-6 py-7 text-center ring-1 ring-secondary ring-inset">
-            <p className="text-xl font-bold tracking-[0.12em] text-primary">{label}</p>
-            <p
-              className="flex gap-1"
-              role="img"
-              aria-label={t("{n} de 5 estrellas", {
-                n: summary.rating.toLocaleString(locale, {
-                  minimumFractionDigits: 1,
-                  maximumFractionDigits: 1,
-                }),
-              })}
-            >
-              {Array.from({ length: 5 }, (_, i) => (
-                <Star
-                  key={i}
-                  aria-hidden
-                  className={
-                    i < Math.round(summary.rating)
-                      ? "size-6 fill-[#fcb92c] text-[#fcb92c]"
-                      : "size-6 text-quaternary"
-                  }
-                />
-              ))}
+          <div className="mx-auto mt-8 flex max-w-xl flex-col items-center gap-3 text-center">
+            <p className="text-3xl font-bold tracking-wide text-primary md:text-4xl">
+              {label}
             </p>
-            <p className="text-md text-secondary">
-              {t("Basado en {n} reseñas", { n: summary.count })}
+            <Stars rating={summary.rating} locale={locale} />
+            <p className="text-lg text-primary md:text-xl">
+              {before}
+              <strong className="font-bold">{summary.count}</strong>
+              {after}
             </p>
-            <span role="img" aria-label="Google" className="flex items-center gap-2">
-              <GoogleG className="size-6" />
-              <GoogleWord />
+            <span role="img" aria-label="Google" className="mt-1">
+              <GoogleWord className="h-10 md:h-12" />
             </span>
             {reviewUrl && (
               <a
                 href={reviewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary shadow-xs ring-1 ring-primary ring-inset transition hover:bg-secondary"
+                className="mt-3 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary shadow-xs ring-1 ring-primary ring-inset transition hover:bg-secondary"
               >
                 {t("Escribir una reseña")}
               </a>
@@ -262,7 +279,7 @@ export function Testimonials({
                   <button
                     type="button"
                     aria-label={t("Opiniones anteriores")}
-                    onClick={() => scrollBy(-1)}
+                    onClick={() => scrollBy(track, -1)}
                     className={arrow}
                   >
                     <ChevronLeft aria-hidden className="size-5" />
@@ -270,7 +287,7 @@ export function Testimonials({
                   <button
                     type="button"
                     aria-label={t("Más opiniones")}
-                    onClick={() => scrollBy(1)}
+                    onClick={() => scrollBy(track, 1)}
                     className={arrow}
                   >
                     <ChevronRight aria-hidden className="size-5" />
@@ -296,7 +313,7 @@ export function Testimonials({
 }
 
 /** The "Google" wordmark in its four colours (SVG text, so it is decoration only). */
-function GoogleWord() {
+function GoogleWord({ className = "h-6" }: { className?: string }) {
   const letters: [string, string][] = [
     ["G", "#4285F4"],
     ["o", "#EA4335"],
@@ -306,7 +323,7 @@ function GoogleWord() {
     ["e", "#EA4335"],
   ];
   return (
-    <svg aria-hidden viewBox="0 0 74 26" className="h-6 w-auto">
+    <svg aria-hidden viewBox="0 0 74 26" className={className + " w-auto"}>
       <text x="0" y="20" fontSize="22" fontWeight="600" fontFamily="Arial, Helvetica, sans-serif">
         {letters.map(([l, c], i) => (
           <tspan key={i} fill={c}>
@@ -315,5 +332,31 @@ function GoogleWord() {
         ))}
       </text>
     </svg>
+  );
+}
+
+/** Five stars filled to the rating, including a part-filled last star (4.6 -> 4 and 60 %). */
+function Stars({ rating, locale }: { rating: number; locale: string }) {
+  const t = useT();
+  return (
+    <p
+      className="flex gap-1"
+      role="img"
+      aria-label={t("{n} de 5 estrellas", {
+        n: rating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+      })}
+    >
+      {Array.from({ length: 5 }, (_, i) => {
+        const fill = Math.max(0, Math.min(1, rating - i));
+        return (
+          <span key={i} aria-hidden className="relative size-9 md:size-10">
+            <Star className="absolute inset-0 size-full fill-[#d4d4d4] text-[#d4d4d4]" />
+            <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+              <Star className="size-9 fill-[#fcb92c] text-[#fcb92c] md:size-10" />
+            </span>
+          </span>
+        );
+      })}
+    </p>
   );
 }
