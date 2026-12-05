@@ -816,12 +816,12 @@
     }
   },
   "heroVideo": {
-    "src": "/video/hero-1080-v2.mp4",
+    "src": "/video/hero-1080-v3.mp4",
     "mobile": {
-      "mp4": "/video/hero-mobile-720.mp4",
-      "poster": "/video/hero-mobile-poster.jpg"
+      "mp4": "/video/hero-mobile-720-v3.mp4",
+      "poster": "/video/hero-mobile-poster-v3.jpg"
     },
-    "poster": "/video/hero-poster.jpg",
+    "poster": "/video/hero-poster-v3.jpg",
     "title": "Costa Brava (Tripcelona)",
     "credit": {
       "author": "Tripcelona",

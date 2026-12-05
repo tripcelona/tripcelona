@@ -245,9 +245,7 @@ export function Testimonials({
 
         {summary && summary.count > 0 && (
           <div className="mx-auto mt-8 flex max-w-xl flex-col items-center gap-3 text-center">
-            <p className="text-3xl font-bold tracking-wide text-primary md:text-4xl">
-              {label}
-            </p>
+            <p className="text-3xl font-bold tracking-wide text-primary md:text-4xl">{label}</p>
             <Stars rating={summary.rating} locale={locale} />
             <p className="text-lg text-primary md:text-xl">
               {before}

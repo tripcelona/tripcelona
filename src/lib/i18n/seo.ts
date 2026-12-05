@@ -3,7 +3,7 @@ import { defaultLocale, localizePath, locales, ogLocales, type Locale } from "./
 
 const BRAND = "Tripcelona";
 /** Site-wide share image (1920×1080) for pages without a photo of their own. */
-export const DEFAULT_OG_IMAGE = "/video/hero-poster.jpg";
+export const DEFAULT_OG_IMAGE = "/video/hero-poster-v3.jpg";
 
 /** Canonical URL for this language plus hreflang links to every translation. */
 export function alternatesFor(path: string, locale: Locale) {
