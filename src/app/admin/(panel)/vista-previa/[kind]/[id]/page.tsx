@@ -43,7 +43,7 @@ export default async function Preview({ params }: PageProps<"/admin/vista-previa
     ({ title, status, content } = data);
     legal = data.kind === "legal";
   }
-  const tokens = legal ? legalTokens(await getSiteSettings(), { address: true }) : {};
+  const tokens = legal ? legalTokens(await getSiteSettings()) : {};
 
   return (
     <>

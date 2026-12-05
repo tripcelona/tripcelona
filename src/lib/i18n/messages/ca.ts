@@ -706,4 +706,11 @@ export const ca: Dictionary = {
   "Escribir una reseña": "Escriure una ressenya",
   "Reseña de Google": "Ressenya de Google",
   "{n} reseñas en Google": "{n} ressenyes a Google",
+  "Atención solo por WhatsApp (mensajes). No atendemos llamadas.":
+    "Atenció només per WhatsApp (missatges). No atenem trucades.",
+  "¿Dudas? Escríbenos por WhatsApp: {phone}": "Dubtes? Escriu-nos per WhatsApp: {phone}",
+  "¿Dudas? Escríbenos por WhatsApp:": "Dubtes? Escriu-nos per WhatsApp:",
+  "Escríbenos por WhatsApp:": "Escriu-nos per WhatsApp:",
+  "Escríbenos por WhatsApp o por email para reservas y excursiones para grupos.":
+    "Escriu-nos per WhatsApp o per correu per a reserves i excursions per a grups.",
 };

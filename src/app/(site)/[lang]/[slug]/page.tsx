@@ -7,7 +7,7 @@ import { RichText } from "@/components/content/rich-text";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getContentSlugs, getPageBySlug } from "@/lib/content/queries";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
-import { AVISO_LEGAL_SLUG, getSiteSettings, legalTokens } from "@/lib/settings";
+import { getSiteSettings, legalTokens } from "@/lib/settings";
 import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
 import { isLocale, localizePath } from "@/lib/i18n/config";
@@ -74,11 +74,7 @@ async function ContentPageBody({ params }: { params: PageProps<"/[lang]/[slug]">
         <RichText
           className="mt-6"
           doc={page.content}
-          tokens={
-            page.kind === "legal"
-              ? legalTokens(settings, { address: page.slug === AVISO_LEGAL_SLUG })
-              : {}
-          }
+          tokens={page.kind === "legal" ? legalTokens(settings) : {}}
         />
         {page.kind === "legal" && (
           <p className="mt-10 text-sm text-tertiary">

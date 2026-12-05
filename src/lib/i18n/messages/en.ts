@@ -701,4 +701,11 @@ export const en: Dictionary = {
   "Escribir una reseña": "Write a review",
   "Reseña de Google": "Google review",
   "{n} reseñas en Google": "{n} reviews on Google",
+  "Atención solo por WhatsApp (mensajes). No atendemos llamadas.":
+    "WhatsApp messages only. We don't take phone calls.",
+  "¿Dudas? Escríbenos por WhatsApp: {phone}": "Questions? Message us on WhatsApp: {phone}",
+  "¿Dudas? Escríbenos por WhatsApp:": "Questions? Message us on WhatsApp:",
+  "Escríbenos por WhatsApp:": "Message us on WhatsApp:",
+  "Escríbenos por WhatsApp o por email para reservas y excursiones para grupos.":
+    "Message us on WhatsApp or by email for bookings and group trips.",
 };

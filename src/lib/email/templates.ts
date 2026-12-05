@@ -45,7 +45,7 @@ export function layout(title: string, body: string): string {
 <tr><td style="background:#003882;color:#ffffff;padding:18px 24px;font-size:20px;font-weight:bold;border-radius:12px 12px 0 0">${site.name}</td></tr>
 <tr><td style="padding:24px;font-size:15px;line-height:1.5">${body}</td></tr>
 <tr><td style="padding:16px 24px;font-size:13px;color:#545e67;border-top:1px solid #e5eaee">
-¿Dudas? Llámanos al ${esc(site.phoneDisplay)} o escríbenos por WhatsApp: <a href="${site.whatsappHref}">${esc(site.phoneDisplay)}</a>
+¿Dudas? Escríbenos por WhatsApp: <a href="${site.whatsappHref}">${esc(site.phoneDisplay)}</a><br>Atención solo por WhatsApp (mensajes). No atendemos llamadas.
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -130,7 +130,7 @@ ${
     `Ver mi reserva: ${urls.booking}`,
     `Añadir al calendario: ${urls.calendar}`,
     ``,
-    `Dudas: ${site.phoneDisplay} (teléfono y WhatsApp)`,
+    `¿Dudas? Escríbenos por WhatsApp: ${site.phoneDisplay} (solo mensajes, no atendemos llamadas)`,
   ].join("\n");
   return { subject: `Reserva confirmada ${b.reference}: ${b.tour.title}`, html, text };
 }
@@ -283,7 +283,7 @@ ${blocks}
     `Descargar ticket (PDF): ${urls.pdf}`,
     `Ver o editar el ticket: ${urls.ticket}`,
     ``,
-    `Dudas: ${site.phoneDisplay}`,
+    `¿Dudas? Escríbenos por WhatsApp: ${site.phoneDisplay} (solo mensajes, no atendemos llamadas)`,
   ].join("\n");
   return { subject: `Tu ticket ${b.reference}: ${b.tour.title}`, html, text };
 }

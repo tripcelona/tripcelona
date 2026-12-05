@@ -5,18 +5,19 @@
  */
 
 /**
- * Public contact phone (also WhatsApp). Change it here only: links, emails,
+ * Public contact number: WhatsApp messages only, no calls. Change it here only: links, emails,
  * ticket PDFs and the fallback for Admin > Ajustes all derive from it.
  * The production value also lives in the `settings` table (phone/whatsapp).
  */
-const PHONE = "+34 666 69 69 54";
+const PHONE = "+34 668 50 58 29";
 const PHONE_DIGITS = PHONE.replace(/[^\d]/g, "");
 
 export const site = {
   name: "Tripcelona",
   tagline: "Excursiones en grupo por Cataluña",
   phoneDisplay: PHONE,
-  phoneHref: `tel:+${PHONE_DIGITS}`,
+  // WhatsApp only (owner rule 2026-12-05): the number never opens a call.
+  phoneHref: `https://wa.me/${PHONE_DIGITS}`,
   whatsappHref: `https://wa.me/${PHONE_DIGITS}`,
   // TODO(PO): branded contact email. The live site shows a personal Gmail,
   // which PRD §5.5 says must be replaced, so no email is published here.
