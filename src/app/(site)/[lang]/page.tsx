@@ -4,7 +4,6 @@ import {
   AnnouncementBar,
   DestinationStrip,
   findNextTrip,
-  GroupsBanner,
   HomeFaq,
   LandingHero,
   minPriceCents,
@@ -145,14 +144,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <HowItWorks title={home.stepsTitle} steps={home.steps} locale={locale} />
       <DeparturesTable tours={tours} locale={locale} />
       <DestinationStrip photos={areaPhotos} locale={locale} />
-      <GroupsBanner
-        photo={slotPhoto("home-groups")}
-        phoneHref={site.phoneHref}
-        phoneDisplay={site.phoneDisplay}
-        title={home.groupsTitle}
-        groupPoints={home.groupPoints}
-        locale={locale}
-      />
       <HomeFaq faqs={faqs.slice(0, 6)} whatsappHref={site.whatsappHref} locale={locale} />
       <ContactSection
         phoneHref={site.phoneHref}

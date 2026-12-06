@@ -137,10 +137,7 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
               {t("Viajar y explorar juntos: la logística de élite para tu gran grupo.")}
             </p>
             <div data-intro className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink href="/crea-tu-tour" size="lg">
-                {t("Pedir presupuesto")}
-              </ButtonLink>
-              <ButtonLink href="/ofertas-de-viajes" size="lg" variant="outline">
+              <ButtonLink href="/ofertas-de-viajes" size="lg">
                 {t("Ver excursiones")}
               </ButtonLink>
             </div>
@@ -274,14 +271,11 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
               </ul>
             </Reveal>
             <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink href="/crea-tu-tour" size="lg">
-                {t("Pedir presupuesto")}
-              </ButtonLink>
               <a
                 href={site.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonClasses({ size: "lg", variant: "outline" })}
+                className={buttonClasses({ size: "lg" })}
               >
                 <WhatsAppIcon />
                 {t("Escríbenos por WhatsApp")}

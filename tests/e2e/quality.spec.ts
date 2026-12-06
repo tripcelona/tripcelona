@@ -16,7 +16,6 @@ const PAGES = [
   "/",
   "/ofertas-de-viajes",
   `/excursiones/${E2E.tourSlug}`,
-  "/crea-tu-tour",
   "/contactanos",
   "/preguntas-frecuentes",
   "/blog",

@@ -33,10 +33,7 @@ export const primaryNav: NavItem[] = [
   {
     label: "Ofertas de viajes",
     href: "/ofertas-de-viajes",
-    children: [
-      { label: "Crea tu tour", href: "/crea-tu-tour" },
-      { label: "Agenda de eventos", href: "/eventos" },
-    ],
+    children: [{ label: "Agenda de eventos", href: "/eventos" }],
   },
   // Campaign landing (Christmas market trip): lives at /l/village-de-noel.
   { label: "Village de Noël", href: "/l/village-de-noel" },
@@ -87,7 +84,6 @@ export const footerColumns: { title: string; links: { label: string; href: strin
     title: "Reservas",
     links: [
       { label: "Todas las excursiones", href: "/ofertas-de-viajes" },
-      { label: "Viajes para grupos", href: "/crea-tu-tour" },
       { label: "Mi reserva", href: "/reservar" },
     ],
   },
