@@ -171,6 +171,8 @@ export const fr: Dictionary = {
   Hablemos: "Parlons-en",
   "¿Tienes dudas sobre una excursión? Escríbenos y te respondemos lo antes posible.":
     "Des questions sur une excursion ? Écrivez-nous et nous vous répondrons au plus vite.",
+  "Salidas en grupo": "Départs en groupe",
+  "Tus destinos": "Vos destinations",
   "Próximas salidas": "Prochains départs",
   "Elige tu próxima excursión": "Choisissez votre prochaine excursion",
   "1 excursión de un día con salida desde Barcelona.":

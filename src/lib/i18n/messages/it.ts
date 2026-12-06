@@ -169,6 +169,8 @@ export const it: Dictionary = {
   Hablemos: "Parliamone",
   "¿Tienes dudas sobre una excursión? Escríbenos y te respondemos lo antes posible.":
     "Hai dubbi su un'escursione? Scrivici e ti rispondiamo il prima possibile.",
+  "Salidas en grupo": "Partenze di gruppo",
+  "Tus destinos": "Le tue destinazioni",
   "Próximas salidas": "Prossime partenze",
   "Elige tu próxima excursión": "Scegli la tua prossima escursione",
   "1 excursión de un día con salida desde Barcelona.":

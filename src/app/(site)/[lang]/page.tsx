@@ -87,9 +87,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       <section
         aria-labelledby="tours-heading"
-        className="container-site pt-8 pb-16 md:pt-12 md:pb-24"
+        className="container-site pt-6 pb-16 md:pt-8 md:pb-24"
       >
-        <DeparturesTitle id="tours-heading" title={t("Próximas salidas")} />
+        <DeparturesTitle
+          id="tours-heading"
+          title={t("Próximas salidas")}
+          eyebrow={t("Salidas en grupo")}
+          from="Barcelona"
+          to={t("Tus destinos")}
+        />
         {bySoonest.length === 0 ? (
           <div className="rounded-xl bg-secondary px-6 py-12 text-center ring-1 ring-secondary ring-inset">
             <h3 className="text-lg font-semibold text-primary">

@@ -168,6 +168,8 @@ export const ca: Dictionary = {
   Hablemos: "Parlem",
   "¿Tienes dudas sobre una excursión? Escríbenos y te respondemos lo antes posible.":
     "Tens dubtes sobre una excursió? Escriu-nos i et responem com més aviat millor.",
+  "Salidas en grupo": "Sortides en grup",
+  "Tus destinos": "Les teves destinacions",
   "Próximas salidas": "Properes sortides",
   "Elige tu próxima excursión": "Tria la teva propera excursió",
   "1 excursión de un día con salida desde Barcelona.":
