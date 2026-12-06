@@ -729,4 +729,38 @@ export const ca: Dictionary = {
     "Escriu-nos per WhatsApp o per correu per a reserves i excursions per a grups.",
   "Lo que nuestros clientes dicen de nosotros": "El que diuen de nosaltres els nostres clients",
   "A base de {n} reseñas": "A partir de {n} ressenyes",
+  "Tu escapada de un día, desde Barcelona": "La teva escapada d'un dia, des de Barcelona",
+  "En Tripcelona organizamos excursiones de un día en grupo por los rincones más bonitos de Cataluña. Salimos por la mañana desde Barcelona, pasamos el día descubriendo pueblos, montañas y paisajes nuevos, y volvemos por la noche. Tú solo tienes que disfrutar.":
+    "A Tripcelona organitzem excursions d'un dia en grup pels racons més bonics de Catalunya. Sortim al matí des de Barcelona, passem el dia descobrint pobles, muntanyes i paisatges nous, i tornem al vespre. Tu només has de gaudir.",
+  "Lo que nos hace diferentes": "El que ens fa diferents",
+  "Expertos en Cataluña": "Experts en Catalunya",
+  "Llevamos años organizando excursiones en grupo y conocemos cada destino: los mejores rincones, los tiempos y los detalles que marcan la diferencia.":
+    "Fa anys que organitzem excursions en grup i coneixem cada destinació: els millors racons, els temps i els detalls que marquen la diferència.",
+  "El mejor precio": "El millor preu",
+  "Transporte, guía y organización por un precio justo. Viajar bien no tiene por qué ser caro.":
+    "Transport, guia i organització per un preu just. Viatjar bé no ha de ser car.",
+  "Tu guía, siempre cerca": "El teu guia, sempre a prop",
+  "Te acompaña durante la excursión y te explica cada lugar. En los ratos de tiempo libre puedes explorar a tu aire o quedarte con el guía, como prefieras. Cualquier pregunta o imprevisto, está ahí para ayudarte.":
+    "T'acompanya durant l'excursió i t'explica cada lloc. En les estones de temps lliure pots explorar al teu aire o quedar-te amb el guia, com prefereixis. Per a qualsevol pregunta o imprevist, hi és per ajudar-te.",
+  Puntualidad: "Puntualitat",
+  "Salimos a la hora y volvemos a la hora, porque respetamos tu tiempo. Solo algún imprevisto ajeno a nosotros, como un atasco o un incidente en la carretera, puede causar un pequeño retraso.":
+    "Sortim a l'hora i tornem a l'hora, perquè respectem el teu temps. Només algun imprevist aliè a nosaltres, com un embús o un incident a la carretera, pot causar un petit retard.",
+  "Siempre a un mensaje": "Sempre a un missatge",
+  "¿Dudas antes de reservar o durante el viaje? Escríbenos por WhatsApp y te lo explicamos todo, con calma.":
+    "Dubtes abans de reservar o durant el viatge? Escriu-nos per WhatsApp i t'ho expliquem tot, amb calma.",
+  "Trato cercano": "Tracte proper",
+  "Para nosotros no eres un número: eres parte del grupo.":
+    "Per a nosaltres no ets un número: formes part del grup.",
+  "Eliges tu excursión y reservas online.": "Tries la teva excursió i reserves en línia.",
+  "Recibes tu billete por email al momento.":
+    "Reps el teu bitllet per correu electrònic a l'instant.",
+  "El día antes te enviamos el horario, el programa y el punto de encuentro.":
+    "El dia abans t'enviem l'horari, el programa i el punt de trobada.",
+  "Nos vemos junto a la Estació del Nord, ¡y a disfrutar!":
+    "Ens veiem al costat de l'Estació del Nord, i a gaudir!",
+  "¿Listo para tu próxima escapada?": "A punt per a la teva propera escapada?",
+  "Descubre nuestras excursiones y reserva tu plaza.":
+    "Descobreix les nostres excursions i reserva la teva plaça.",
+  "Excursiones de un día en grupo desde Barcelona por los rincones más bonitos de Cataluña. Guía, transporte y el mejor precio.":
+    "Excursions d'un dia en grup des de Barcelona pels racons més bonics de Catalunya. Guia, transport i el millor preu.",
 };

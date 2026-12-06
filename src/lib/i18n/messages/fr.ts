@@ -743,4 +743,37 @@ export const fr: Dictionary = {
     "Écrivez-nous sur WhatsApp ou par email pour les réservations et les excursions de groupe.",
   "Lo que nuestros clientes dicen de nosotros": "Ce que nos clients disent de nous",
   "A base de {n} reseñas": "Sur la base de {n} avis",
+  "Tu escapada de un día, desde Barcelona": "Votre escapade d'une journée depuis Barcelone",
+  "En Tripcelona organizamos excursiones de un día en grupo por los rincones más bonitos de Cataluña. Salimos por la mañana desde Barcelona, pasamos el día descubriendo pueblos, montañas y paisajes nuevos, y volvemos por la noche. Tú solo tienes que disfrutar.":
+    "Chez Tripcelona, nous organisons des excursions d'une journée en groupe vers les plus beaux coins de Catalogne. Nous partons de Barcelone le matin, passons la journée à découvrir des villages, des montagnes et des paysages nouveaux, et rentrons le soir. Vous n'avez plus qu'à profiter.",
+  "Lo que nos hace diferentes": "Ce qui nous rend différents",
+  "Expertos en Cataluña": "Experts de la Catalogne",
+  "Llevamos años organizando excursiones en grupo y conocemos cada destino: los mejores rincones, los tiempos y los detalles que marcan la diferencia.":
+    "Nous organisons des excursions en groupe depuis des années et connaissons chaque destination : les plus beaux coins, les horaires et les détails qui font la différence.",
+  "El mejor precio": "Le meilleur prix",
+  "Transporte, guía y organización por un precio justo. Viajar bien no tiene por qué ser caro.":
+    "Transport, guide et organisation pour un prix juste. Bien voyager n'a pas besoin d'être cher.",
+  "Tu guía, siempre cerca": "Votre guide, toujours à vos côtés",
+  "Te acompaña durante la excursión y te explica cada lugar. En los ratos de tiempo libre puedes explorar a tu aire o quedarte con el guía, como prefieras. Cualquier pregunta o imprevisto, está ahí para ayudarte.":
+    "Il vous accompagne pendant l'excursion et vous présente chaque lieu. Pendant le temps libre, vous pouvez explorer à votre rythme ou rester avec le guide, comme vous préférez. Pour toute question ou tout imprévu, il est là pour vous aider.",
+  Puntualidad: "Ponctualité",
+  "Salimos a la hora y volvemos a la hora, porque respetamos tu tiempo. Solo algún imprevisto ajeno a nosotros, como un atasco o un incidente en la carretera, puede causar un pequeño retraso.":
+    "Nous partons à l'heure et rentrons à l'heure, parce que nous respectons votre temps. Seul un imprévu indépendant de notre volonté, comme un bouchon ou un incident sur la route, peut causer un léger retard.",
+  "Siempre a un mensaje": "Toujours à un message près",
+  "¿Dudas antes de reservar o durante el viaje? Escríbenos por WhatsApp y te lo explicamos todo, con calma.":
+    "Des questions avant de réserver ou pendant le voyage ? Écrivez-nous sur WhatsApp et nous vous expliquons tout, tranquillement.",
+  "Trato cercano": "Un accueil chaleureux",
+  "Para nosotros no eres un número: eres parte del grupo.":
+    "Pour nous, vous n'êtes pas un numéro : vous faites partie du groupe.",
+  "Eliges tu excursión y reservas online.": "Vous choisissez votre excursion et réservez en ligne.",
+  "Recibes tu billete por email al momento.": "Vous recevez votre billet par e-mail immédiatement.",
+  "El día antes te enviamos el horario, el programa y el punto de encuentro.":
+    "La veille, nous vous envoyons les horaires, le programme et le point de rendez-vous.",
+  "Nos vemos junto a la Estació del Nord, ¡y a disfrutar!":
+    "Rendez-vous à côté de l'Estació del Nord, et profitez !",
+  "¿Listo para tu próxima escapada?": "Prêt pour votre prochaine escapade ?",
+  "Descubre nuestras excursiones y reserva tu plaza.":
+    "Découvrez nos excursions et réservez votre place.",
+  "Excursiones de un día en grupo desde Barcelona por los rincones más bonitos de Cataluña. Guía, transporte y el mejor precio.":
+    "Excursions d'une journée en groupe depuis Barcelone vers les plus beaux coins de Catalogne. Guide, transport et le meilleur prix.",
 };

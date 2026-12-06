@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, CalendarCheck, HeartPulse, LifeBuoy, ShieldCheck, Star } from "lucide-react";
+import { BadgeEuro, Clock, Compass, HeartHandshake, MapPinned, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { PhotoCredit } from "@/components/ui/photo-credit";
 import { destinationPhotos, library, slotPhoto } from "@/lib/photos/library";
@@ -9,19 +9,16 @@ import { Suspense } from "react";
 import { PhotoGallery, type GalleryPhoto } from "@/components/home/photo-gallery";
 import { SectionHeader } from "@/components/home/sections";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ButtonLink, buttonClasses } from "@/components/ui/button";
-import { WhatsAppIcon } from "@/components/ui/icons";
+import { ButtonLink } from "@/components/ui/button";
 import { HeroIntro, Reveal } from "@/components/motion/reveal";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getPageBySlug } from "@/lib/content/queries";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
-import { getSiteSettings } from "@/lib/settings";
 import { getPublishedTours } from "@/lib/tours/queries";
 import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
-import { isLocale, localizePath, type Locale } from "@/lib/i18n/config";
+import { isLocale, localizePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
-import { Illustration } from "@/components/illustrations/illustration";
 
 export async function generateMetadata({
   params,
@@ -35,47 +32,10 @@ export async function generateMetadata({
     description:
       page?.seoDescription ??
       t(
-        "Tripcelona organiza excursiones y viajes para grandes grupos desde Barcelona, con logística, transporte y soporte local.",
+        "Excursiones de un día en grupo desde Barcelona por los rincones más bonitos de Cataluña. Guía, transporte y el mejor precio.",
       ),
   });
 }
-
-const trust = [
-  {
-    icon: CalendarCheck,
-    title: "Cancelación flexible para grupos",
-    body: "Políticas claras y transparentes para grandes grupos. Te ofrecemos condiciones de cancelación flexibles adaptadas a las necesidades logísticas de vuestro número de viajeros.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Reserva 100% asegurada",
-    body: "Proceso de pago seguro y cifrado para todas las transacciones. Tu inversión está protegida, y garantizamos la confirmación inmediata de todos los servicios.",
-  },
-  {
-    icon: HeartPulse,
-    title: "Salud y seguridad prioritaria",
-    body: "Protocolos rigurosos y guías capacitados en primeros auxilios. Nos ocupamos del bienestar de cada uno de los miembros del grupo durante toda la aventura.",
-  },
-  {
-    icon: Star,
-    title: "Calidad y servicio de confianza",
-    body: "Altamente valorados por nuestros clientes corporativos y de incentivos. Nuestro compromiso es con la excelencia en la gestión y ejecución de grandes eventos.",
-  },
-  {
-    icon: LifeBuoy,
-    title: "Asistencia local permanente",
-    body: "Un equipo de apoyo dedicado en Barcelona para tu grupo. Soporte 24/7 y asistencia local inmediata ante cualquier imprevisto logístico o de coordinación.",
-  },
-];
-
-const included = [
-  "Alojamiento para grupos",
-  "Experiencias de exploración exclusivas",
-  "Planificación de viajes a medida",
-  "Transporte privado incluido",
-  "Recomendaciones locales genuinas",
-  "Soporte logístico 24/7",
-];
 
 export default function AboutPage({ params }: PageProps<"/[lang]/sobre-nosotros">) {
   return (
@@ -89,9 +49,9 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
   const { lang: locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = createT(locale);
-  const [tours, site] = await Promise.all([getPublishedTours(locale), getSiteSettings()]);
-  // Library photos used only on this page (none repeats the home or a tour).
-  const photo = (i: number) => slotPhoto(i === 0 ? "about-1" : "about-2");
+  const tours = await getPublishedTours(locale);
+  // Library photo used only on this page (none repeats the home or a tour).
+  const hero = slotPhoto("about-1");
   const gallery: GalleryPhoto[] = library.aboutGallery.flatMap((p) => {
     const tour = tours.find(
       (x) => destinationPhotos(x.areaSlug, x.slug) === destinationPhotos(p.area),
@@ -109,6 +69,55 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
     ];
   });
 
+  const strengths = [
+    {
+      icon: MapPinned,
+      title: t("Expertos en Cataluña"),
+      body: t(
+        "Llevamos años organizando excursiones en grupo y conocemos cada destino: los mejores rincones, los tiempos y los detalles que marcan la diferencia.",
+      ),
+    },
+    {
+      icon: BadgeEuro,
+      title: t("El mejor precio"),
+      body: t(
+        "Transporte, guía y organización por un precio justo. Viajar bien no tiene por qué ser caro.",
+      ),
+    },
+    {
+      icon: Compass,
+      title: t("Tu guía, siempre cerca"),
+      body: t(
+        "Te acompaña durante la excursión y te explica cada lugar. En los ratos de tiempo libre puedes explorar a tu aire o quedarte con el guía, como prefieras. Cualquier pregunta o imprevisto, está ahí para ayudarte.",
+      ),
+    },
+    {
+      icon: Clock,
+      title: t("Puntualidad"),
+      body: t(
+        "Salimos a la hora y volvemos a la hora, porque respetamos tu tiempo. Solo algún imprevisto ajeno a nosotros, como un atasco o un incidente en la carretera, puede causar un pequeño retraso.",
+      ),
+    },
+    {
+      icon: MessageCircle,
+      title: t("Siempre a un mensaje"),
+      body: t(
+        "¿Dudas antes de reservar o durante el viaje? Escríbenos por WhatsApp y te lo explicamos todo, con calma.",
+      ),
+    },
+    {
+      icon: HeartHandshake,
+      title: t("Trato cercano"),
+      body: t("Para nosotros no eres un número: eres parte del grupo."),
+    },
+  ];
+  const steps = [
+    t("Eliges tu excursión y reservas online."),
+    t("Recibes tu billete por email al momento."),
+    t("El día antes te enviamos el horario, el programa y el punto de encuentro."),
+    t("Nos vemos junto a la Estació del Nord, ¡y a disfrutar!"),
+  ];
+
   return (
     <>
       <JsonLd
@@ -119,65 +128,66 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
       />
 
       <header className="bg-secondary">
-        <div className="container-site grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+        <div className="container-site grid items-center gap-8 py-10 md:py-14 lg:grid-cols-[1fr_1fr] lg:gap-14">
           <HeroIntro>
             <p
               data-intro
-              className="text-[13px] font-medium tracking-[0.03em] text-brand-secondary"
+              className="text-[13px] font-semibold tracking-[0.12em] text-brand-secondary uppercase"
             >
-              {t("01/ Quiénes somos")}
+              {t("Sobre nosotros")}
             </p>
             <h1
               data-intro
-              className="mt-4 text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-primary md:text-[3.25rem]"
+              className="mt-3 text-[2.125rem] leading-[1.1] font-semibold tracking-[-0.035em] text-primary md:text-5xl"
             >
-              {t("Viajar sin complicaciones")}
+              {t("Tu escapada de un día, desde Barcelona")}
             </h1>
-            <p data-intro className="mt-5 max-w-lg text-lg text-tertiary">
-              {t("Viajar y explorar juntos: la logística de élite para tu gran grupo.")}
+            <span data-intro aria-hidden className="mt-5 block h-1 w-14 rounded-full bg-yellow" />
+            <p data-intro className="mt-5 max-w-xl text-lg leading-relaxed text-tertiary">
+              {t(
+                "En Tripcelona organizamos excursiones de un día en grupo por los rincones más bonitos de Cataluña. Salimos por la mañana desde Barcelona, pasamos el día descubriendo pueblos, montañas y paisajes nuevos, y volvemos por la noche. Tú solo tienes que disfrutar.",
+              )}
             </p>
-            <div data-intro className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink href="/ofertas-de-viajes" size="lg">
-                {t("Ver excursiones")}
-              </ButtonLink>
-            </div>
           </HeroIntro>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-brand-primary ring-1 ring-secondary ring-inset lg:rounded-l-[3rem]">
-            {photo(0) && (
+          {hero && (
+            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-brand-primary ring-1 ring-secondary ring-inset lg:aspect-[4/3] lg:rounded-3xl">
               <Image
-                src={photo(0)!.url}
-                alt={photo(0)!.alt}
+                src={hero.url}
+                alt={hero.alt}
                 fill
                 priority
                 sizes="(min-width: 1128px) 560px, 100vw"
                 className="object-cover"
               />
-            )}
-            <PhotoCredit credit={photo(0)?.credit} />
-          </div>
+              <PhotoCredit credit={hero.credit} />
+            </div>
+          )}
         </div>
       </header>
 
-      <section aria-labelledby="confianza-heading" className="py-16 md:py-24">
+      <section aria-labelledby="diferentes-heading" className="py-12 md:py-20">
         <div className="container-site">
-          <SectionHeader
-            id="confianza-heading"
-            eyebrow={t("02/ Lo que puedes esperar")}
-            title={t("Confía en nosotros: tu viaje está cubierto")}
-          />
+          <h2
+            id="diferentes-heading"
+            className="text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:text-[2.25rem]"
+          >
+            {t("Lo que nos hace diferentes")}
+          </h2>
           <Reveal>
-            <ul className="mt-12 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-              {trust.map(({ icon: Icon, title, body }) => (
-                <li key={title} data-reveal className="flex gap-4">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-fg-brand-primary ring-1 ring-brand-200/60 ring-inset">
-                    <Icon aria-hidden className="size-5" />
-                  </span>
-                  <div>
-                    <h3 className="text-md font-semibold tracking-tight text-primary">
-                      {t(title)}
-                    </h3>
-                    <p className="mt-1.5 text-sm text-tertiary">{t(body)}</p>
+            <ul className="mt-8 grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+              {strengths.map(({ icon: Icon, title, body }) => (
+                <li
+                  key={title}
+                  data-reveal
+                  className="rounded-2xl bg-primary p-5 ring-1 ring-secondary ring-inset md:p-6"
+                >
+                  <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-4">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-yellow md:size-11">
+                      <Icon aria-hidden className="size-5" />
+                    </span>
+                    <h3 className="text-lg font-semibold tracking-tight text-primary">{title}</h3>
                   </div>
+                  <p className="mt-2 leading-relaxed text-tertiary">{body}</p>
                 </li>
               ))}
             </ul>
@@ -185,111 +195,41 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
         </div>
       </section>
 
-      <section aria-labelledby="vision-heading" className="bg-secondary py-16 md:py-24">
-        <div className="container-site grid gap-6 md:grid-cols-2">
-          <Reveal className="contents">
-            <article
-              data-reveal
-              className="rounded-2xl bg-primary p-7 ring-1 ring-secondary ring-inset md:p-9"
-            >
-              <Illustration name="sagrada" className="mb-6 aspect-[4/3] w-full max-w-xs" />
-              <p className="text-[13px] font-medium tracking-[0.03em] text-brand-secondary">
-                {t("Nuestra visión")}
-              </p>
-              <h2
-                id="vision-heading"
-                className="mt-3 text-2xl leading-[1.2] font-semibold tracking-[-0.03em] text-primary md:text-3xl"
-              >
-                {t("Inspirar aventuras colectivas con logística de élite en Barcelona")}
-              </h2>
-              <p className="mt-4 text-tertiary">
-                {t(
-                  "Nuestra visión como empresa de excursiones es transformar la manera en que los grandes grupos descubren Barcelona. Queremos que cada aventura sea una experiencia de exploración cohesionada.",
-                )}
-              </p>
-            </article>
-            <article
-              data-reveal
-              className="rounded-2xl bg-primary p-7 ring-1 ring-secondary ring-inset md:p-9"
-            >
-              <Illustration name="hikers" className="mb-6 aspect-[4/3] w-full max-w-xs" />
-              <p className="text-[13px] font-medium tracking-[0.03em] text-brand-secondary">
-                {t("Nuestra misión")}
-              </p>
-              <h2 className="mt-3 text-2xl leading-[1.2] font-semibold tracking-[-0.03em] text-primary md:text-3xl">
-                {t("Soluciones de viaje a medida y rutas de exploración impecables")}
-              </h2>
-              <p className="mt-4 text-tertiary">
-                {t(
-                  "Nuestra misión es doble: primero, asegurar que cada ruta de exploración esté diseñada a medida, priorizando el team building. Segundo, garantizar una logística impecable para grupos grandes, cubriendo transporte y seguridad con los más altos estándares.",
-                )}
-              </p>
-            </article>
+      <section aria-labelledby="como-heading" className="bg-secondary py-12 md:py-20">
+        <div className="container-site">
+          <h2
+            id="como-heading"
+            className="text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:text-[2.25rem]"
+          >
+            {t("Cómo funciona")}
+          </h2>
+          <Reveal>
+            <ol className="mt-8 grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-4">
+              {steps.map((step, i) => (
+                <li
+                  key={step}
+                  data-reveal
+                  className="flex items-start gap-4 rounded-2xl bg-primary p-5 ring-1 ring-secondary ring-inset lg:flex-col"
+                >
+                  <span
+                    aria-hidden
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-yellow text-lg font-bold text-brand-600"
+                  >
+                    {i + 1}
+                  </span>
+                  <p className="pt-1.5 leading-relaxed font-medium text-primary lg:pt-0">
+                    <span className="sr-only">{i + 1}. </span>
+                    {step}
+                  </p>
+                </li>
+              ))}
+            </ol>
           </Reveal>
         </div>
       </section>
 
-      <section aria-labelledby="ruta-heading" className="py-16 md:py-24">
-        <div className="container-site grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-primary ring-1 ring-secondary ring-inset">
-            {photo(1) && (
-              <Image
-                src={photo(1)!.url}
-                alt={photo(1)!.alt}
-                fill
-                sizes="(min-width: 1128px) 520px, 100vw"
-                className="object-cover"
-              />
-            )}
-            <PhotoCredit credit={photo(1)?.credit} />
-          </div>
-          <div>
-            <p className="text-[13px] font-medium tracking-[0.03em] text-brand-secondary">
-              {t("03/ Para tu grupo")}
-            </p>
-            <h2
-              id="ruta-heading"
-              className="mt-3 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:text-[2.5rem]"
-            >
-              {t("La ruta de exploración definitiva")}
-            </h2>
-            <p className="mt-5 text-lg text-tertiary">
-              {t(
-                "Tripcelona conecta a tu gran grupo con la esencia oculta de Barcelona. Confía en nuestros expertos locales para diseñar una experiencia de exploración personalizada, inolvidable y con logística garantizada para todos.",
-              )}
-            </p>
-            <Reveal>
-              <ul className="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-                {included.map((item) => (
-                  <li key={item} data-reveal className="flex items-start gap-3 text-primary">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-primary text-fg-brand-primary">
-                      <Check aria-hidden className="size-3.5" />
-                    </span>
-                    {t(item)}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <a
-                href={site.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonClasses({ size: "lg" })}
-              >
-                <WhatsAppIcon />
-                {t("Escríbenos por WhatsApp")}
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {gallery.length > 0 && (
-        <section
-          aria-labelledby="galeria-heading"
-          className="border-t border-secondary py-16 md:py-24"
-        >
+        <section aria-labelledby="galeria-heading" className="py-12 md:py-20">
           <div className="container-site">
             <SectionHeader
               id="galeria-heading"
@@ -300,6 +240,32 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
           <PhotoGallery photos={gallery} />
         </section>
       )}
+
+      <section aria-labelledby="cta-heading" className="container-site pb-14 md:pb-20">
+        <Reveal>
+          <div
+            data-reveal
+            className="rounded-3xl bg-brand-600 px-6 py-10 text-center md:px-10 md:py-14"
+          >
+            <h2
+              id="cta-heading"
+              className="text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.03em] text-white md:text-[2.25rem]"
+            >
+              {t("¿Listo para tu próxima escapada?")}
+            </h2>
+            <p className="mx-auto mt-3 max-w-md text-lg text-white/80">
+              {t("Descubre nuestras excursiones y reserva tu plaza.")}
+            </p>
+            <ButtonLink
+              href="/#excursiones"
+              size="lg"
+              className="mt-7 bg-yellow text-brand-600 hover:bg-yellow/90"
+            >
+              {t("Ver excursiones")}
+            </ButtonLink>
+          </div>
+        </Reveal>
+      </section>
     </>
   );
 }

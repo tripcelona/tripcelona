@@ -86,8 +86,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       />
 
       <section
+        id="excursiones"
         aria-labelledby="tours-heading"
-        className="container-site pt-6 pb-16 md:pt-8 md:pb-24"
+        className="container-site scroll-mt-20 pt-6 pb-16 md:pt-8 md:pb-24"
       >
         <DeparturesTitle
           id="tours-heading"
