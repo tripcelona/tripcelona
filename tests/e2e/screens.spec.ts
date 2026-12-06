@@ -12,7 +12,6 @@ const PUBLIC = [
   ["home", "/"],
   ["catalog", "/ofertas-de-viajes"],
   ["tour", `/excursiones/${E2E.tourSlug}`],
-  ["quote", "/crea-tu-tour"],
   ["contact", "/contactanos"],
   ["faq", "/preguntas-frecuentes"],
   ["404", "/no-existe-esta-pagina"],

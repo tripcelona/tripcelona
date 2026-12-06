@@ -176,16 +176,6 @@ export function LandingHero({
               {t("Ver próximas salidas")}
               <ArrowRight aria-hidden className="size-4" />
             </Link>
-            <Link
-              href="/crea-tu-tour"
-              className={buttonClasses(
-                { size: "lg" },
-                "bg-white/10 text-white ring-white/30 backdrop-blur hover:bg-white/20",
-              )}
-            >
-              <Users aria-hidden className="size-4" />
-              {t("Viajes para grupos")}
-            </Link>
           </div>
           <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-white/20 pt-6 text-sm text-white/90 sm:max-w-xl">
             {trust.map(({ icon: Icon, label }) => (

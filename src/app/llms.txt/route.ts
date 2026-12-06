@@ -31,7 +31,6 @@ export async function GET() {
     "",
     "## Páginas",
     `- [Todas las excursiones y fechas](${base}/ofertas-de-viajes)`,
-    `- [Tours a medida para grupos](${base}/crea-tu-tour)`,
     `- [Preguntas frecuentes](${base}/preguntas-frecuentes)`,
     `- [Sobre nosotros](${base}/sobre-nosotros)`,
     `- [Contacto](${base}/contactanos)`,

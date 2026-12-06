@@ -5,14 +5,7 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { getPublishedTours } from "@/lib/tours/queries";
 
 // Routes that exist today; /eventos arrives with decision D3.
-const STATIC_PATHS = [
-  "/",
-  "/ofertas-de-viajes",
-  "/blog",
-  "/preguntas-frecuentes",
-  "/contactanos",
-  "/crea-tu-tour",
-];
+const STATIC_PATHS = ["/", "/ofertas-de-viajes", "/blog", "/preguntas-frecuentes", "/contactanos"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
