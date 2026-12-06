@@ -108,12 +108,7 @@ export async function Header({ locale }: { locale: Locale }) {
           >
             {t("Ver excursiones")}
           </Link>
-          <MobileNav
-            nav={primaryNav}
-            phoneDisplay={site.phoneDisplay}
-            phoneHref={site.phoneHref}
-            whatsappHref={site.whatsappHref}
-          />
+          <MobileNav nav={primaryNav} />
         </div>
       </div>
     </header>

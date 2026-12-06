@@ -724,4 +724,36 @@ export const en: Dictionary = {
     "Message us on WhatsApp or by email for bookings and group trips.",
   "Lo que nuestros clientes dicen de nosotros": "What our customers say about us",
   "A base de {n} reseñas": "Based on {n} reviews",
+  "Tu escapada de un día, desde Barcelona": "Your day trip from Barcelona",
+  "En Tripcelona organizamos excursiones de un día en grupo por los rincones más bonitos de Cataluña. Salimos por la mañana desde Barcelona, pasamos el día descubriendo pueblos, montañas y paisajes nuevos, y volvemos por la noche. Tú solo tienes que disfrutar.":
+    "At Tripcelona we organise group day trips to the most beautiful corners of Catalonia. We leave Barcelona in the morning, spend the day discovering new villages, mountains and landscapes, and come back in the evening. All you have to do is enjoy it.",
+  "Lo que nos hace diferentes": "What makes us different",
+  "Expertos en Cataluña": "Catalonia experts",
+  "Llevamos años organizando excursiones en grupo y conocemos cada destino: los mejores rincones, los tiempos y los detalles que marcan la diferencia.":
+    "We have been organising group trips for years and we know every destination: the best spots, the timings and the details that make the difference.",
+  "El mejor precio": "The best price",
+  "Transporte, guía y organización por un precio justo. Viajar bien no tiene por qué ser caro.":
+    "Transport, guide and organisation for a fair price. Travelling well doesn't have to be expensive.",
+  "Tu guía, siempre cerca": "Your guide, always close by",
+  "Te acompaña durante la excursión y te explica cada lugar. En los ratos de tiempo libre puedes explorar a tu aire o quedarte con el guía, como prefieras. Cualquier pregunta o imprevisto, está ahí para ayudarte.":
+    "Your guide comes with you on the trip and explains every place. During free time you can explore on your own or stay with the guide, as you prefer. For any question or unexpected issue, they are there to help.",
+  Puntualidad: "Punctuality",
+  "Salimos a la hora y volvemos a la hora, porque respetamos tu tiempo. Solo algún imprevisto ajeno a nosotros, como un atasco o un incidente en la carretera, puede causar un pequeño retraso.":
+    "We leave on time and come back on time, because we respect your time. Only something outside our control, such as a traffic jam or an incident on the road, can cause a small delay.",
+  "Siempre a un mensaje": "Always just a message away",
+  "¿Dudas antes de reservar o durante el viaje? Escríbenos por WhatsApp y te lo explicamos todo, con calma.":
+    "Questions before booking or during the trip? Message us on WhatsApp and we'll explain everything, calmly.",
+  "Trato cercano": "A personal touch",
+  "Para nosotros no eres un número: eres parte del grupo.":
+    "To us you're not a number: you're part of the group.",
+  "Eliges tu excursión y reservas online.": "Choose your trip and book online.",
+  "Recibes tu billete por email al momento.": "You get your ticket by email straight away.",
+  "El día antes te enviamos el horario, el programa y el punto de encuentro.":
+    "The day before, we send you the schedule, the programme and the meeting point.",
+  "Nos vemos junto a la Estació del Nord, ¡y a disfrutar!":
+    "See you next to Estació del Nord, and enjoy!",
+  "¿Listo para tu próxima escapada?": "Ready for your next getaway?",
+  "Descubre nuestras excursiones y reserva tu plaza.": "Discover our trips and book your seat.",
+  "Excursiones de un día en grupo desde Barcelona por los rincones más bonitos de Cataluña. Guía, transporte y el mejor precio.":
+    "Group day trips from Barcelona to the most beautiful corners of Catalonia. Guide, transport and the best price.",
 };

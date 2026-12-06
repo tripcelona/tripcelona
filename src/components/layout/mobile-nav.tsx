@@ -6,20 +6,11 @@ import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import type { NavLink } from "@/lib/site-content-shared";
 import { Menu, X } from "lucide-react";
-import { WhatsAppIcon } from "@/components/ui/icons";
 import { iconButtonClasses } from "@/components/ui/icon-button";
 import { useLocale, useT } from "@/components/i18n/provider";
 import { LanguageLinks } from "./language-switcher";
 
-export function MobileNav({
-  nav: primaryNav,
-  ...site
-}: {
-  nav: NavLink[];
-  phoneDisplay: string;
-  phoneHref: string;
-  whatsappHref: string;
-}) {
+export function MobileNav({ nav: primaryNav }: { nav: NavLink[] }) {
   const t = useT();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -122,20 +113,6 @@ export function MobileNav({
         <div className="border-t border-secondary p-6">
           <p className="mb-3 text-sm font-medium text-tertiary">{t("Idioma")}</p>
           <LanguageLinks locale={locale} />
-        </div>
-        <div className="flex flex-col gap-2 border-t border-secondary p-6">
-          <a
-            href={site.whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 py-2 font-medium text-whatsapp"
-          >
-            <WhatsAppIcon /> {t("Escríbenos por WhatsApp")}
-          </a>
-          <p className="text-sm text-tertiary">
-            {site.phoneDisplay} ·{" "}
-            {t("Atención solo por WhatsApp (mensajes). No atendemos llamadas.")}
-          </p>
         </div>
       </dialog>
     </div>
