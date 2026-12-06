@@ -3,7 +3,7 @@ https://tripcelona.com/,sitemap:page,2026-11-09,home,/,keep,
 https://tripcelona.com/ofertas-de-viajes/,sitemap:page,2026-10-31,catalog,/ofertas-de-viajes,keep,Trailing slash normalised by 308 (PRD §6 rule)
 https://tripcelona.com/grupos/,sitemap:page,2026-11-09,page,/grupos,pending,"Old page had only booking-plugin shortcodes, no text (Sprint 8 import). Needs owner copy or a redirect target"
 https://tripcelona.com/sobre-nosotros/,sitemap:page,2026-10-30,page,/sobre-nosotros,keep,
-https://tripcelona.com/crea-tu-tour/,sitemap:page,2026-10-26,quote,/crea-tu-tour,keep,
+https://tripcelona.com/crea-tu-tour/,sitemap:page,2026-10-26,quote,/ofertas-de-viajes,301,Group quote page removed 2026-12-06
 https://tripcelona.com/contactanos/,sitemap:page,2026-10-25,page,/contactanos,keep,
 https://tripcelona.com/preguntas-frecuentes/,sitemap:page,2026-10-25,faq,/preguntas-frecuentes,keep,
 https://tripcelona.com/eventos/,prd:5.2,,events,/eventos,pending,No route yet: events scope is decision D3 (open). Until then this URL returns 404
