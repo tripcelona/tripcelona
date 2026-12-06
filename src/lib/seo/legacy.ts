@@ -18,6 +18,8 @@ const LEGACY_POSTS = new Set([
 const EXACT: Record<string, string> = {
   "/blogs": "/blog",
   "/cart": "/reservar",
+  // Group-trip quote page, removed 2026-12-06.
+  "/crea-tu-tour": "/ofertas-de-viajes",
   "/checkout": "/reservar",
   "/finalizar-compra": "/reservar",
   "/my-account": "/",
