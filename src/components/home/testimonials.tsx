@@ -154,7 +154,6 @@ function GoogleG({ className }: { className?: string }) {
 export function Testimonials({
   locale = "es",
   reviews,
-  reviewUrl,
   summary,
   title,
 }: {
@@ -164,7 +163,7 @@ export function Testimonials({
   reviews: Review[];
   /** Average rating and review count shown on the Google Business Profile. */
   summary?: { rating: number; count: number };
-  /** "Write a review" link from Ajustes; also the way to the profile. */
+  /** Unused since the "Escribir una reseña" button was removed (kept so callers compile). */
   reviewUrl?: string | null;
 }) {
   const t = useT();
@@ -255,16 +254,6 @@ export function Testimonials({
             <span role="img" aria-label="Google" className="mt-1">
               <GoogleWord className="h-10 md:h-12" />
             </span>
-            {reviewUrl && (
-              <a
-                href={reviewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary shadow-xs ring-1 ring-primary ring-inset transition hover:bg-secondary"
-              >
-                {t("Escribir una reseña")}
-              </a>
-            )}
           </div>
         )}
 
