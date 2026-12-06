@@ -127,6 +127,126 @@ function ReviewCard({ review, inSlider = true }: { review: Review; inSlider?: bo
   );
 }
 
+/**
+ * Card for the reviews under the Google rating, after the owner's reference
+ * (2026-12-06): avatar, name and source on top with the Google "G" on the
+ * right, stars with a blue verified tick, then the text. One card per
+ * screen on a phone.
+ */
+function GoogleReviewCard({ review }: { review: Review }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const long = review.text.length > LONG;
+  return (
+    <li className="w-[92%] shrink-0 snap-center sm:w-[calc(50%-12px)] sm:snap-start lg:w-[calc(33.333%-16px)]">
+      <figure className="flex h-full flex-col rounded-2xl bg-primary p-6 shadow-[0_8px_30px_rgba(4,34,75,0.08)] ring-1 ring-secondary ring-inset">
+        <figcaption className="flex items-start gap-3.5">
+          <Avatar name={review.author} src={review.avatarUrl} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-lg leading-6 font-semibold text-primary">
+              {review.author}
+            </span>
+            <span className="block text-sm text-tertiary">{t("Reseña de Google")}</span>
+          </span>
+          <GoogleG className="size-7 shrink-0" />
+        </figcaption>
+        <div className="mt-4 flex items-center gap-1.5">
+          {review.rating && (
+            <p
+              className="flex gap-0.5"
+              role="img"
+              aria-label={t("{n} de 5 estrellas", { n: review.rating })}
+            >
+              {Array.from({ length: 5 }, (_, i) => (
+                <Star
+                  key={i}
+                  aria-hidden
+                  className={
+                    i < review.rating!
+                      ? "size-5 fill-[#fbbc05] text-[#fbbc05]"
+                      : "size-5 fill-[#dadce0] text-[#dadce0]"
+                  }
+                />
+              ))}
+            </p>
+          )}
+          <VerifiedTick />
+        </div>
+        <blockquote
+          className={
+            "mt-3 text-md leading-7 whitespace-pre-line text-primary " +
+            (open ? "" : "line-clamp-5")
+          }
+        >
+          {review.text}
+        </blockquote>
+        {long && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="mt-2 self-start rounded-md text-sm font-medium text-tertiary hover:text-primary hover:underline"
+          >
+            {open ? t("Leer menos") : t("Leer más")}
+          </button>
+        )}
+      </figure>
+    </li>
+  );
+}
+
+/** Google-style blue badge with a white tick (decorative; the card already says it is from Google). */
+function VerifiedTick() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-5">
+      <path
+        fill="#4285F4"
+        d="m12 1 2.6 1.9 3.2-.2 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.2L12 23l-2.6-1.9-3.2.2-1-3-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3 3.2.2Z"
+      />
+      <path
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m7.5 12.2 3 3 6-6.2"
+      />
+    </svg>
+  );
+}
+
+/** Thin bar under a slider that fills as it scrolls, like the reference. */
+function ScrollProgress({ track }: { track: React.RefObject<HTMLUListElement | null> }) {
+  const [state, setState] = useState({ left: 0, width: 1 });
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth;
+      setState({ left: el.scrollLeft / max, width: Math.min(1, el.clientWidth / max) });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [track]);
+  if (state.width >= 1) return null;
+  return (
+    <div
+      aria-hidden
+      className="relative mx-auto mt-2 h-1 w-64 overflow-hidden rounded-full bg-[#d0d5dd]"
+    >
+      <span
+        className="absolute inset-y-0 rounded-full bg-[#475467] transition-[left] duration-150"
+        style={{ left: `${state.left * 100}%`, width: `${state.width * 100}%` }}
+      />
+    </div>
+  );
+}
+
 /** Google's four-colour "G", for the review source line and the section badge. */
 function GoogleG({ className }: { className?: string }) {
   return (
@@ -260,9 +380,9 @@ export function Testimonials({
         {rest.length > 0 && (
           <div className="mt-12">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="text-lg font-semibold text-primary">{t("Más reseñas de Google")}</h3>
+              <h3 className="sr-only">{t("Más reseñas de Google")}</h3>
               {rest.length > 1 && (
-                <div className="flex gap-3">
+                <div className="ml-auto hidden gap-3 md:flex">
                   <button
                     type="button"
                     aria-label={t("Opiniones anteriores")}
@@ -286,12 +406,13 @@ export function Testimonials({
               ref={track}
               tabIndex={0}
               aria-label={t("Opiniones de clientes")}
-              className="mt-6 flex snap-x snap-mandatory items-stretch gap-6 overflow-x-auto scroll-smooth pb-6 [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+              className="-mx-4 mt-4 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-smooth px-4 pt-2 pb-8 [scrollbar-width:none] motion-reduce:scroll-auto sm:mx-0 sm:gap-6 sm:px-0 [&::-webkit-scrollbar]:hidden"
             >
               {rest.map((r) => (
-                <ReviewCard key={r.id} review={r} />
+                <GoogleReviewCard key={r.id} review={r} />
               ))}
             </ul>
+            <ScrollProgress track={track} />
           </div>
         )}
       </div>
