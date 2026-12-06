@@ -1,3 +1,4 @@
+import { DeparturesTitle } from "@/components/home/departures-title";
 import type { Metadata } from "next";
 import { DeparturesTable, HowItWorks } from "@/components/home/alive";
 import {
@@ -88,18 +89,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         aria-labelledby="tours-heading"
         className="container-site pt-8 pb-16 md:pt-12 md:pb-24"
       >
-        {/* Centred and branded like the "Opiniones" title (owner, 2026-12-06). */}
-        <div className="mx-auto mb-10 max-w-3xl text-center md:mb-14">
-          <p className="text-sm font-bold tracking-[0.2em] text-brand-secondary uppercase">
-            Tripcelona
-          </p>
-          <h2
-            id="tours-heading"
-            className="mt-4 scroll-mt-24 text-3xl leading-[1.1] font-bold text-primary uppercase md:text-5xl md:leading-[1.1]"
-          >
-            {t("Próximas salidas")}
-          </h2>
-        </div>
+        <DeparturesTitle id="tours-heading" title={t("Próximas salidas")} />
         {bySoonest.length === 0 ? (
           <div className="rounded-xl bg-secondary px-6 py-12 text-center ring-1 ring-secondary ring-inset">
             <h3 className="text-lg font-semibold text-primary">
