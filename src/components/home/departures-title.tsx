@@ -118,18 +118,30 @@ export function DeparturesTitle({
       className={`${montserrat.className} tc-next mx-auto mb-6 max-w-3xl text-center md:mb-8`}
       style={{ color: NAVY }}
     >
-      <div className="tc-next-title">
-        <p className="flex items-center justify-center gap-3 text-xs font-semibold tracking-[0.28em] uppercase md:text-sm">
-          <span aria-hidden className="h-0.5 w-10 rounded-full md:w-14" style={{ background: GOLD }} />
-          {eyebrow}
-          <span aria-hidden className="h-0.5 w-10 rounded-full md:w-14" style={{ background: GOLD }} />
+      <div>
+        <p className="tc-mask text-xs font-semibold tracking-[0.28em] uppercase md:text-sm">
+          <span className="tc-rise flex items-center justify-center gap-3">
+            <span
+              aria-hidden
+              className="h-0.5 w-10 rounded-full md:w-14"
+              style={{ background: GOLD }}
+            />
+            {eyebrow}
+            <span
+              aria-hidden
+              className="h-0.5 w-10 rounded-full md:w-14"
+              style={{ background: GOLD }}
+            />
+          </span>
         </p>
         <h2
           id={id}
           aria-label={title}
-          className="mt-3 scroll-mt-24 text-[2rem] leading-tight font-bold tracking-[0.02em] uppercase sm:text-[2.5rem] md:text-5xl"
+          className="tc-mask mt-2 scroll-mt-24 text-[2rem] leading-tight font-bold tracking-[0.02em] uppercase sm:text-[2.5rem] md:text-5xl"
         >
-          <GoldAccents text={title.toLocaleUpperCase()} />
+          <span className="tc-rise block">
+            <GoldAccents text={title.toLocaleUpperCase()} />
+          </span>
         </h2>
       </div>
 
@@ -141,14 +153,29 @@ export function DeparturesTitle({
           fill="none"
           strokeLinecap="round"
         >
-          <path ref={trackRef} d={ROUTE} stroke={NAVY} strokeOpacity="0.22" strokeWidth="3" strokeDasharray="2 9" />
+          <path
+            ref={trackRef}
+            d={ROUTE}
+            stroke={NAVY}
+            strokeOpacity="0.22"
+            strokeWidth="3"
+            strokeDasharray="2 9"
+          />
           <path ref={trailRef} d={ROUTE} stroke={TRAIL} strokeWidth="4.5" />
           {/* Barcelona */}
           <circle cx={START.x} cy={START.y} r="9" fill="#fff" stroke={NAVY} strokeWidth="3" />
           <circle cx={START.x} cy={START.y} r="3.5" fill={NAVY} />
           {/* Tus destinos: lights up on arrival */}
           <circle cx={END.x} cy={END.y} r="18" fill={GOLD} className="tc-next-glow" />
-          <circle cx={END.x} cy={END.y} r="9" fill="#fff" stroke={NAVY} strokeWidth="3" className="tc-next-end" />
+          <circle
+            cx={END.x}
+            cy={END.y}
+            r="9"
+            fill="#fff"
+            stroke={NAVY}
+            strokeWidth="3"
+            className="tc-next-end"
+          />
           <circle cx={END.x} cy={END.y} r="3.5" fill={NAVY} />
           {/* bus, drawn centred on the path and facing right */}
           <g ref={busRef} transform={`translate(${END.x - 33} ${END.y + 20}) rotate(-35)`}>
@@ -166,26 +193,25 @@ export function DeparturesTitle({
         </svg>
         <div className="mt-1 flex justify-between text-[0.7rem] font-semibold tracking-[0.14em] uppercase md:text-xs">
           <span>{from}</span>
-          <span className="tc-next-to">{to}</span>
+          <span>{to}</span>
         </div>
       </div>
 
       <style>{`
         .tc-next { --tc-title: 1; }
-        .tc-next-title {
-          opacity: var(--tc-title);
-          transform: translateY(calc((1 - var(--tc-title)) * 28px));
-          will-change: opacity, transform;
+        /* The title rises out of a mask (no fading, so contrast never drops). */
+        .tc-mask { display: block; overflow: hidden; padding-top: .2em; }
+        .tc-rise {
+          transform: translateY(calc((1 - var(--tc-title)) * 110%));
+          will-change: transform;
         }
         .tc-next-glow { opacity: .35; transition: opacity .3s ease; }
         .tc-next-end { fill: ${GOLD}; transition: fill .3s ease; }
-        .tc-next-to { transition: opacity .3s ease; }
         .tc-next[data-arrived="0"] .tc-next-glow { opacity: 0; }
         .tc-next[data-arrived="0"] .tc-next-end { fill: #fff; }
-        .tc-next[data-arrived="0"] .tc-next-to { opacity: .55; }
         @media (prefers-reduced-motion: reduce) {
-          .tc-next-title { opacity: 1; transform: none; }
-          .tc-next-glow, .tc-next-end, .tc-next-to { transition: none; }
+          .tc-rise { transform: none; }
+          .tc-next-glow, .tc-next-end { transition: none; }
         }
       `}</style>
     </div>
