@@ -22,18 +22,21 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <UuiEmptyState size="md" className="py-8">
-      <UuiEmptyState.Header pattern="circle" patternSize="md">
-        <Illustration
-          name={ADMIN_SCENES[illustration]}
-          className="relative z-10 aspect-[4/3] h-32"
-        />
-      </UuiEmptyState.Header>
-      <UuiEmptyState.Content className="mb-4!">
-        {title && <p className="text-lg font-semibold text-primary">{title}</p>}
-        <UuiEmptyState.Description>{children}</UuiEmptyState.Description>
-      </UuiEmptyState.Content>
-      {action && <UuiEmptyState.Footer>{action}</UuiEmptyState.Footer>}
-    </UuiEmptyState>
+    // The circle pattern is wider than the card: keep it inside.
+    <div className="relative isolate overflow-hidden">
+      <UuiEmptyState size="md" className="py-8">
+        <UuiEmptyState.Header pattern="circle" patternSize="md">
+          <Illustration
+            name={ADMIN_SCENES[illustration]}
+            className="relative z-10 aspect-[4/3] h-32"
+          />
+        </UuiEmptyState.Header>
+        <UuiEmptyState.Content className="mb-4!">
+          {title && <p className="text-lg font-semibold text-primary">{title}</p>}
+          <UuiEmptyState.Description>{children}</UuiEmptyState.Description>
+        </UuiEmptyState.Content>
+        {action && <UuiEmptyState.Footer>{action}</UuiEmptyState.Footer>}
+      </UuiEmptyState>
+    </div>
   );
 }

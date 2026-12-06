@@ -43,9 +43,24 @@ export const rootViewport: Viewport = {
 };
 
 /** The <html> document shared by the public site and the admin (two root layouts). */
-export function RootDocument({ locale, children }: { locale: Locale; children: ReactNode }) {
+export function RootDocument({
+  locale,
+  children,
+  head,
+}: {
+  locale: Locale;
+  children: ReactNode;
+  /** Extra tags run before the page paints (the admin's language switch). */
+  head?: ReactNode;
+}) {
   return (
-    <html lang={locale} className={`${inter.variable} ${mono.variable} h-full antialiased`}>
+    <html
+      lang={locale}
+      className={`${inter.variable} ${mono.variable} h-full antialiased`}
+      // The admin language script may set lang/data attributes before hydration.
+      suppressHydrationWarning={!!head}
+    >
+      {head ? <head>{head}</head> : null}
       <body className="flex min-h-full flex-col">
         <SkipLink locale={locale} />
         {children}

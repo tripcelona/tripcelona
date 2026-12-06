@@ -85,6 +85,9 @@ export function SalesChart({
             axisLine={false}
             tickLine={false}
             width={56}
+            // With no sales yet every tick read "0 €": keep at least 0–100 €.
+            domain={[0, (max: number) => Math.max(max, 10_000)]}
+            allowDecimals={false}
             tickFormatter={(v) => eur(Number(v))}
             fill="currentColor"
           />

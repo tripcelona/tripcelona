@@ -56,6 +56,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { signOut } from "@/lib/admin/auth-actions";
+import { AdminLanguageSwitch } from "./admin-language";
 
 type Page = { href: string; label: string; ownerOnly?: boolean };
 type Section = { label: string; icon: LucideIcon; href?: string; pages?: Page[] };
@@ -392,9 +393,21 @@ function TopBar({ nav }: { nav: Section[] }) {
           ) : null}
         </ol>
       </nav>
-      <Link href="/admin" className="ml-auto rounded-md lg:hidden" aria-label="Tripcelona, panel">
-        <Logo className="h-8" />
-      </Link>
+      <div className="ml-auto flex items-center gap-2">
+        <a
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          className="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-tertiary transition-colors outline-focus-ring hover:bg-primary_hover hover:text-secondary focus-visible:outline-2 md:inline-flex"
+        >
+          <ExternalLinkIcon aria-hidden className="size-4" />
+          Ver la web
+        </a>
+        <AdminLanguageSwitch />
+        <Link href="/admin" className="rounded-md lg:hidden" aria-label="Tripcelona, panel">
+          <Logo className="h-8" />
+        </Link>
+      </div>
     </header>
   );
 }
