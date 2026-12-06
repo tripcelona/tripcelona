@@ -88,9 +88,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         aria-labelledby="tours-heading"
         className="container-site pt-8 pb-16 md:pt-12 md:pb-24"
       >
-        {/* Owner removed the visible header (2026-12-06); the cards follow the hero directly. */}
-        <h2 id="tours-heading" className="sr-only scroll-mt-24">
-          {t("Elige tu próxima excursión")}
+        {/* Owner kept only this title above the cards (2026-12-06). */}
+        <h2
+          id="tours-heading"
+          className="mb-8 scroll-mt-24 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:mb-10 md:text-[2.5rem]"
+        >
+          {t("Próximas salidas")}
         </h2>
         {bySoonest.length === 0 ? (
           <div className="rounded-xl bg-secondary px-6 py-12 text-center ring-1 ring-secondary ring-inset">
