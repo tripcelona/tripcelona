@@ -1339,4 +1339,11 @@ export const adminEn: Record<string, string> = {
   "← Todas las solicitudes": "← All requests",
   "← Todos los mensajes": "← All messages",
   "− Fila": "− Row",
+  "Orden en la web (opcional)": "Order on the website (optional)",
+  "1 = la primera. Las opiniones con número salen primero, en ese orden; las demás siguen saliendo detrás. Deja vacío para no fijar su posición.":
+    "1 = first. Numbered reviews show first, in that order; the others keep showing after them. Leave empty to not fix its position.",
+  "Las opiniones de la web. Para elegir cuáles salen primero, abre una opinión y ponle un número en «Orden en la web» (1 = la primera). Las demás siguen saliendo detrás.":
+    "The website's reviews. To choose which ones show first, open a review and give it a number in “Order on the website” (1 = first). The others keep showing after them.",
+  "El orden debe ser un número entero.": "The order must be a whole number.",
+  "El orden empieza en 1.": "The order starts at 1.",
 };

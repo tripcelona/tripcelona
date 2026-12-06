@@ -16,6 +16,7 @@ type Review = {
   text: string;
   rating: number | null;
   status: "pending" | "approved" | "hidden";
+  display_order: number | null;
 };
 
 const STATUS_LABEL = { pending: "pendiente", approved: "publicada", hidden: "oculta" } as const;
@@ -47,6 +48,15 @@ function ReviewFields({ review }: { review?: Review }) {
             </option>
           ))}
         </Select>
+        <Input
+          label="Orden en la web (opcional)"
+          name="display_order"
+          type="number"
+          min={1}
+          max={999}
+          defaultValue={review?.display_order?.toString() ?? ""}
+          hint="1 = la primera. Las opiniones con número salen primero, en ese orden; las demás siguen saliendo detrás. Deja vacío para no fijar su posición."
+        />
         <Select label="Estado" name="status" defaultValue={review?.status ?? "approved"}>
           <option value="approved">Publicada en la web</option>
           <option value="pending">Pendiente</option>
@@ -64,13 +74,14 @@ export default async function ReviewsAdmin({ searchParams }: PageProps<"/admin/o
   const db = await createClient();
   const { data } = await db
     .from("reviews")
-    .select("id, author, source, text, rating, status")
+    .select("id, author, source, text, rating, status, display_order")
+    .order("display_order", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false });
   const reviews = (data ?? []) as Review[];
 
   return (
     <>
-      <PageTitle description="Las opiniones de la página de inicio. Añade solo opiniones reales y con permiso de quien las escribió; la sección no aparece hasta que haya una publicada.">
+      <PageTitle description="Las opiniones de la web. Para elegir cuáles salen primero, abre una opinión y ponle un número en «Orden en la web» (1 = la primera). Las demás siguen saliendo detrás.">
         Opiniones
       </PageTitle>
       <Flash ok={ok} error={error} />
@@ -84,6 +95,11 @@ export default async function ReviewsAdmin({ searchParams }: PageProps<"/admin/o
         <Panel key={r.id} id={`opinion-${r.id}`}>
           <details>
             <summary className="cursor-pointer font-semibold">
+              {r.display_order != null && (
+                <span className="mr-2 inline-flex min-w-7 justify-center rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">
+                  {r.display_order}
+                </span>
+              )}
               {r.author}{" "}
               <span className="font-normal text-tertiary">
                 · {r.source} · {STATUS_LABEL[r.status]}

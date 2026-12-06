@@ -51,6 +51,8 @@ export type Review = {
   avatarUrl: string | null;
   /** Picked for the three cards above the slider. */
   featured: boolean;
+  /** Owner's order in the admin (1 = shown first); null = after the ordered ones. */
+  displayOrder: number | null;
 };
 
 export type Faq = { id: string; category: string | null; question: string; answer: string };
@@ -213,14 +215,16 @@ export async function getApprovedReviews(): Promise<Review[]> {
   cacheLife("hours");
   const { data, error } = await createPublicClient()
     .from("reviews")
-    .select("id, author, source, rating, text, tour_id, avatar_url, featured")
+    .select("id, author, source, rating, text, tour_id, avatar_url, featured, display_order")
     .eq("status", "approved")
+    .order("display_order", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false })
-    .limit(60);
+    .limit(200);
   if (error) throw new Error(`Failed to load reviews: ${error.message}`);
-  return (data ?? []).map(({ tour_id, avatar_url, ...r }) => ({
+  return (data ?? []).map(({ tour_id, avatar_url, display_order, ...r }) => ({
     ...r,
     tourId: tour_id,
     avatarUrl: avatar_url,
+    displayOrder: display_order,
   }));
 }
