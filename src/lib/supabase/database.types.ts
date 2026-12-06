@@ -765,6 +765,7 @@ export type Database = {
           author: string;
           avatar_url: string | null;
           created_at: string;
+          display_order: number | null;
           featured: boolean;
           id: string;
           rating: number | null;
@@ -779,6 +780,7 @@ export type Database = {
           author: string;
           avatar_url?: string | null;
           created_at?: string;
+          display_order?: number | null;
           featured?: boolean;
           id?: string;
           rating?: number | null;
@@ -792,6 +794,7 @@ export type Database = {
           author?: string;
           avatar_url?: string | null;
           created_at?: string;
+          display_order?: number | null;
           featured?: boolean;
           id?: string;
           rating?: number | null;

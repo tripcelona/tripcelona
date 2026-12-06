@@ -28,18 +28,29 @@ export function ratingSummary(reviews: { rating: number | null }[]): {
 }
 
 /**
- * Three reviews for the cards above the slider: the ones marked "featured"
- * first (one per trip when possible), then the longest. The rest go in the slider.
+ * Reviews for the cards above the slider. When the owner numbered reviews in
+ * the admin (displayOrder 1, 2, 3...), those come first in that order. Free
+ * places are filled as before: the ones marked "featured" (one per trip when
+ * possible), then the longest. The rest go in the slider, numbered ones first.
  */
 export function pickFeatured<
-  T extends { id: string; featured: boolean; text: string; tourId: string | null },
+  T extends {
+    id: string;
+    featured: boolean;
+    text: string;
+    tourId: string | null;
+    displayOrder?: number | null;
+  },
 >(reviews: T[], n = 3): { featured: T[]; rest: T[] } {
+  const ordered = reviews
+    .filter((r) => r.displayOrder != null)
+    .sort((a, b) => a.displayOrder! - b.displayOrder!);
+  const picked: T[] = ordered.slice(0, n);
   const byLength = [...reviews].sort((a, b) => b.text.length - a.text.length);
   const marked = byLength.filter((r) => r.featured);
-  const picked: T[] = [];
-  const trips = new Set<string | null>();
+  const trips = new Set<string | null>(picked.map((r) => r.tourId));
   for (const r of marked) {
-    if (picked.length < n && !trips.has(r.tourId)) {
+    if (picked.length < n && !picked.includes(r) && !trips.has(r.tourId)) {
       picked.push(r);
       trips.add(r.tourId);
     }
@@ -49,5 +60,6 @@ export function pickFeatured<
     if (!picked.includes(r)) picked.push(r);
   }
   const ids = new Set(picked.map((r) => r.id));
-  return { featured: picked, rest: reviews.filter((r) => !ids.has(r.id)) };
+  const others = reviews.filter((r) => !ids.has(r.id) && r.displayOrder == null);
+  return { featured: picked, rest: [...ordered.filter((r) => !ids.has(r.id)), ...others] };
 }

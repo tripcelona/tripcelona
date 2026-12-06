@@ -124,8 +124,8 @@ export const en: Dictionary = {
   "Quedamos en Estació del Nord, C/ d'Alí Bei 80, Barcelona.":
     "We meet at Estació del Nord, C/ d'Alí Bei 80, Barcelona.",
   "Vuelves el mismo día": "Back the same day",
-  "Salidas en domingo, con regreso a Barcelona por la tarde.":
-    "Sunday departures, back in Barcelona in the evening.",
+  "Salidas en fin de semana, con regreso a Barcelona al final del día.":
+    "Weekend departures, back in Barcelona at the end of the day.",
   "Reserva en dos minutos": "Book in two minutes",
   "Pago seguro con tarjeta y confirmación por email al momento.":
     "Secure card payment and instant email confirmation.",

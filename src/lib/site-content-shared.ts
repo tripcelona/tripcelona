@@ -39,7 +39,7 @@ export const HOME_DEFAULTS: HomeContent = {
     { title: "Salida céntrica", body: `Quedamos en ${site.meetingPoint}.` },
     {
       title: "Vuelves el mismo día",
-      body: "Salidas en domingo, con regreso a Barcelona por la tarde.",
+      body: "Salidas en fin de semana, con regreso a Barcelona al final del día.",
     },
     {
       title: "Reserva en dos minutos",

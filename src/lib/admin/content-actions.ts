@@ -254,6 +254,18 @@ const reviewSchema = z.object({
     .transform((v) => (v ? Number(v) : null))
     .pipe(z.number().int().min(1).max(5).nullable()),
   status: z.enum(["pending", "approved", "hidden"]),
+  display_order: z
+    .string()
+    .optional()
+    .transform((v) => (v?.trim() ? Number(v) : null))
+    .pipe(
+      z
+        .number()
+        .int("El orden debe ser un número entero.")
+        .min(1, "El orden empieza en 1.")
+        .max(999)
+        .nullable(),
+    ),
 });
 
 export async function saveReview(id: string | null, form: FormData) {
