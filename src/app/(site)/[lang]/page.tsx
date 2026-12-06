@@ -24,7 +24,6 @@ import { getSiteSettings } from "@/lib/settings";
 import { getSiteContent } from "@/lib/site-content";
 import { library, slotPhoto } from "@/lib/photos/library";
 import { TourCard } from "@/components/tours/tour-card";
-import { ButtonLink } from "@/components/ui/button";
 import { getPublishedTours } from "@/lib/tours/queries";
 
 /**
@@ -85,30 +84,17 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         video={HERO_VIDEO}
       />
 
-      <section aria-labelledby="tours-heading" className="container-site py-16 md:py-24">
-        <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-[13px] font-medium tracking-[0.03em] text-brand-secondary">
-              {t("Próximas salidas")}
-            </p>
-            <h2
-              id="tours-heading"
-              className="mt-3 scroll-mt-24 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:text-[2.5rem]"
-            >
-              {t("Elige tu próxima excursión")}
-            </h2>
-            <p className="mt-4 text-lg text-tertiary">
-              {bySoonest.length === 1
-                ? t("1 excursión de un día con salida desde Barcelona.")
-                : t("{n} excursiones de un día con salida desde Barcelona.", {
-                    n: bySoonest.length,
-                  })}
-            </p>
-          </div>
-          <ButtonLink href="/ofertas-de-viajes" variant="outline">
-            {t("Ver todas las ofertas")}
-          </ButtonLink>
-        </div>
+      <section
+        aria-labelledby="tours-heading"
+        className="container-site pt-8 pb-16 md:pt-12 md:pb-24"
+      >
+        {/* Owner kept only this title above the cards (2026-12-06). */}
+        <h2
+          id="tours-heading"
+          className="mb-8 scroll-mt-24 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:mb-10 md:text-[2.5rem]"
+        >
+          {t("Próximas salidas")}
+        </h2>
         {bySoonest.length === 0 ? (
           <div className="rounded-xl bg-secondary px-6 py-12 text-center ring-1 ring-secondary ring-inset">
             <h3 className="text-lg font-semibold text-primary">
