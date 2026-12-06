@@ -2,8 +2,9 @@
 
 /*
  * "Qué vas a vivir" from the owner's v2 mock: photo cards with a short
- * caption (the tour's highlights, in order), swipeable on a phone and a 2×2
- * grid from md up. Every photo opens the full-screen viewer (a native
+ * caption (the tour's highlights, in order): the first four photos only,
+ * swipeable on a phone and a 2×2 grid from md up. "Mostrar las N fotos"
+ * opens all of them. Every photo opens the full-screen viewer (a native
  * <dialog>: focus trap, Escape and inert page for free), which replaces the
  * old wide gallery on the product page.
  */
@@ -15,7 +16,7 @@ import { iconButtonClasses } from "@/components/ui/icon-button";
 import { PhotoCredit } from "@/components/ui/photo-credit";
 import type { TourImage } from "@/lib/tours/types";
 
-const DESKTOP_CARDS = 4;
+const CARDS = 4;
 
 export function PhotoCards({
   images,
@@ -42,14 +43,12 @@ export function PhotoCards({
         aria-label={t("Fotos: {title}", { title })}
         className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-1 pb-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
       >
-        {images.map((img, i) => {
+        {images.slice(0, CARDS).map((img, i) => {
           const caption = captions[i] ?? null;
           return (
             <li
               key={img.url}
-              className={`relative flex flex-[0_0_78%] snap-start flex-col overflow-hidden rounded-[18px] border border-[#E5EAEE] bg-white shadow-[0_10px_30px_rgba(4,34,75,0.10)] md:flex-auto ${
-                i >= DESKTOP_CARDS ? "md:hidden" : ""
-              }`}
+              className="relative flex flex-[0_0_78%] snap-start flex-col overflow-hidden rounded-[18px] border border-[#E5EAEE] bg-white shadow-[0_10px_30px_rgba(4,34,75,0.10)] md:flex-auto"
             >
               <button
                 type="button"
