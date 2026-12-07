@@ -42,6 +42,13 @@ export async function proxy(request: NextRequest) {
     const target = canonicalRedirect(path);
     if (target)
       return NextResponse.redirect(new URL(target + request.nextUrl.search, request.url), 301);
+  } else if (localized) {
+    // The owner's redirects also apply under /en, /fr, /ca and /it (same target, same language).
+    const custom = await lookupRedirect(path.replace(/\/+$/, ""));
+    if (custom && custom.status !== 410 && custom.to.startsWith("/")) {
+      const to = `/${locale}${custom.to === "/" ? "" : custom.to}`;
+      return NextResponse.redirect(new URL(to, request.url), custom.status);
+    }
   }
 
   // Unknown slugs get a real 404 status instead of a streamed not-found page.
