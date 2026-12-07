@@ -44,6 +44,7 @@ import { dateParts, formatDateShort, formatDuration, formatPrice } from "@/lib/t
 import { mediaUrl } from "@/lib/tours/media";
 import { mediaOptions } from "@/lib/admin/media-options";
 import { MediaDropzone } from "@/components/admin/media-dropzone";
+import { TourPhotoGrid } from "@/components/admin/tour-photo-grid";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import {
   deleteItineraryStop,
@@ -354,75 +355,18 @@ export default async function TourEdit({
           <Panel
             title="Fotos"
             id="fotos"
-            description="La primera foto es la principal: sale en la tarjeta y arriba de la ficha. Usa las flechas para cambiar el orden en que salen en la web."
+            description="La primera foto es la principal: sale en la tarjeta y arriba de la ficha. Arrastra las fotos para cambiar el orden en que salen en la web (en el móvil, mantén pulsada la foto). Las flechas también sirven."
           >
             {images && images.length > 0 ? (
-              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {images.map((img, i) => {
-                  const url = mediaUrl(img.media);
-                  return (
-                    <li key={img.id} className="flex flex-col gap-2">
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-secondary">
-                        {url && (
-                          <Image
-                            src={url}
-                            alt={img.alt ?? ""}
-                            fill
-                            sizes="220px"
-                            className="object-cover"
-                          />
-                        )}
-                        <span className="absolute top-2 left-2 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold shadow-xs">
-                          {i === 0 ? "Principal" : `${i + 1}`}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <form action={moveTourImage.bind(null, tour.id, img.id, -1)}>
-                          <Button
-                            type="submit"
-                            size="sm"
-                            variant="secondary"
-                            disabled={i === 0}
-                            aria-label={`Mover foto ${i + 1} antes`}
-                            title="Mover antes"
-                          >
-                            <ArrowLeft aria-hidden className="size-4" />
-                          </Button>
-                        </form>
-                        <form action={moveTourImage.bind(null, tour.id, img.id, 1)}>
-                          <Button
-                            type="submit"
-                            size="sm"
-                            variant="secondary"
-                            disabled={i === images.length - 1}
-                            aria-label={`Mover foto ${i + 1} después`}
-                            title="Mover después"
-                          >
-                            <ArrowRight aria-hidden className="size-4" />
-                          </Button>
-                        </form>
-                        {i > 0 && (
-                          <form action={setTourCover.bind(null, tour.id, img.id)}>
-                            <Button type="submit" size="sm" variant="secondary">
-                              Hacer principal
-                            </Button>
-                          </form>
-                        )}
-                        <form action={removeTourImage.bind(null, tour.id, img.id)}>
-                          <Button
-                            type="submit"
-                            size="sm"
-                            variant="tertiary"
-                            aria-label={`Quitar foto ${i + 1}`}
-                          >
-                            Quitar
-                          </Button>
-                        </form>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              <TourPhotoGrid
+                key={images.map((img) => img.id).join()}
+                tourId={tour.id}
+                photos={images.map((img) => ({
+                  id: img.id,
+                  url: mediaUrl(img.media),
+                  alt: img.alt ?? null,
+                }))}
+              />
             ) : (
               <p className="text-sm text-tertiary">Esta excursión aún no tiene fotos.</p>
             )}

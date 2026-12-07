@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit } from "@/lib/auth/audit";
@@ -357,6 +357,44 @@ export async function setTourCover(tourId: string, imageId: string) {
   await audit(staff.id, "tour.image_cover", "tour_images", imageId, { tourId });
   updateTag(TOURS_TAG);
   backWith(back, { ok: "foto_portada" });
+}
+
+/**
+ * Saves a new photo order after a drag and drop in the admin. `ids` is the
+ * full list in its new order; the first one becomes the main photo. Returns
+ * instead of redirecting so the grid can stay where it is.
+ */
+export async function reorderTourImages(
+  tourId: string,
+  ids: string[],
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const staff = await assertStaff("any");
+  const db = await createClient();
+  const { data: rows, error: readError } = await db
+    .from("tour_images")
+    .select("id, sort_order")
+    .eq("tour_id", tourId);
+  if (readError || !rows) return { ok: false, error: "No se pudo leer el orden de las fotos." };
+  const known = new Set(rows.map((r) => r.id));
+  if (
+    ids.length !== known.size ||
+    new Set(ids).size !== ids.length ||
+    ids.some((id) => !known.has(id))
+  )
+    return { ok: false, error: "Las fotos han cambiado. Recarga la página y prueba otra vez." };
+  for (const [i, id] of ids.entries()) {
+    if (rows.find((r) => r.id === id)?.sort_order === i) continue;
+    const { error } = await db
+      .from("tour_images")
+      .update({ sort_order: i })
+      .eq("id", id)
+      .eq("tour_id", tourId);
+    if (error) return { ok: false, error: `No se pudo cambiar el orden: ${error.message}` };
+  }
+  await audit(staff.id, "tour.image_reorder", "tour_images", ids[0] ?? null, { tourId, ids });
+  updateTag(TOURS_TAG);
+  revalidatePath(`/admin/excursiones/${tourId}`);
+  return { ok: true };
 }
 
 /**
