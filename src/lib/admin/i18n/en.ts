@@ -1363,4 +1363,8 @@ export const adminEn: Record<string, string> = {
     "The website's reviews. To choose which ones show first, open a review and give it a number in “Order on the website” (1 = first). The others keep showing after them.",
   "El orden debe ser un número entero.": "The order must be a whole number.",
   "El orden empieza en 1.": "The order starts at 1.",
+  "Tickets en el móvil (Wallet)": "Tickets on the phone (Wallet)",
+  "Con estas claves, cada ticket muestra «Añadir a Google Wallet» y «Añadir a Apple Wallet». Sin ellas, los botones no salen. Se guardan cifradas y no se vuelven a mostrar.":
+    "With these keys, every ticket shows “Add to Google Wallet” and “Add to Apple Wallet”. Without them, the buttons don't show. They are stored encrypted and never shown again.",
+  "Guardar Wallet": "Save Wallet",
 };

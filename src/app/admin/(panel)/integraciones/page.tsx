@@ -7,6 +7,7 @@ import { Flash } from "@/components/admin/flash";
 import { PasswordInput } from "@/components/admin/password-input";
 import { PageTitle, Panel, StatCard, StatGrid, Table, td, th } from "@/components/admin/ui";
 import { UtmBuilder } from "@/components/admin/utm-builder";
+import { WalletKeys } from "@/components/admin/wallet-keys";
 import { saveIntegrations } from "@/lib/admin/integration-actions";
 import { requireStaff } from "@/lib/auth/staff";
 import { siteUrl } from "@/lib/seo/site-url";
@@ -275,6 +276,8 @@ export default async function Integrations({ searchParams }: PageProps<"/admin/i
           <Button type="submit">Guardar integraciones</Button>
         </div>
       </form>
+
+      <WalletKeys />
 
       <div className="mt-6">
         <Panel

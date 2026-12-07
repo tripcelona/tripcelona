@@ -756,4 +756,17 @@ export const en: Dictionary = {
   "Descubre nuestras excursiones y reserva tu plaza.": "Discover our trips and book your seat.",
   "Excursiones de un día en grupo desde Barcelona por los rincones más bonitos de Cataluña. Guía, transporte y el mejor precio.":
     "Group day trips from Barcelona to the most beautiful corners of Catalonia. Guide, transport and the best price.",
+  // 2026-12-07 e-ticket redesign
+  "Quedamos en Arc de Triomf, junto a la Estació del Nord (fuera de la estación), metro L1 Arc de Triomf.":
+    "We meet at Arc de Triomf, next to Estació del Nord (outside the station), metro L1 Arc de Triomf.",
+  "No hemos podido preparar el pase para el móvil. Usa el PDF o este ticket, valen igual.":
+    "We couldn't prepare the phone pass. Use the PDF or this ticket, they work just the same.",
+  Embarque: "Boarding",
+  "Código QR de embarque": "Boarding QR code",
+  Pasajero: "Passenger",
+  "Muestra este QR al subir al bus. Llega {n} minutos antes.":
+    "Show this QR when you board the bus. Arrive {n} minutes early.",
+  "Abrir en Google Maps": "Open in Google Maps",
+  "Añadir a Apple Wallet": "Add to Apple Wallet",
+  "Añadir a Google Wallet": "Add to Google Wallet",
 };

@@ -6,6 +6,7 @@ import { siteUrl } from "@/lib/seo/site-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTicketBundle } from "@/lib/booking/passengers";
 import { buildTicketPdf } from "@/lib/tickets/pdf";
+import { walletAvailability } from "@/lib/wallet/config";
 import { sendEmail, type OutgoingEmail } from "./send";
 import {
   cancellationEmail,
@@ -17,6 +18,8 @@ import {
   reviewRequestEmail,
   type EmailContent,
   type EmailKind,
+  type EmailWallet,
+  type TicketEmailLine,
 } from "./templates";
 
 export const ticketUrls = (id: string) => ({
@@ -24,27 +27,47 @@ export const ticketUrls = (id: string) => ({
   pdf: `${siteUrl()}/reservar/ticket/pdf?id=${id}`,
 });
 
+/** Wallet buttons for a booking's emails (only the wallets whose keys exist). */
+async function emailWallet(bookingId: string): Promise<EmailWallet> {
+  const on = await walletAvailability().catch(() => ({ google: false, apple: false }));
+  return {
+    ...on,
+    href: (kind, reference) =>
+      `${siteUrl()}/reservar/ticket/wallet/${kind}?id=${bookingId}&ref=${encodeURIComponent(reference)}`,
+  };
+}
+
 /** The e-ticket PDF of a booking (every trip of its cart), ready to attach. */
 export async function ticketAttachment(
   booking: BookingDetails,
 ): Promise<NonNullable<OutgoingEmail["attachments"]>> {
+  const [bundle, wallet] = await Promise.all([
+    getTicketBundle(booking),
+    walletAvailability().catch(() => ({ google: false, apple: false })),
+  ]);
   return [
     {
       filename: `tripcelona-ticket-${booking.reference}.pdf`,
-      content: await buildTicketPdf(await getTicketBundle(booking)),
+      content: await buildTicketPdf(bundle, wallet),
       contentType: "application/pdf",
     },
   ];
 }
 
-/** The "here is your ticket" email, with the passengers as they stand. */
-export async function ticketMessage(booking: BookingDetails): Promise<EmailContent> {
+/** The ticket cards of a booking for the emails, passengers as they stand. */
+async function emailTicketLines(booking: BookingDetails): Promise<TicketEmailLine[]> {
   const bundle = await getTicketBundle(booking);
-  const lines = bundle.lines.map((l) => ({
+  return bundle.lines.map((l) => ({
     ...l,
+    coverUrl: l.coverUrl?.startsWith("/") ? `${siteUrl()}${l.coverUrl}` : l.coverUrl,
     passengers: shownPassengers(l, booking.customerName),
   }));
-  return ticketEmail(booking, lines, ticketUrls(booking.id));
+}
+
+/** The "here is your ticket" email, with the passengers as they stand. */
+export async function ticketMessage(booking: BookingDetails): Promise<EmailContent> {
+  const [lines, wallet] = await Promise.all([emailTicketLines(booking), emailWallet(booking.id)]);
+  return ticketEmail(booking, lines, ticketUrls(booking.id), wallet);
 }
 
 export type SendResult = "sent" | "skipped" | "failed" | "no_recipient";
@@ -84,12 +107,22 @@ export async function sendBookingEmail(
   switch (kind) {
     case "confirmation":
       // The ticket goes out with the payment confirmation, no extra step needed.
-      content = confirmationEmail(booking, {
-        booking: `${base}/reservar/confirmada?id=${booking.id}`,
-        calendar: `${base}/reservar/confirmada/calendario?id=${booking.id}`,
-        passengers: `${base}/reservar/ticket?id=${booking.id}&editar=1`,
-        ticketPdf: ticketUrls(booking.id).pdf,
-      });
+      content = confirmationEmail(
+        booking,
+        {
+          booking: `${base}/reservar/confirmada?id=${booking.id}`,
+          calendar: `${base}/reservar/confirmada/calendario?id=${booking.id}`,
+          passengers: `${base}/reservar/ticket?id=${booking.id}&editar=1`,
+          ticketPdf: ticketUrls(booking.id).pdf,
+        },
+        // The e-ticket card in the email body; without it, the plain facts.
+        await Promise.all([emailTicketLines(booking), emailWallet(booking.id)])
+          .then(([lines, wallet]) => ({ lines, wallet }))
+          .catch((error) => {
+            console.error(`[email] ticket card for ${booking.reference} failed`, error);
+            return undefined;
+          }),
+      );
       attachments = await ticketAttachment(booking).catch((error) => {
         console.error(`[email] ticket PDF for ${booking.reference} failed`, error);
         return undefined;

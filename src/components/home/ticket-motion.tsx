@@ -11,7 +11,16 @@ import { useRef, type ReactNode } from "react";
 
 gsap.registerPlugin(useGSAP);
 
-export function TicketMotion({ children, className }: { children: ReactNode; className?: string }) {
+export function TicketMotion({
+  children,
+  className,
+  float = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Keep floating after the entrance (off where the ticket has buttons). */
+  float?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -35,15 +44,16 @@ export function TicketMotion({ children, className }: { children: ReactNode; cla
           "[data-ticket-stub] > *",
           { y: 10, autoAlpha: 0, stagger: 0.06, duration: 0.4, ease: "power2.out" },
           "-=0.25",
-        )
-        .to(ref.current, {
-          y: -6,
-          rotation: 0.6,
-          duration: 2.6,
-          ease: "sine.inOut",
-          yoyo: true,
-          repeat: -1,
-        });
+        );
+      if (!float) return;
+      tl.to(ref.current, {
+        y: -6,
+        rotation: 0.6,
+        duration: 2.6,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+      });
     },
     { scope: ref },
   );

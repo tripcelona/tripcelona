@@ -12,6 +12,7 @@ import { getTicketBundle } from "@/lib/booking/passengers";
 import { isLocale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/translate";
 import { formatDateLong, formatTime } from "@/lib/tours/format";
+import { walletAvailability } from "@/lib/wallet/config";
 
 export async function generateMetadata({
   params,
@@ -47,7 +48,7 @@ async function Ticket({
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const booking = await getBookingDetails({ id: one(query.id) });
   if (!booking || booking.status !== "paid") notFound();
-  const bundle = await getTicketBundle(booking);
+  const [bundle, wallet] = await Promise.all([getTicketBundle(booking), walletAvailability()]);
   const editing = one(query.editar) === "1";
 
   // The ticket exists from payment on; naming the travellers is optional.
@@ -79,6 +80,7 @@ async function Ticket({
   }
 
   const sent = one(query.enviado) === "1";
+  const walletFailed = one(query.wallet) === "no";
   return (
     <>
       <p className="text-sm font-semibold tracking-wide text-success uppercase">
@@ -94,6 +96,13 @@ async function Ticket({
             })
           : t("Muéstralo en el móvil o impreso el día de la excursión.")}
       </p>
+      {walletFailed && (
+        <p role="status" className="mt-4 rounded-xl bg-secondary px-4 py-3 text-sm text-secondary">
+          {t(
+            "No hemos podido preparar el pase para el móvil. Usa el PDF o este ticket, valen igual.",
+          )}
+        </p>
+      )}
       <div className="mt-8 space-y-8">
         {bundle.lines.map((line, i) => (
           <TicketCard
@@ -103,6 +112,8 @@ async function Ticket({
             index={i}
             customerName={booking.customerName}
             count={bundle.lines.length}
+            bookingId={booking.id}
+            wallet={wallet}
           />
         ))}
       </div>

@@ -32,7 +32,9 @@ export type CartBookingLine = {
   startsAt: string;
   travellers: number;
   totalCents: number;
+  endsAt: string | null;
   meetingPoint: string | null;
+  mapUrl: string | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -69,7 +71,7 @@ export async function getBookingDetails(
     const { data: rows, error: cartError } = await createAdminClient()
       .from("bookings")
       .select(
-        "id, reference, travellers, total_cents, tour_departures!inner(starts_at, tours!inner(slug, title, meeting_point))",
+        "id, reference, travellers, total_cents, tour_departures!inner(starts_at, ends_at, tours!inner(slug, title, meeting_point, map_url))",
       )
       .eq("cart_id", data.cart_id)
       .order("created_at");
@@ -80,9 +82,11 @@ export async function getBookingDetails(
       slug: r.tour_departures.tours.slug,
       title: r.tour_departures.tours.title,
       startsAt: r.tour_departures.starts_at,
+      endsAt: r.tour_departures.ends_at,
       travellers: r.travellers,
       totalCents: r.total_cents,
       meetingPoint: r.tour_departures.tours.meeting_point,
+      mapUrl: r.tour_departures.tours.map_url,
     }));
     cart = { lines, totalCents: lines.reduce((n, l) => n + l.totalCents, 0) };
   }

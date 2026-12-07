@@ -27,18 +27,21 @@ const booking: BookingDetails = {
   },
 };
 
-const bundle = (passengers: number): TicketBundle => ({
+export const bundle = (passengers: number): TicketBundle => ({
   booking,
   completedAt: "2026-11-21T10:00:00Z",
   lines: [
     {
       bookingId: booking.id,
       reference: booking.reference,
+      slug: booking.tour.slug,
       title: booking.tour.title,
       startsAt: booking.departure.startsAt,
       endsAt: null,
       travellers: passengers,
       meetingPoint: booking.tour.meetingPoint,
+      mapUrl: "https://maps.app.goo.gl/V7QCXqumeqdD4YBFA",
+      coverUrl: null,
       passengers: Array.from({ length: passengers }, (_, i) => ({
         name: i ? `Viajero Ñandú ${i}` : "Núria Puig",
         documentId: i % 2 ? null : "12345678Z",
