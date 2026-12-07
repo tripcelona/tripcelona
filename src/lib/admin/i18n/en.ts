@@ -533,6 +533,21 @@ export const adminEn: Record<string, string> = {
   "H3, subtítulo": "H3, subtitle",
   "Habría saltado": "Would have fired",
   "Hacer principal": "Make main",
+  "Arrastrar foto {n}": "Drag photo {n}",
+  "Arrastra para cambiar el orden": "Drag to change the order",
+  "Mover foto {n} antes": "Move photo {n} earlier",
+  "Mover foto {n} después": "Move photo {n} later",
+  "Mover antes": "Move earlier",
+  "Mover después": "Move later",
+  "Quitar foto {n}": "Remove photo {n}",
+  "Guardando el orden…": "Saving the order…",
+  "Orden de las fotos guardado.": "Photo order saved.",
+  "No se pudo guardar el orden. Recarga la página y prueba otra vez.":
+    "Couldn't save the order. Reload the page and try again.",
+  "Las fotos han cambiado. Recarga la página y prueba otra vez.":
+    "The photos have changed. Reload the page and try again.",
+  "Para mover una foto, pulsa espacio, usa las flechas y pulsa espacio otra vez para soltarla. Escape cancela.":
+    "To move a photo, press Space, use the arrow keys and press Space again to drop it. Escape cancels.",
   "Has iniciado sesión, pero el propietario todavía no te ha dado un rol en el equipo.":
     "You're signed in, but the owner hasn't given you a team role yet.",
   "Hasta 160 caracteres.": "Up to 160 characters.",
@@ -606,6 +621,8 @@ export const adminEn: Record<string, string> = {
   "La parada necesita un nombre.": "The stop needs a name.",
   "La pasarela de pago avisó de pagos con un importe distinto o de pedidos que no existen. Revisa la configuración de la pasarela (comercio y terminal) y estos pedidos en el portal del banco.":
     "The payment gateway reported payments with a different amount or orders that don't exist. Check the gateway setup (merchant and terminal) and these orders in the bank portal.",
+  "La primera foto es la principal: sale en la tarjeta y arriba de la ficha. Arrastra las fotos para cambiar el orden en que salen en la web (en el móvil, mantén pulsada la foto). Las flechas también sirven.":
+    "The first photo is the main one: it shows on the card and at the top of the trip page. Drag the photos to change the order they show on the site (on a phone, press and hold a photo). The arrows work too.",
   "La primera foto es la principal: sale en la tarjeta y arriba de la ficha.":
     "The first photo is the main one: it shows on the card and at the top of the trip page.",
   "La salida está cancelada.": "The departure is cancelled.",
