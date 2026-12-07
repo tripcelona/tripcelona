@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getTourCovers } from "@/lib/tours/queries";
 import type { BookingDetails } from "./details";
 
 export type Passenger = { name: string; documentId: string | null };
@@ -8,11 +9,16 @@ export type Passenger = { name: string; documentId: string | null };
 export type TicketLine = {
   bookingId: string;
   reference: string;
+  slug: string;
   title: string;
   startsAt: string;
   endsAt: string | null;
   travellers: number;
   meetingPoint: string | null;
+  /** The tour's Google Maps link for the meeting point (admin > excursión). */
+  mapUrl: string | null;
+  /** The tour's cover photo (site-relative or absolute URL), for the ticket header. */
+  coverUrl: string | null;
   passengers: Passenger[];
 };
 
@@ -31,37 +37,45 @@ export async function getTicketBundle(booking: BookingDetails): Promise<TicketBu
     ? booking.cart.lines.map((l) => ({
         bookingId: l.id,
         reference: l.reference,
+        slug: l.slug,
         title: l.title,
         startsAt: l.startsAt,
-        endsAt: null as string | null,
+        endsAt: l.endsAt,
         travellers: l.travellers,
         meetingPoint: l.meetingPoint,
+        mapUrl: l.mapUrl,
       }))
     : [
         {
           bookingId: booking.id,
           reference: booking.reference,
+          slug: booking.tour.slug,
           title: booking.tour.title,
           startsAt: booking.departure.startsAt,
           endsAt: booking.departure.endsAt,
           travellers: booking.travellers,
           meetingPoint: booking.tour.meetingPoint,
+          mapUrl: booking.tour.mapUrl,
         },
       ];
   const ids = base.map((l) => l.bookingId);
   const db = createAdminClient();
-  const [{ data: rows, error }, { data: anchor, error: anchorError }] = await Promise.all([
+  const [{ data: rows, error }, { data: anchor, error: anchorError }, covers] = await Promise.all([
     db
       .from("booking_travellers")
       .select("booking_id, name, document_id, position")
       .in("booking_id", ids)
       .order("position"),
     db.from("bookings").select("passengers_completed_at").eq("id", booking.id).maybeSingle(),
+    getTourCovers([...new Set(base.map((l) => l.slug))]).catch(
+      () => ({}) as Record<string, string>,
+    ),
   ]);
   if (error) throw new Error(`Failed to load passengers: ${error.message}`);
   if (anchorError) throw new Error(`Failed to load booking: ${anchorError.message}`);
   const lines = base.map((l) => ({
     ...l,
+    coverUrl: covers[l.slug] ?? null,
     passengers: (rows ?? [])
       .filter((r) => r.booking_id === l.bookingId)
       .map((r) => ({ name: r.name, documentId: r.document_id })),

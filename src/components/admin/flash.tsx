@@ -30,6 +30,7 @@ const MESSAGES: Record<string, string> = {
   integraciones: "Integraciones guardadas. Los píxeles se activan en la web en un minuto.",
   landing_creada: "Landing creada como borrador. Ya se puede diseñar.",
   avisos: "Avisos guardados.",
+  wallet: "Claves de Wallet guardadas. Los botones salen en los tickets ahora mismo.",
 };
 
 /**

@@ -232,3 +232,27 @@ export function relatedTours(all: TourSummary[], current: TourSummary, limit = 3
     )
     .slice(0, limit);
 }
+
+/**
+ * Cover photo (first gallery image, same rule as the tour page) per tour slug,
+ * for the e-ticket header. Cached with the tours; missing slugs are left out.
+ */
+export async function getTourCovers(slugs: string[]): Promise<Record<string, string>> {
+  "use cache";
+  cacheTag(TOURS_TAG);
+  cacheLife("hours");
+  if (!slugs.length) return {};
+  const { data, error } = await createPublicClient()
+    .from("tours")
+    .select(
+      "slug, title, area_slug, tour_images ( storage_path, alt, sort_order, media ( bucket, path, source_url ) )",
+    )
+    .in("slug", slugs);
+  if (error) return {};
+  const out: Record<string, string> = {};
+  for (const row of data ?? []) {
+    const img = toImages(row.tour_images as ImageRow[], row.title, row.area_slug, row.slug)[0];
+    if (img) out[row.slug] = img.url;
+  }
+  return out;
+}
