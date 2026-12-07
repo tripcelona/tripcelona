@@ -8,11 +8,11 @@ export const TRACKING_SETTING = "tracking";
 /** The Integraciones form calls updateTag(TRACKING_TAG). */
 export const TRACKING_TAG = "tracking";
 
-/** Public pixel / tag ids. Cached; refreshed when the media buyer saves. */
+/** Public pixel / tag ids. Cached a few minutes; refreshed at once when the media buyer saves. */
 export async function getTrackingConfig(): Promise<TrackingConfig> {
   "use cache";
   cacheTag(TRACKING_TAG);
-  cacheLife("hours");
+  cacheLife("minutes");
   const { data, error } = await createPublicClient()
     .from("settings")
     .select("value")
