@@ -12,7 +12,7 @@ export async function GET() {
     getPublishedPosts().catch(() => []),
     getSiteSettings(),
   ]);
-  const euros = (c: number | null) => (c == null ? "" : ` Desde ${Math.round(c / 100)} €.`);
+  const euros = (c: number | null) => (c == null ? "" : ` ${Math.round(c / 100)} € / persona.`);
   const lines = [
     `# ${site.name}`,
     "",
