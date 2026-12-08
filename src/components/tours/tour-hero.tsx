@@ -7,7 +7,7 @@
  * with the yellow date chip; phones get the mock's full-bleed photo on top
  * with the copy rising over its fade.
  */
-import { CalendarDays, Clock, MapPin, Mountain, Timer } from "lucide-react";
+import { CalendarDays, Clock, Info, MapPin, Mountain, Timer } from "lucide-react";
 import Image from "next/image";
 import { Lora } from "next/font/google";
 import Link from "@/components/i18n/link";
@@ -210,6 +210,12 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
               {next ? t("Reservar mi plaza") : t("Ver fechas")}
             </ButtonLink>
           </div>
+          {tour.priceNote && (
+            <p className="mt-4 flex max-w-[540px] gap-2 rounded-xl bg-yellow/15 px-3.5 py-2.5 text-sm font-semibold text-yellow ring-1 ring-yellow/40 ring-inset">
+              <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <span>{tour.priceNote}</span>
+            </p>
+          )}
           {next && (
             <>
               <p className="mt-3 text-sm text-[#B5C3D7]">

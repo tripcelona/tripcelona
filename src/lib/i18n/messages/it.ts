@@ -317,6 +317,7 @@ export const it: Dictionary = {
     "Il carrello accetta fino a 6 escursioni diverse. Paga o rimuovine una prima.",
   "Elige fecha": "Scegli la data",
   "¡Quedan {n}!": "Ne restano {n}!",
+  "Quedan {n} plazas": "Restano {n} posti",
   "{n} plazas": "{n} posti",
   Viajeros: "Viaggiatori",
   Total: "Totale",

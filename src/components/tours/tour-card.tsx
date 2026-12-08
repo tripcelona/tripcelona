@@ -150,10 +150,7 @@ export function TourCard({
         </span>
         {price !== null && (
           <span className="flex flex-col items-end leading-none">
-            <span className="text-[11px] font-medium tracking-[0.06em] text-white/80 uppercase">
-              {t("Desde")}
-            </span>
-            <span className="mt-1 text-xl font-semibold tracking-tight text-yellow">
+            <span className="text-xl font-semibold tracking-tight text-yellow">
               {formatPrice(price, locale)}
               <span className="text-sm font-medium text-white"> / {t("persona")}</span>
             </span>

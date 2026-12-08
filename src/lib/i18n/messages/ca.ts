@@ -314,6 +314,7 @@ export const ca: Dictionary = {
     "El cistell admet fins a 6 excursions diferents. Paga o treu-ne alguna primer.",
   "Elige fecha": "Tria data",
   "¡Quedan {n}!": "En queden {n}!",
+  "Quedan {n} plazas": "Queden {n} places",
   "{n} plazas": "{n} places",
   Viajeros: "Viatgers",
   Total: "Total",

@@ -1159,6 +1159,7 @@ export type Database = {
           packing_list: NonNullable<Json>;
           price_from_cents: number | null;
           published_at: string | null;
+          price_note: string | null;
           seo_description: string | null;
           seo_title: string | null;
           slug: string;
@@ -1187,6 +1188,7 @@ export type Database = {
           packing_list?: NonNullable<Json>;
           price_from_cents?: number | null;
           published_at?: string | null;
+          price_note?: string | null;
           seo_description?: string | null;
           seo_title?: string | null;
           slug: string;
@@ -1214,6 +1216,7 @@ export type Database = {
           packing_list?: NonNullable<Json>;
           price_from_cents?: number | null;
           published_at?: string | null;
+          price_note?: string | null;
           seo_description?: string | null;
           seo_title?: string | null;
           slug?: string;

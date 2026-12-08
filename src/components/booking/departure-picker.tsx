@@ -103,7 +103,7 @@ export function DeparturePicker({
                     >
                       {d.seatsLeft <= 10
                         ? t("¡Quedan {n}!", { n: d.seatsLeft })
-                        : t("{n} plazas", { n: d.seatsLeft })}
+                        : t("Quedan {n} plazas", { n: d.seatsLeft })}
                     </span>
                   )}
                 </label>

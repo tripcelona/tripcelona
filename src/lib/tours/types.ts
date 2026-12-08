@@ -44,6 +44,8 @@ export type TourDetail = TourSummary & {
   mapUrl: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  /** Cost paid on the day, shown next to the price (e.g. the Núria rack railway). */
+  priceNote: string | null;
   images: TourImage[];
   itinerary: { title: string; timeLabel: string | null; body: string | null }[];
   faqs: { question: string; answer: string }[];

@@ -157,7 +157,7 @@ export async function getTourBySlug(
     .select(
       `${SUMMARY_SELECT},
        description, highlights, inclusions, exclusions, packing_list, map_url,
-       seo_title, seo_description,
+       seo_title, seo_description, price_note,
        tour_itinerary ( id, sort_order, time_label, title, body ),
        tour_faqs ( id, sort_order, question, answer )`,
     )
@@ -199,6 +199,7 @@ export async function getTourBySlug(
     mapUrl: data.map_url,
     seoTitle: str(tr.seo_title, data.seo_title),
     seoDescription: str(tr.seo_description, data.seo_description),
+    priceNote: str(tr.price_note, data.price_note),
     images: toImages(data.tour_images as ImageRow[], summary.title, data.area_slug, data.slug),
     itinerary: [...data.tour_itinerary]
       .sort((a, b) => a.sort_order - b.sort_order)
@@ -223,8 +224,10 @@ export async function getTourBySlug(
 export function relatedTours(all: TourSummary[], current: TourSummary, limit = 3): TourSummary[] {
   const next = (t: TourSummary) =>
     t.departures[0] ? Date.parse(t.departures[0].startsAt) : Number.POSITIVE_INFINITY;
+  // Only trips you can book now: a tour without upcoming open dates stays off this list.
   return all
     .filter((t) => t.slug !== current.slug)
+    .filter((t) => t.departures.some((d) => d.status === "open" && d.seatsLeft > 0))
     .sort(
       (a, b) =>
         Number(b.areaSlug === current.areaSlug) - Number(a.areaSlug === current.areaSlug) ||

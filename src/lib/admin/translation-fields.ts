@@ -20,6 +20,7 @@ export const TRANSLATABLE: Record<Entity, FieldDef[]> = {
     { field: "exclusions", label: "No incluye (uno por línea)", kind: "list" },
     { field: "packing_list", label: "Qué llevar (uno por línea)", kind: "list" },
     { field: "meeting_point", label: "Punto de encuentro", kind: "text" },
+    { field: "price_note", label: "Aviso junto al precio", kind: "text" },
     { field: "seo_title", label: "Título SEO", kind: "text" },
     { field: "seo_description", label: "Descripción SEO", kind: "long" },
   ],

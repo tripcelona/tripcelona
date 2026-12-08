@@ -233,11 +233,18 @@ export default async function TourEdit({
                   defaultValue={tour.duration_minutes ?? ""}
                 />
                 <Input
-                  label="Precio «desde» (€)"
+                  label="Precio por persona (€)"
                   name="price_from"
                   inputMode="decimal"
                   defaultValue={euros(tour.price_from_cents)}
                   required
+                />
+                <Input
+                  label="Aviso junto al precio (opcional)"
+                  name="price_note"
+                  defaultValue={tour.price_note ?? ""}
+                  placeholder="Ej.: Tren Cremallera no incluido (aprox. 30 €, se paga allí)"
+                  className="md:col-span-2"
                 />
               </div>
             </Section>

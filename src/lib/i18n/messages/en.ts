@@ -310,6 +310,7 @@ export const en: Dictionary = {
     "The cart holds up to 6 different trips. Pay for or remove one first.",
   "Elige fecha": "Choose a date",
   "¡Quedan {n}!": "Only {n} left!",
+  "Quedan {n} plazas": "{n} seats left",
   "{n} plazas": "{n} seats",
   Viajeros: "Travellers",
   Total: "Total",

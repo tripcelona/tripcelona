@@ -319,6 +319,7 @@ export const fr: Dictionary = {
     "Le panier accepte jusqu'à 6 excursions différentes. Payez-en ou retirez-en une d'abord.",
   "Elige fecha": "Choisissez une date",
   "¡Quedan {n}!": "Plus que {n} !",
+  "Quedan {n} plazas": "Plus que {n} places",
   "{n} plazas": "{n} places",
   Viajeros: "Voyageurs",
   Total: "Total",

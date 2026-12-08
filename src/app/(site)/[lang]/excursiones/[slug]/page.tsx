@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, Check, CreditCard, Mail, X } from "lucide-react";
+import { ArrowRight, Check, CreditCard, Info, Mail, X } from "lucide-react";
 import Image from "next/image";
 import Link from "@/components/i18n/link";
 import { notFound } from "next/navigation";
@@ -381,6 +381,11 @@ function MobileBookingBar({ tour, locale }: { tour: TourDetail; locale: Locale }
   const price = next?.priceCents ?? tour.priceFromCents;
   return (
     <div className="sticky bottom-0 z-30 mt-8 bg-white shadow-[0_-6px_24px_rgba(4,34,75,0.15)] lg:hidden">
+      {tour.priceNote && (
+        <p className="border-b border-[#F5C451] bg-[#FFF4D6] py-1.5 text-[12px] leading-snug font-medium text-[#6B4A00]">
+          <span className="container-detail block">{tour.priceNote}</span>
+        </p>
+      )}
       <div className="container-detail flex items-center justify-between gap-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
         {price !== null ? (
           <p className="min-w-0">
@@ -407,6 +412,21 @@ function MobileBookingBar({ tour, locale }: { tour: TourDetail; locale: Locale }
   );
 }
 
+/** Extra cost paid on the day (e.g. the Núria rack railway), shown next to the price. */
+function PriceNote({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <p
+      className={
+        "flex gap-2 rounded-xl bg-[#FFF4D6] px-3 py-2.5 text-sm font-medium text-[#6B4A00] ring-1 ring-[#F5C451] ring-inset " +
+        className
+      }
+    >
+      <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span>{text}</span>
+    </p>
+  );
+}
+
 function BookingPanel({ tour, locale }: { tour: TourDetail; locale: Locale }) {
   const t = createT(locale);
   const price = tour.departures.find((d) => d.status === "open")?.priceCents ?? tour.priceFromCents;
@@ -414,13 +434,13 @@ function BookingPanel({ tour, locale }: { tour: TourDetail; locale: Locale }) {
     <div className="rounded-2xl bg-primary p-6 shadow-lg ring-1 ring-secondary ring-inset">
       {price !== null && (
         <p>
-          <span className="text-sm text-tertiary">{t("Desde")} </span>
           <span className="text-display-xs font-semibold text-primary">
             {formatPrice(price, locale)}
           </span>
           <span className="text-sm text-tertiary"> / {t("persona")}</span>
         </p>
       )}
+      {tour.priceNote && <PriceNote text={tour.priceNote} className="mt-3" />}
       {/* Seats are read live per request; the cached list shows meanwhile. */}
       <Suspense fallback={<CachedDates tour={tour} locale={locale} />}>
         <LiveAvailability tour={tour} locale={locale} />

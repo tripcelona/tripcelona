@@ -48,6 +48,7 @@ const tourSchema = z.object({
     return cents ?? 0;
   }),
   meeting_point: optionalText,
+  price_note: optionalText,
   map_url: optionalText.refine(
     (v) => v === null || /^https:\/\//.test(v),
     "El mapa debe ser un enlace https.",
