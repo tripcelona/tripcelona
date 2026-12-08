@@ -63,7 +63,7 @@ export const HOME_DEFAULTS: HomeContent = {
     "Autocar y guía para todo el grupo",
     "Presupuesto sin compromiso",
   ],
-  seoTitle: "Excursiones desde Barcelona | Tripcelona",
+  seoTitle: "Excursiones de un día desde Barcelona | Tripcelona",
   seoDescription:
     "Excursiones de un día en autocar desde Barcelona: Pirineo, Garrotxa, Osona y Alquézar. Salidas en grupo cada domingo desde Estació del Nord. Reserva online.",
 };
