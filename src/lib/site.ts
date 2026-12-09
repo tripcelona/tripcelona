@@ -9,7 +9,7 @@
  * ticket PDFs and the fallback for Admin > Ajustes all derive from it.
  * The production value also lives in the `settings` table (phone/whatsapp).
  */
-const PHONE = "+34 668 50 58 29";
+const PHONE = "+34 672 43 50 80";
 const PHONE_DIGITS = PHONE.replace(/[^\d]/g, "");
 
 export const site = {
