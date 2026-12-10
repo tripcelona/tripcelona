@@ -29,7 +29,7 @@ export async function generateMetadata({
   return pageMeta(lang, "/ofertas-de-viajes", {
     title: t("Ofertas de viajes: excursiones de un día desde Barcelona"),
     description: t(
-      "Excursiones en grupo cada domingo desde Estació del Nord: Pirineo, Garrotxa, Osona y Alquézar. Filtra por destino, mes, duración y precio.",
+      "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.",
     ),
   });
 }
