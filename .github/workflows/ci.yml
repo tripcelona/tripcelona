@@ -62,10 +62,10 @@ jobs:
           set -o pipefail
           eval "$(pnpm --silent supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
           if ! NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" \
-            NEXT_PUBLIC_SITE_URL=http://localhost:3000 pnpm build 2>&1 | tee /tmp/build.log; then
+            NEXT_PUBLIC_SITE_URL=http://localhost:3000 stdbuf -oL -eL pnpm build 2>&1 | tee /tmp/build.log; then
             # Put the end of the build log in an annotation, so the failure is
             # readable without opening the log.
-            msg=$(tail -40 /tmp/build.log | sed ':a;N;$!ba;s/\n/%0A/g')
+            msg=$(tail -12 /tmp/build.log | tr '\n' '|' | cut -c1-900)
             echo "::error title=next build failed::${msg}"
             exit 1
           fi
