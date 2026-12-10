@@ -9,12 +9,19 @@ import { Menu, X } from "lucide-react";
 import { iconButtonClasses } from "@/components/ui/icon-button";
 import { useLocale, useT } from "@/components/i18n/provider";
 import { LanguageLinks } from "./language-switcher";
+import { useSiteChrome } from "./site-chrome";
 
 export function MobileNav({ nav: primaryNav }: { nav: NavLink[] }) {
   const t = useT();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { setOverlay } = useSiteChrome();
+  // The floating WhatsApp button hides while the drawer is open.
+  useEffect(() => {
+    setOverlay(open ? "menu" : null);
+    return () => setOverlay(null);
+  }, [open, setOverlay]);
   useEffect(() => {
     const el = dialogRef.current;
     if (!el) return;

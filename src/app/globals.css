@@ -154,6 +154,13 @@
   }
 }
 
+/* The floating WhatsApp button steps aside for the cookie banner. */
+@layer components {
+  body:has([data-cookie-banner]) .tc-whatsapp-fab {
+    display: none;
+  }
+}
+
 @utility container-site {
   width: 100%;
   max-width: var(--container-site);

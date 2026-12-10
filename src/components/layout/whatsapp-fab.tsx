@@ -1,0 +1,74 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useLocale, useT } from "@/components/i18n/provider";
+import { WhatsAppIcon } from "@/components/ui/icons";
+import { useSiteChrome } from "./site-chrome";
+
+const GAP = 16;
+
+/**
+ * Floating WhatsApp button (owner brief 2026-12-10): fixed bottom-right, a
+ * 56×56 square with 16px corners in brand navy, white icon, a small yellow dot
+ * in the top-right corner and a light shadow. It never moves: no animation.
+ * The message is already written for the page and the language. On wide
+ * screens it carries the label instead of sitting alone as a green circle.
+ */
+export function WhatsAppFab({ href }: { href: string }) {
+  const t = useT();
+  const locale = useLocale();
+  const pathname = usePathname();
+  const { overlayId, topic } = useSiteChrome();
+  const [lift, setLift] = useState(GAP);
+
+  // Stay above a fixed page bar (the "Reservar" bar on the trip page).
+  useEffect(() => {
+    const measure = () => {
+      let height = 0;
+      for (const el of document.querySelectorAll<HTMLElement>("[data-fixed-action-bar]")) {
+        if (getComputedStyle(el).display === "none") continue;
+        height = Math.max(height, el.offsetHeight);
+      }
+      setLift(height ? height + GAP : GAP);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [pathname, topic]);
+
+  if (overlayId) return null; // hidden while the menu or the language sheet is open
+
+  const message = topic
+    ? topic.detail
+      ? t("Hola, tengo una pregunta sobre la excursión: {title} ({detail}).", {
+          title: topic.title,
+          detail: topic.detail,
+        })
+      : t("Hola, tengo una pregunta sobre la excursión: {title}.", { title: topic.title })
+    : t("Hola, tengo una pregunta sobre Tripcelona.");
+
+  const logClick = () => {
+    const win = window as Window & { dataLayer?: Record<string, unknown>[] };
+    win.dataLayer?.push({ event: "whatsapp_click", page_path: pathname, page_language: locale });
+  };
+
+  return (
+    <a
+      href={`${href}?text=${encodeURIComponent(message)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t("Contactar por WhatsApp")}
+      data-analytics="whatsapp_click"
+      onClick={logClick}
+      style={{ bottom: `calc(${lift}px + env(safe-area-inset-bottom))` }}
+      className="tc-whatsapp-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center gap-2.5 rounded-[16px] bg-blue text-white shadow-[0_8px_20px_-6px_rgba(4,34,75,0.4)] md:w-auto md:px-4"
+    >
+      <WhatsAppIcon className="size-7 shrink-0" />
+      <span className="hidden text-sm font-semibold whitespace-nowrap md:inline">
+        {t("¿Dudas? Escríbenos")}
+      </span>
+      <span aria-hidden className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-yellow" />
+    </a>
+  );
+}

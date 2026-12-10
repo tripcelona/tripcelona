@@ -27,7 +27,8 @@ import { site } from "@/lib/site";
 import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
 import { isLocale, localizePath, type Locale } from "@/lib/i18n/config";
-import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
+import { dateParts, formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
+import { WhatsAppTopic } from "@/components/layout/whatsapp-topic";
 import { getLiveDepartures } from "@/lib/booking/queries";
 import { getPublishedTours, getTourBySlug, getTourSlugs, relatedTours } from "@/lib/tours/queries";
 import type { TourDetail } from "@/lib/tours/types";
@@ -97,9 +98,15 @@ async function TourPageBody({
   // The cover is the hero photo; the rest become the "Qué vas a vivir" cards.
   const cover = tour.image ?? tour.images[0];
   const photos = tour.images.filter((img) => img.url !== cover?.url);
+  // "27 dic" in the language of the page, for the pre-written WhatsApp message.
+  const nextDate = next ? dateParts(next.startsAt, locale) : null;
 
   return (
     <article>
+      <WhatsAppTopic
+        title={tour.title}
+        detail={nextDate ? `${nextDate.day} ${nextDate.month}` : undefined}
+      />
       <TrackOnMount
         name="ViewContent"
         items={[
@@ -380,7 +387,10 @@ function MobileBookingBar({ tour, locale }: { tour: TourDetail; locale: Locale }
   const next = tour.departures.find((d) => d.status === "open") ?? null;
   const price = next?.priceCents ?? tour.priceFromCents;
   return (
-    <div className="sticky bottom-0 z-30 mt-8 bg-white shadow-[0_-6px_24px_rgba(4,34,75,0.15)] lg:hidden">
+    <div
+      data-fixed-action-bar
+      className="sticky bottom-0 z-30 mt-8 bg-white shadow-[0_-6px_24px_rgba(4,34,75,0.15)] lg:hidden"
+    >
       {tour.priceNote && (
         <p className="border-b border-[#F5C451] bg-[#FFF4D6] py-1.5 text-[12px] leading-snug font-medium text-[#6B4A00]">
           <span className="container-detail block">{tour.priceNote}</span>

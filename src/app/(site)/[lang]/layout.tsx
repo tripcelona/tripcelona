@@ -6,6 +6,8 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SiteBanner } from "@/components/layout/site-banner";
 import { SiteMotion } from "@/components/motion/site-motion";
+import { SiteChromeProvider } from "@/components/layout/site-chrome";
+import { WhatsAppFab } from "@/components/layout/whatsapp-fab";
 import { TrackingLoader } from "@/components/tracking/tracking-loader";
 import { isLocale, locales } from "@/lib/i18n/config";
 import { getSiteSettings, indexingEnabled } from "@/lib/settings";
@@ -36,21 +38,25 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 export default async function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  const { whatsappHref } = await getSiteSettings();
   return (
     <RootDocument locale={lang}>
       <LocaleProvider locale={lang}>
-        <Suspense fallback={null}>
-          <SiteMotion />
-        </Suspense>
-        <SiteBanner />
-        <Header locale={lang} />
-        <main id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-          {children}
-        </main>
-        <Footer locale={lang} />
-        <Suspense fallback={null}>
-          <TrackingLoader />
-        </Suspense>
+        <SiteChromeProvider>
+          <Suspense fallback={null}>
+            <SiteMotion />
+          </Suspense>
+          <SiteBanner />
+          <Header locale={lang} />
+          <main id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+            {children}
+          </main>
+          <Footer locale={lang} />
+          <WhatsAppFab href={whatsappHref} />
+          <Suspense fallback={null}>
+            <TrackingLoader />
+          </Suspense>
+        </SiteChromeProvider>
       </LocaleProvider>
     </RootDocument>
   );
