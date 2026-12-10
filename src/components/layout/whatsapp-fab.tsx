@@ -85,13 +85,15 @@ export function WhatsAppFab({ href }: { href: string }) {
   return (
     <>
       {mounted && <PathWatcher onChange={setPathname} />}
-      {/* Inside a landmark: axe's "region" rule wants all page content in one. */}
-      <aside>
+      {/* Inside a landmark: axe's "region" rule wants all page content in one.
+          The name keeps it unique next to the other complementary landmark. */}
+      <aside aria-label={t("Contactar por WhatsApp")}>
         <a
           href={`${href}?text=${encodeURIComponent(message)}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={t("Contactar por WhatsApp")}
+          // WCAG 2.5.3: the name must contain the visible text of the button.
+          aria-label={`${t("Contactar por WhatsApp")}: ${t("¿Dudas? Escríbenos")}`}
           data-analytics="whatsapp_click"
           onClick={logClick}
           style={{ bottom: `calc(${lift}px + env(safe-area-inset-bottom))` }}
