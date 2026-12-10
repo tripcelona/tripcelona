@@ -1,12 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useLocale, useT } from "@/components/i18n/provider";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { useSiteChrome } from "./site-chrome";
 
 const GAP = 16;
+
+const noSubscribe = () => () => {};
+
+/** False while the page is rendered on the server, true in the browser. */
+const useMounted = () =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+
+/**
+ * Reports the current path once the page is in the browser. The path is a
+ * browser value: reading it during prerender would turn every static page into
+ * a dynamic one (Next 16 throws `CLIENT_HOOK_DYNAMIC`), so the button reads it
+ * only after mount.
+ */
+function PathWatcher({ onChange }: { onChange: (path: string) => void }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (pathname) onChange(pathname);
+  }, [pathname, onChange]);
+  return null;
+}
 
 /**
  * Floating WhatsApp button (owner brief 2026-12-10): fixed bottom-right, a
@@ -18,9 +42,10 @@ const GAP = 16;
 export function WhatsAppFab({ href }: { href: string }) {
   const t = useT();
   const locale = useLocale();
-  const pathname = usePathname();
   const { overlayId, topic } = useSiteChrome();
   const [lift, setLift] = useState(GAP);
+  const [pathname, setPathname] = useState<string | null>(null);
+  const mounted = useMounted();
 
   // Stay above a fixed page bar (the "Reservar" bar on the trip page).
   useEffect(() => {
@@ -50,25 +75,32 @@ export function WhatsAppFab({ href }: { href: string }) {
 
   const logClick = () => {
     const win = window as Window & { dataLayer?: Record<string, unknown>[] };
-    win.dataLayer?.push({ event: "whatsapp_click", page_path: pathname, page_language: locale });
+    win.dataLayer?.push({
+      event: "whatsapp_click",
+      page_path: window.location.pathname,
+      page_language: locale,
+    });
   };
 
   return (
-    <a
-      href={`${href}?text=${encodeURIComponent(message)}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={t("Contactar por WhatsApp")}
-      data-analytics="whatsapp_click"
-      onClick={logClick}
-      style={{ bottom: `calc(${lift}px + env(safe-area-inset-bottom))` }}
-      className="tc-whatsapp-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center gap-2.5 rounded-[16px] bg-blue text-white shadow-[0_8px_20px_-6px_rgba(4,34,75,0.4)] md:w-auto md:px-4"
-    >
-      <WhatsAppIcon className="size-7 shrink-0" />
-      <span className="hidden text-sm font-semibold whitespace-nowrap md:inline">
-        {t("¿Dudas? Escríbenos")}
-      </span>
-      <span aria-hidden className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-yellow" />
-    </a>
+    <>
+      {mounted && <PathWatcher onChange={setPathname} />}
+      <a
+        href={`${href}?text=${encodeURIComponent(message)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t("Contactar por WhatsApp")}
+        data-analytics="whatsapp_click"
+        onClick={logClick}
+        style={{ bottom: `calc(${lift}px + env(safe-area-inset-bottom))` }}
+        className="tc-whatsapp-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center gap-2.5 rounded-[16px] bg-blue text-white shadow-[0_8px_20px_-6px_rgba(4,34,75,0.4)] md:w-auto md:px-4"
+      >
+        <WhatsAppIcon className="size-7 shrink-0" />
+        <span className="hidden text-sm font-semibold whitespace-nowrap md:inline">
+          {t("¿Dudas? Escríbenos")}
+        </span>
+        <span aria-hidden className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-yellow" />
+      </a>
+    </>
   );
 }
