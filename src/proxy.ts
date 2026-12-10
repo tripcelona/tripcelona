@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { canonicalRedirect, isGone, slugLookup } from "@/lib/seo/legacy";
 import { lookupRedirect } from "@/lib/seo/redirect-registry";
 import { slugExists } from "@/lib/seo/slug-registry";
-import { defaultLocale, splitLocale } from "@/lib/i18n/config";
+import { defaultLocale, isLocale, LOCALE_COOKIE, splitLocale } from "@/lib/i18n/config";
 
 /** Routes that live outside the [lang] tree and are never language-prefixed. */
 const UNLOCALIZED = /^\/(robots\.txt|sitemap\.xml|llms\.txt|wp-content\/|conductor\/)/;
@@ -17,6 +17,14 @@ export async function proxy(request: NextRequest) {
     const bare = rawPath.slice(3) || "/";
     return NextResponse.redirect(new URL(bare + request.nextUrl.search, request.url), 308);
   }
+  // The home page opens in the language the visitor picked last time (the
+  // switcher sets tc_locale). Deep links keep their own language in the URL.
+  if (rawPath === "/") {
+    const remembered = request.cookies.get(LOCALE_COOKIE)?.value;
+    if (isLocale(remembered) && remembered !== defaultLocale)
+      return NextResponse.redirect(new URL(`/${remembered}`, request.url), 307);
+  }
+
   const { locale, path } = splitLocale(rawPath);
   const localized = !UNLOCALIZED.test(rawPath);
 

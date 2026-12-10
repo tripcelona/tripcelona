@@ -771,4 +771,11 @@ export const en: Dictionary = {
   "Abrir en Google Maps": "Open in Google Maps",
   "Añadir a Apple Wallet": "Add to Apple Wallet",
   "Añadir a Google Wallet": "Add to Google Wallet",
+  // 2026-12-10 language button and floating WhatsApp button
+  Cerrar: "Close",
+  "Hola, tengo una pregunta sobre Tripcelona.": "Hi, I have a question about Tripcelona.",
+  "Hola, tengo una pregunta sobre la excursión: {title}.":
+    "Hi, I have a question about this trip: {title}.",
+  "Hola, tengo una pregunta sobre la excursión: {title} ({detail}).":
+    "Hi, I have a question about this trip: {title} ({detail}).",
 };
