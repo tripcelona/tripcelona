@@ -44,7 +44,13 @@ jobs:
       - name: Generated types are up to date
         run: |
           pnpm db:types
-          git diff --exit-code -- src/lib/supabase/database.types.ts
+          if ! git diff --exit-code -- src/lib/supabase/database.types.ts; then
+            # Put the diff in an annotation, so the failure is readable without
+            # opening the log.
+            diff=$(git diff --unified=2 -- src/lib/supabase/database.types.ts | head -60 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=database.types.ts is out of date::${diff}"
+            exit 1
+          fi
       - run: pnpm test:db
       # Tour pages prerender with their departures, so e2e data goes in first.
       - name: E2E data
