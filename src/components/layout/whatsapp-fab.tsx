@@ -85,22 +85,28 @@ export function WhatsAppFab({ href }: { href: string }) {
   return (
     <>
       {mounted && <PathWatcher onChange={setPathname} />}
-      <a
-        href={`${href}?text=${encodeURIComponent(message)}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t("Contactar por WhatsApp")}
-        data-analytics="whatsapp_click"
-        onClick={logClick}
-        style={{ bottom: `calc(${lift}px + env(safe-area-inset-bottom))` }}
-        className="tc-whatsapp-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center gap-2.5 rounded-[16px] bg-blue text-white shadow-[0_8px_20px_-6px_rgba(4,34,75,0.4)] md:w-auto md:px-4"
-      >
-        <WhatsAppIcon className="size-7 shrink-0" />
-        <span className="hidden text-sm font-semibold whitespace-nowrap md:inline">
-          {t("¿Dudas? Escríbenos")}
-        </span>
-        <span aria-hidden className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-yellow" />
-      </a>
+      {/* Inside a landmark: axe's "region" rule wants all page content in one. */}
+      <aside>
+        <a
+          href={`${href}?text=${encodeURIComponent(message)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t("Contactar por WhatsApp")}
+          data-analytics="whatsapp_click"
+          onClick={logClick}
+          style={{ bottom: `calc(${lift}px + env(safe-area-inset-bottom))` }}
+          className="tc-whatsapp-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center gap-2.5 rounded-[16px] bg-blue text-white shadow-[0_8px_20px_-6px_rgba(4,34,75,0.4)] md:w-auto md:px-4"
+        >
+          <WhatsAppIcon className="size-7 shrink-0" />
+          <span className="hidden text-sm font-semibold whitespace-nowrap md:inline">
+            {t("¿Dudas? Escríbenos")}
+          </span>
+          <span
+            aria-hidden
+            className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-yellow"
+          />
+        </a>
+      </aside>
     </>
   );
 }
