@@ -17,6 +17,12 @@ export const TRIP_VIDEOS: Record<string, { title: Record<Locale, string>; videos
       ca: "Així va ser la nostra última excursió (8 de desembre de 2026)",
       it: "Così è andata la nostra ultima gita (8 dicembre 2026)",
     },
-    videos: [],
+    videos: [
+      {
+        src: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-1.mp4",
+        poster: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-1.jpg",
+        label: "Grupo de Tripcelona en la nieve de Grandvalira, 8 de diciembre de 2026",
+      },
+    ],
   },
 };
