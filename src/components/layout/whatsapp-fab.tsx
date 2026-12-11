@@ -34,8 +34,8 @@ function PathWatcher({ onChange }: { onChange: (path: string) => void }) {
 
 /**
  * Floating WhatsApp button (owner brief 2026-12-10): fixed bottom-right, a
- * 56×56 square with 16px corners in brand navy, white icon, a small yellow dot
- * in the top-right corner and a light shadow. It never moves: no animation.
+ * 56×56 square with 16px corners in WhatsApp green, white icon, a small blue
+ * dot in the top-right corner and a light shadow. It never moves: no animation.
  * The message is already written for the page and the language. On wide
  * screens it carries the label instead of sitting alone as a green circle.
  */
@@ -97,16 +97,13 @@ export function WhatsAppFab({ href }: { href: string }) {
           data-analytics="whatsapp_click"
           onClick={logClick}
           style={{ bottom: `calc(${lift}px + env(safe-area-inset-bottom))` }}
-          className="tc-whatsapp-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center gap-2.5 rounded-[16px] bg-blue text-white shadow-[0_8px_20px_-6px_rgba(4,34,75,0.4)] md:w-auto md:px-4"
+          className="tc-whatsapp-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center gap-2.5 rounded-[16px] bg-whatsapp text-white shadow-[0_8px_20px_-6px_rgba(17,124,56,0.45)] md:w-auto md:px-4"
         >
           <WhatsAppIcon className="size-7 shrink-0" />
           <span className="hidden text-sm font-semibold whitespace-nowrap md:inline">
             {t("¿Dudas? Escríbenos")}
           </span>
-          <span
-            aria-hidden
-            className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-yellow"
-          />
+          <span aria-hidden className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-blue" />
         </a>
       </aside>
     </>
