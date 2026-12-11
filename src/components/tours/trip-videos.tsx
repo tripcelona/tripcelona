@@ -18,7 +18,13 @@ export function TripVideos({ slug, locale }: { slug: string; locale: Locale }) {
       >
         {entry.title[locale]}
       </h2>
-      <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <ul
+        className={
+          entry.videos.length === 1
+            ? "mt-8 grid max-w-sm"
+            : "mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+        }
+      >
         {entry.videos.map((v) => (
           <li key={v.src}>
             <LazyVideo src={v.src} poster={v.poster} label={v.label} />
