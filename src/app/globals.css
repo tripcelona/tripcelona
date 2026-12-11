@@ -266,6 +266,49 @@
   .rich-text th > * + * {
     margin-top: 0.5em;
   }
+  /*
+   * Two-column fact tables ("De un vistazo": label | detail) stack on phones:
+   * the label sits above its detail, so words like "Documentación" no longer
+   * break mid-word in a narrow first column. The "Dato | Detalle" header row
+   * says nothing once stacked, so it is hidden there.
+   */
+  @media (max-width: 639px) {
+    .rich-table table:has(tr > th:first-child + td:last-child) {
+      display: block;
+      border: 1px solid var(--color-border-strong);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    .rich-table table:has(tr > th:first-child + td:last-child) tbody {
+      display: block;
+    }
+    .rich-table tr:has(> th:first-child + td:last-child) {
+      display: block;
+      padding: 0.75em 0.9em;
+    }
+    .rich-table tr:has(> th:first-child + td:last-child) + tr {
+      border-top: 1px solid var(--color-border-strong);
+    }
+    .rich-table tr:has(> th:first-child + td:last-child) > th,
+    .rich-table tr:has(> th:first-child + td:last-child) > td {
+      display: block;
+      border: 0;
+      padding: 0;
+      background: none;
+    }
+    .rich-table tr:has(> th:first-child + td:last-child) > th {
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-tertiary, inherit);
+      margin-bottom: 0.2em;
+    }
+    .rich-table
+      table:has(tr > th:first-child + td:last-child)
+      tr:first-child:has(> th + th:last-child) {
+      display: none;
+    }
+  }
 }
 
 /*
