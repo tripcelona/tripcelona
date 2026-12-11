@@ -12,7 +12,7 @@
     "format:check": "prettier --check .",
     "test:db": "vitest run tests/db && supabase test db",
     "db:reset": "supabase db reset",
-    "db:types": "supabase gen types typescript > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts",
+    "db:types": "node scripts/db-types.mjs && prettier --write src/lib/supabase/database.types.ts",
     "test": "vitest run tests/unit",
     "ops": "node --conditions=react-server --env-file-if-exists=.env.local --import tsx scripts/ops.ts",
     "media:sync": "node --conditions=react-server --env-file-if-exists=.env.local --import tsx scripts/media-pipeline.ts",

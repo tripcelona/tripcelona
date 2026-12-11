@@ -44,7 +44,13 @@ jobs:
       - name: Generated types are up to date
         run: |
           pnpm db:types
-          git diff --exit-code -- src/lib/supabase/database.types.ts
+          if ! git diff --exit-code -- src/lib/supabase/database.types.ts; then
+            # Put the diff in an annotation, so the failure is readable without
+            # opening the log.
+            diff=$(git diff --unified=2 -- src/lib/supabase/database.types.ts | head -60 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=database.types.ts is out of date::${diff}"
+            exit 1
+          fi
       - run: pnpm test:db
       # Tour pages prerender with their departures, so e2e data goes in first.
       - name: E2E data
@@ -53,9 +59,16 @@ jobs:
       # freshly seeded local stack (anon key only; no production secrets).
       - name: Build against local Supabase
         run: |
+          set -o pipefail
           eval "$(pnpm --silent supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
-          NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" \
-          NEXT_PUBLIC_SITE_URL=http://localhost:3000 pnpm build
+          if ! NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" \
+            NEXT_PUBLIC_SITE_URL=http://localhost:3000 stdbuf -oL -eL pnpm build 2>&1 | tee /tmp/build.log; then
+            # Put the end of the build log in an annotation, so the failure is
+            # readable without opening the log.
+            msg=$(tail -12 /tmp/build.log | tr '\n' '|' | cut -c1-900)
+            echo "::error title=next build failed::${msg}"
+            exit 1
+          fi
       - name: URL crawl (legacy redirects, sitemap, real 404s)
         run: |
           pnpm start -p 3100 > /tmp/next-crawl.log 2>&1 &
@@ -66,7 +79,15 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: E2E (booking, forms, admin, axe, layout, CSP)
-        run: pnpm e2e
+        run: |
+          set -o pipefail
+          if ! pnpm e2e 2>&1 | tee /tmp/e2e.log; then
+            # Put the failing tests and their first lines in an annotation, so
+            # the failure is readable without opening the log.
+            msg=$(grep -aE "✘|Error:|expect\(|Timed out" /tmp/e2e.log | head -10 | tr '\n' '|' | cut -c1-900)
+            echo "::error title=e2e failed::${msg}"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

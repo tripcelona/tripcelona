@@ -3,6 +3,13 @@ export const locales = ["es", "en", "fr", "ca", "it"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "es";
 
+/**
+ * Remembers the language the visitor picked in the switcher, so a later visit
+ * to the root opens in that language. The URL stays the source of truth for
+ * every page, which keeps hreflang and the canonical links stable.
+ */
+export const LOCALE_COOKIE = "tc_locale";
+
 export const isLocale = (value: string | undefined | null): value is Locale =>
   !!value && (locales as readonly string[]).includes(value);
 

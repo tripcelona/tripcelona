@@ -1,12 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import Link from "@/components/i18n/link";
-import { getSiteSettings } from "@/lib/settings";
 import { getSiteContent } from "@/lib/site-content";
-import { WhatsAppIcon } from "@/components/ui/icons";
-import { iconButtonClasses } from "@/components/ui/icon-button";
-import { buttonClasses } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
 import { CartLink } from "@/components/cart/cart-link";
 import { createT } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
@@ -15,20 +10,17 @@ import { MobileNav } from "./mobile-nav";
 
 /*
  * Untitled UI marketing header layout (MIT, see THIRD_PARTY_NOTICES.md):
- * white 64px bar with a hairline, wordmark left, nav centred, actions and
- * one blue primary CTA right.
+ * white 64px bar with a hairline, wordmark left, nav centred.
+ * Owner brief 2026-12-10: the right side keeps only three buttons, in this
+ * order: language, cart, menu. WhatsApp moved to the fixed button, so the
+ * header stays quiet.
  */
 const navLink =
   "flex items-center gap-0.5 rounded-md px-3 py-1.5 text-sm font-medium text-tertiary transition-colors hover:bg-secondary hover:text-primary";
-const action = iconButtonClasses(
-  "soft",
-  "md",
-  "size-9 rounded-lg bg-primary text-fg-tertiary ring-1 ring-secondary ring-inset hover:bg-secondary hover:text-fg-primary",
-);
 
 export async function Header({ locale }: { locale: Locale }) {
   const t = createT(locale);
-  const [site, content] = await Promise.all([getSiteSettings(), getSiteContent()]);
+  const content = await getSiteContent();
   const primaryNav = content.nav;
   return (
     <header className="sticky top-0 z-40 transition-shadow duration-300 data-[scrolled=true]:shadow-sm border-b border-secondary bg-primary/85 text-primary backdrop-blur-md backdrop-saturate-150">
@@ -80,34 +72,8 @@ export async function Header({ locale }: { locale: Locale }) {
         </nav>
 
         <div className="flex items-center justify-self-end gap-2">
-          <a
-            href={site.whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-tertiary whitespace-nowrap hover:bg-secondary hover:text-primary 2xl:flex"
-          >
-            <WhatsAppIcon />
-            <span>{site.whatsappDisplay}</span>
-          </a>
-          <a
-            href={site.whatsappHref}
-            className={cn(action, "2xl:hidden")}
-            aria-label={t("Escríbenos por WhatsApp")}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <WhatsAppIcon />
-          </a>
+          <LanguageSwitcher locale={locale} />
           <CartLink />
-          <div className="hidden md:block">
-            <LanguageSwitcher locale={locale} />
-          </div>
-          <Link
-            href="/ofertas-de-viajes"
-            className={buttonClasses({ size: "sm" }, "hidden whitespace-nowrap md:inline-flex")}
-          >
-            {t("Ver excursiones")}
-          </Link>
           <MobileNav nav={primaryNav} />
         </div>
       </div>
