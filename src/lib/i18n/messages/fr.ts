@@ -292,6 +292,7 @@ export const fr: Dictionary = {
   Zona: "Zone",
   Horario: "Horaire",
   "Salida {time}": "Départ {time}",
+  "Regreso aprox. {time}": "Retour vers {time}",
   "regreso aprox. {time}": "retour vers {time}",
   Duración: "Durée",
   Dificultad: "Difficulté",

@@ -12,7 +12,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/cn";
 import {
   dateParts,
-  formatDateShort,
+  departureMinutes,
   formatDuration,
   formatPrice,
   formatTime,
@@ -117,6 +117,8 @@ export function DeparturesTable({ tours, locale }: { tours: TourSummary[]; local
           {rows.map(({ tour, d }) => {
             const full = d.status === "sold_out" || d.seatsLeft <= 0;
             const date = dateParts(d.startsAt, locale);
+            // Duration of this departure (its own return time), else the trip's usual length.
+            const minutes = departureMinutes(d) ?? tour.durationMinutes;
             return (
               <li key={d.id} data-reveal>
                 <article
@@ -125,34 +127,41 @@ export function DeparturesTable({ tours, locale }: { tours: TourSummary[]; local
                     full && "opacity-70",
                   )}
                 >
-                  {/* Date stub */}
-                  <div className="relative flex items-center justify-between gap-3 border-b border-dashed border-primary bg-brand-primary_alt px-5 py-4 text-brand-secondary sm:flex-col sm:justify-center sm:border-r sm:border-b-0 sm:px-0">
+                  {/* Date stub: one row on phones (weekday + date left, hours right), a column on wider screens. */}
+                  <div className="relative flex items-center justify-between gap-3 border-b border-dashed border-primary bg-brand-primary_alt px-5 py-3 text-brand-secondary sm:flex-col sm:justify-center sm:gap-0 sm:border-r sm:border-b-0 sm:px-0 sm:py-4">
                     <span
                       aria-hidden
                       className="absolute inset-x-0 top-0 h-1 bg-yellow sm:inset-y-0 sm:right-auto sm:h-auto sm:w-1"
                     />
-                    <span className="text-[11px] font-semibold tracking-[0.08em] uppercase">
-                      {date.month}
+                    <span className="flex items-baseline gap-2 sm:flex-col sm:items-center sm:gap-0">
+                      <span className="text-3xl leading-none font-semibold tracking-tight text-primary sm:order-2 sm:text-[2.5rem]">
+                        {date.day}
+                      </span>
+                      <span className="flex flex-col text-[11px] leading-tight font-semibold tracking-[0.08em] uppercase sm:order-1">
+                        <span>{date.month}</span>
+                        <span className="font-medium text-tertiary normal-case tracking-normal sm:hidden">
+                          {date.weekday}
+                        </span>
+                      </span>
                     </span>
-                    <span className="text-4xl leading-none font-semibold tracking-tight text-primary sm:text-[2.5rem]">
-                      {date.day}
-                    </span>
-                    <span className="text-sm font-medium sm:mt-1">
+                    <span className="text-right text-sm font-semibold whitespace-nowrap tabular-nums sm:mt-1 sm:text-center sm:font-medium">
                       {formatTime(d.startsAt, locale)}
+                      {d.endsAt ? (
+                        <span className="font-medium text-tertiary sm:hidden">
+                          {" – "}
+                          {formatTime(d.endsAt, locale)}
+                        </span>
+                      ) : null}
                     </span>
                     <Punches />
                   </div>
 
                   {/* Trip */}
                   <div className="relative flex min-w-0 flex-col justify-center gap-1 border-b border-dashed border-primary px-5 py-4 sm:border-r sm:border-b-0">
-                    <p className="text-xs font-medium text-quaternary">
-                      <span className="first-letter:uppercase">
-                        {formatDateShort(d.startsAt, locale)}
-                      </span>
-                      {tour.area ? ` · ${tour.area}` : ""}
-                      {tour.durationMinutes ? ` · ${formatDuration(tour.durationMinutes)}` : ""}
-                    </p>
-                    <h3 className="text-base leading-snug font-semibold tracking-tight text-primary">
+                    {tour.area ? (
+                      <p className="truncate text-xs font-medium text-quaternary">{tour.area}</p>
+                    ) : null}
+                    <h3 className="text-base leading-snug font-semibold tracking-tight text-balance text-primary">
                       <Link
                         href={`/excursiones/${tour.slug}`}
                         className="after:absolute after:inset-0 hover:underline"
@@ -160,6 +169,24 @@ export function DeparturesTable({ tours, locale }: { tours: TourSummary[]; local
                         {tour.title}
                       </Link>
                     </h3>
+                    <p className="flex flex-wrap gap-x-1.5 text-xs text-tertiary tabular-nums">
+                      <span className="whitespace-nowrap">
+                        {t("Salida {time}", { time: formatTime(d.startsAt, locale) })}
+                      </span>
+                      {d.endsAt ? (
+                        <span className="whitespace-nowrap">
+                          {"· "}
+                          {t("Regreso aprox. {time}", { time: formatTime(d.endsAt, locale) })}
+                        </span>
+                      ) : null}
+                      {/* On phones the hours range sits on the stub, so the length is left out. */}
+                      {minutes ? (
+                        <span className="whitespace-nowrap max-sm:hidden">
+                          {"· "}
+                          {formatDuration(minutes)}
+                        </span>
+                      ) : null}
+                    </p>
                     <Punches />
                   </div>
 
@@ -173,7 +200,7 @@ export function DeparturesTable({ tours, locale }: { tours: TourSummary[]; local
                     ) : d.seatsLeft <= 10 ? (
                       <Badge tone="accent">{t("Quedan {n}", { n: d.seatsLeft })}</Badge>
                     ) : (
-                      <Badge tone="success">{t("{n} libres", { n: d.seatsLeft })}</Badge>
+                      <Badge tone="success">{t("{n} plazas libres", { n: d.seatsLeft })}</Badge>
                     )}
                   </div>
                 </article>

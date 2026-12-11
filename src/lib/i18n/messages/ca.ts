@@ -288,6 +288,7 @@ export const ca: Dictionary = {
   Zona: "Zona",
   Horario: "Horari",
   "Salida {time}": "Sortida {time}",
+  "Regreso aprox. {time}": "Tornada aprox. {time}",
   "regreso aprox. {time}": "retorn aprox. {time}",
   Duración: "Durada",
   Dificultad: "Dificultat",

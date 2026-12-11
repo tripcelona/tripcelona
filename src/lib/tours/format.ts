@@ -71,13 +71,27 @@ export function formatDuration(minutes: number): string {
   return m ? `${h} h ${m} min` : `${h} h`;
 }
 
-/** Day number and short month ("15", "nov") for the circular date cells. */
-export function dateParts(iso: string, locale: Locale = "es"): { day: string; month: string } {
+/** Day number, short month and short weekday ("15", "nov", "dom") for the date cells. */
+export function dateParts(
+  iso: string,
+  locale: Locale = "es",
+): { day: string; month: string; weekday: string } {
+  const date = new Date(iso);
   const parts = new Intl.DateTimeFormat(INTL[locale], {
     day: "numeric",
     month: "short",
     timeZone: TZ,
-  }).formatToParts(new Date(iso));
+  }).formatToParts(date);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return { day: get("day"), month: get("month").replace(".", "") };
+  const weekday = new Intl.DateTimeFormat(INTL[locale], { weekday: "short", timeZone: TZ })
+    .format(date)
+    .replace(".", "");
+  return {
+    day: get("day"),
+    // Catalan short months come with their preposition ("de des.", "d’abr."): keep the month only.
+    month: get("month")
+      .replace(/^(de |d['’])/, "")
+      .replace(".", ""),
+    weekday,
+  };
 }
