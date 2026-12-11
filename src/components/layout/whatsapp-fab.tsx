@@ -35,8 +35,8 @@ function PathWatcher({ onChange }: { onChange: (path: string) => void }) {
 /**
  * Floating WhatsApp button (owner brief 2026-12-10): fixed bottom-right, a
  * 56×56 square with 16px corners, the WhatsApp badge icon in its real brand
- * colors (owner icon, 2026-12-11), a small blue dot in the top-right corner and
- * a light shadow. It never moves: no animation.
+ * colors (owner icon, 2026-12-11) and a light shadow. It never moves: no
+ * animation (the owner removed the blue dot on 2026-12-11).
  * The message is already written for the page and the language. On wide
  * screens it carries the label instead of sitting alone as a green circle.
  */
@@ -109,7 +109,6 @@ export function WhatsAppFab({ href }: { href: string }) {
           <span className="hidden text-sm font-semibold whitespace-nowrap md:inline">
             {t("¿Dudas? Escríbenos")}
           </span>
-          <span aria-hidden className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-blue" />
         </a>
       </aside>
     </>
