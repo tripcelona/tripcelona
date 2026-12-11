@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { buttonClasses } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { cn } from "@/lib/cn";
@@ -19,14 +18,7 @@ import type { Departure } from "@/lib/tours/types";
  * Slot list with circular day cells and the Opensource UI quantity stepper
  * (MIT, see THIRD_PARTY_NOTICES.md).
  */
-export function DeparturePicker({
-  departures,
-  tour,
-}: {
-  departures: Departure[];
-  /** For the AddToCart ad event. */
-  tour?: { slug: string; title: string };
-}) {
+export function DeparturePicker({ departures }: { departures: Departure[] }) {
   const t = useT();
   const locale = useLocale();
   const firstOpen = departures.find((d) => d.status === "open" && d.seatsLeft > 0);
@@ -135,13 +127,6 @@ export function DeparturePicker({
       <button type="submit" className={buttonClasses({ size: "lg" }, "mt-4 w-full")}>
         {t("Reservar plaza")}
       </button>
-      {current && (
-        <AddToCartButton
-          departureId={current.id}
-          travellers={travellers}
-          item={tour ? { ...tour, priceCents: current.priceCents } : undefined}
-        />
-      )}
     </form>
   );
 }

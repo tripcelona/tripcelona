@@ -86,6 +86,9 @@ function tripFacts(b: EmailBooking): [string, string][] {
   return facts;
 }
 
+/** Same sentence as the product page and the FAQ (owner's rule). */
+const CANCELLATION = "Cancelación gratuita hasta 14 días antes de la excursión.";
+
 export function confirmationEmail(
   b: EmailBooking,
   urls: { booking: string; calendar: string; passengers?: string; ticketPdf?: string },
@@ -128,6 +131,7 @@ ${
 <a href="${urls.ticketPdf}" style="background:#fcb92c;color:#0f1720;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Descargar ticket (PDF)</a></div>`
     : ""
 }
+<p style="margin:20px 0 0;font-weight:bold">${CANCELLATION}</p>
 <p style="margin:24px 0 8px"><a href="${urls.booking}" style="background:#003882;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Ver mi reserva</a></p>
 <p style="margin:0"><a href="${urls.calendar}">Añadir al calendario</a></p>`,
   );
@@ -144,6 +148,8 @@ ${
     ``,
     ...(urls.ticketPdf ? [`Tu ticket (PDF, también adjunto): ${urls.ticketPdf}`] : []),
     ...(urls.passengers ? [`Añadir el nombre de cada viajero: ${urls.passengers}`, ``] : []),
+    CANCELLATION,
+    ``,
     `Ver mi reserva: ${urls.booking}`,
     `Añadir al calendario: ${urls.calendar}`,
     ``,
