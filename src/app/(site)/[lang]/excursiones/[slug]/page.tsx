@@ -286,6 +286,8 @@ async function TourPageBody({
         locale={locale}
       />
 
+      <TripVideos slug={tour.slug} locale={locale} />
+
       {related.length > 0 && (
         <section
           aria-labelledby="related-heading"
@@ -306,8 +308,6 @@ async function TourPageBody({
           </ul>
         </section>
       )}
-
-      <TripVideos slug={tour.slug} locale={locale} />
 
       <MobileBookingBar tour={tour} locale={locale} />
     </article>

@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/i18n/config";
 
 /**
- * Videos from the last time a trip ran, shown as the very last section of
+ * Videos from the last time a trip ran, shown right after the reviews on
  * its product page (the "¿Hay nieve?" FAQ points here). Files live in
  * public/video/trips/<slug>/ as H.264 MP4 + JPG poster. A trip with no
  * videos shows no section.
@@ -22,6 +22,11 @@ export const TRIP_VIDEOS: Record<string, { title: Record<Locale, string>; videos
         src: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-1.mp4",
         poster: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-1.jpg",
         label: "Grupo de Tripcelona en la nieve de Grandvalira, 8 de diciembre de 2026",
+      },
+      {
+        src: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-2.mp4",
+        poster: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-2.jpg",
+        label: "El autocar subiendo a Grandvalira entre nieve, 8 de diciembre de 2026",
       },
     ],
   },
