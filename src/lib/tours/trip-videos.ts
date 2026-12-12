@@ -8,7 +8,10 @@ import type { Locale } from "@/lib/i18n/config";
  */
 export type TripVideo = { src: string; poster: string; label: string };
 
-export const TRIP_VIDEOS: Record<string, { title: Record<Locale, string>; videos: TripVideo[] }> = {
+export const TRIP_VIDEOS: Record<
+  string,
+  { title: Record<Locale, string>; date?: Record<Locale, string>; videos: TripVideo[] }
+> = {
   "andorra-la-vella-mercado-de-navidad": {
     title: {
       es: "Así fue nuestra última excursión (8 de diciembre de 2026)",
@@ -17,21 +20,22 @@ export const TRIP_VIDEOS: Record<string, { title: Record<Locale, string>; videos
       ca: "Així va ser la nostra última excursió (8 de desembre de 2026)",
       it: "Così è andata la nostra ultima gita (8 dicembre 2026)",
     },
+    date: { es: "8 dic", en: "8 Dec", fr: "8 déc.", ca: "8 des.", it: "8 dic" },
     videos: [
       {
         src: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-1.mp4",
         poster: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-1.jpg",
-        label: "Grupo de Tripcelona en la nieve de Grandvalira, 8 de diciembre de 2026",
+        label: "Grupo de Tripcelona en la nieve de Grandvalira",
       },
       {
         src: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-2.mp4",
         poster: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-2.jpg",
-        label: "El autocar subiendo a Grandvalira entre nieve, 8 de diciembre de 2026",
+        label: "Del autocar al centro de Andorra la Vella y su Navidad",
       },
       {
         src: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-3.mp4",
         poster: "/video/trips/andorra-la-vella-mercado-de-navidad/grandvalira-2026-12-08-3.jpg",
-        label: "Paseo por la nieve en Grandvalira, 8 de diciembre de 2026",
+        label: "Paseo por la nieve en Grandvalira",
       },
     ],
   },
