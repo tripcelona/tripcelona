@@ -117,7 +117,7 @@ export function DeparturePicker({ departures }: { departures: Departure[] }) {
 
       {current && (
         <p className="mt-5 flex items-baseline justify-between" aria-live="polite">
-          <span className="text-tertiary">{t("Total")}</span>
+          <span className="text-tertiary">{t("Total")}</span>{" "}
           <span className="text-display-sm font-semibold">
             {formatPrice(current.priceCents * travellers, locale)}
           </span>

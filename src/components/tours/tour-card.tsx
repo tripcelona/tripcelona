@@ -148,6 +148,8 @@ export function TourCard({
           {t("Ver viaje")}
           <ArrowRight className="size-5 text-yellow transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
         </span>
+        {/* Real separator for copied text and screen readers ("Ver viaje · 35 €"). */}
+        {price !== null && <span className="sr-only"> · </span>}
         {price !== null && (
           <span className="flex flex-col items-end leading-none">
             <span className="text-xl font-semibold tracking-tight text-yellow">

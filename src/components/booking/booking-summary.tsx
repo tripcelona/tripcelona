@@ -36,7 +36,7 @@ export function BookingSummary({
           ))}
         </ul>
         <div className="mt-3 flex items-baseline justify-between border-t border-secondary pt-4">
-          <span className="text-sm text-tertiary">{t("Total")}</span>
+          <span className="text-sm text-tertiary">{t("Total")}</span>{" "}
           <span className="text-display-lg font-semibold">
             {formatPrice(cart.totalCents, locale)}
           </span>
