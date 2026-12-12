@@ -204,7 +204,7 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
                   className={`${serif} text-[38px] leading-none font-bold text-yellow md:text-[44px]`}
                 >
                   {formatPrice(price, locale)}
-                </span>
+                </span>{" "}
                 <span className="text-sm text-[#B5C3D7]">{t("por persona")}</span>
               </p>
             )}

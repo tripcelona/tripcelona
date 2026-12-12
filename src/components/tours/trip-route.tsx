@@ -21,7 +21,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 export type Stop = { title: string; timeLabel: string | null; body: string | null };
 
 /** Above this many programme stops the list starts collapsed. */
-const COLLAPSE_AFTER = 5;
+const COLLAPSE_AFTER = 8;
 /** How many programme stops a collapsed list shows. */
 const COLLAPSED_COUNT = 4;
 
