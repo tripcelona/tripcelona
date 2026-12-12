@@ -9,7 +9,6 @@ import { buttonClasses } from "@/components/ui/button";
 import { SOCIAL_LABELS, SOCIAL_NETWORKS, getSiteSettings } from "@/lib/settings";
 import { getSiteContent } from "@/lib/site-content";
 import { site as siteDefaults } from "@/lib/site";
-import { getPublishedTours } from "@/lib/tours/queries";
 import { createT } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -26,17 +25,9 @@ const LEGAL_NIF = "B05917125";
  */
 export async function Footer({ locale }: { locale: Locale }) {
   const t = createT(locale);
-  const [site, tours, content] = await Promise.all([
-    getSiteSettings(),
-    getPublishedTours(locale).catch(() => []),
-    getSiteContent(),
-  ]);
+  const [site, content] = await Promise.all([getSiteSettings(), getSiteContent()]);
   const footerColumns = content.footer;
   const socials = SOCIAL_NETWORKS.filter((n) => site.socials[n]);
-  const openDepartures = tours.reduce(
-    (sum, tour) => sum + tour.departures.filter((d) => d.status === "open").length,
-    0,
-  );
 
   return (
     <footer className="mt-auto border-t border-secondary bg-primary text-primary">
@@ -55,20 +46,6 @@ export async function Footer({ locale }: { locale: Locale }) {
                 place: siteDefaults.meetingPoint,
               })}
             </p>
-            {openDepartures > 0 && (
-              <Link
-                href="/ofertas-de-viajes"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-secondary ring-1 ring-secondary ring-inset hover:text-primary"
-              >
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success-solid opacity-60 motion-reduce:hidden" />
-                  <span className="relative inline-flex size-2 rounded-full bg-success-solid" />
-                </span>
-                {openDepartures === 1
-                  ? t("1 salida abierta para reservar")
-                  : t("{n} salidas abiertas para reservar", { n: openDepartures })}
-              </Link>
-            )}
           </div>
 
           <div className="rounded-xl bg-secondary p-6 ring-1 ring-secondary ring-inset md:p-7">

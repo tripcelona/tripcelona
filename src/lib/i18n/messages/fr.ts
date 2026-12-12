@@ -292,6 +292,7 @@ export const fr: Dictionary = {
   Zona: "Zone",
   Horario: "Horaire",
   "Salida {time}": "Départ {time}",
+  "Regreso aprox. {time}": "Retour vers {time}",
   "regreso aprox. {time}": "retour vers {time}",
   Duración: "Durée",
   Dificultad: "Difficulté",
@@ -726,8 +727,8 @@ export const fr: Dictionary = {
   "{n} reseñas en Google": "{n} avis sur Google",
   "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.":
     "Vérifiez bien votre e-mail : nous y enverrons votre billet, que vous devrez présenter le jour de l'excursion.",
-  "Cancelación gratuita hasta 14 días antes del viaje (reembolso del 100 %).":
-    "Annulation gratuite jusqu'à 14 jours avant le voyage (remboursement à 100 %).",
+  "Cancelación gratuita hasta 14 días antes de la excursión.":
+    "Annulation gratuite jusqu'à 14 jours avant l'excursion.",
   "A partir de entonces, no hay reembolso.": "Passé ce délai, aucun remboursement.",
   EXCELENTE: "EXCELLENT",
   "MUY BUENO": "TRÈS BIEN",

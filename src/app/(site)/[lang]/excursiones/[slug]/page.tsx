@@ -12,7 +12,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd, faqJsonLd, tourJsonLd } from "@/lib/seo/json-ld";
 import { WhatsAppCta } from "@/components/tours/empty-state";
 import { PhotoCards } from "@/components/tours/photo-cards";
-import { TourHero, loraVariable, serif } from "@/components/tours/tour-hero";
+import { TourHero, bookHref, loraVariable, serif } from "@/components/tours/tour-hero";
+import { TripVideos } from "@/components/tours/trip-videos";
 import { TripRoute } from "@/components/tours/trip-route";
 import { Testimonials } from "@/components/home/testimonials";
 import { isGoogleReview, ratingSummary, uniqueReviews } from "@/lib/content/reviews";
@@ -222,9 +223,7 @@ async function TourPageBody({
                   <InfoCard title={t("Antes de reservar")}>
                     <p className="mb-3 text-sm text-secondary">
                       <strong className="font-semibold text-primary">
-                        {t(
-                          "Cancelación gratuita hasta 14 días antes del viaje (reembolso del 100 %).",
-                        )}
+                        {t("Cancelación gratuita hasta 14 días antes de la excursión.")}
                       </strong>{" "}
                       {t("A partir de entonces, no hay reembolso.")}
                     </p>
@@ -286,6 +285,8 @@ async function TourPageBody({
         reviewUrl={settings.reviewUrl}
         locale={locale}
       />
+
+      <TripVideos slug={tour.slug} locale={locale} />
 
       {related.length > 0 && (
         <section
@@ -410,7 +411,7 @@ function MobileBookingBar({ tour, locale }: { tour: TourDetail; locale: Locale }
           <p className="text-sm text-tertiary">{t("Nuevas fechas próximamente")}</p>
         )}
         <ButtonLink
-          href="#reservar"
+          href={bookHref(tour)}
           size="md"
           shape="pill"
           className="min-h-12 shrink-0 bg-yellow px-5 font-bold text-[#04224B] hover:bg-yellow/90"
@@ -498,7 +499,7 @@ async function LiveAvailability({ tour, locale }: { tour: TourDetail; locale: Lo
   const departures = (await getLiveDepartures(tour.slug)).slice(0, 8);
   const bookable = departures.some((d) => d.status === "open" && d.seatsLeft > 0);
   if (!bookable) return <NoDates tour={tour} soldOut={departures.length > 0} locale={locale} />;
-  return <DeparturePicker departures={departures} tour={{ slug: tour.slug, title: tour.title }} />;
+  return <DeparturePicker departures={departures} />;
 }
 
 function CachedDates({ tour, locale }: { tour: TourDetail; locale: Locale }) {

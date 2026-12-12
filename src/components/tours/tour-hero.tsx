@@ -2,8 +2,7 @@
  * Hero of the product page, rebuilt on the owner's v2 mock ("Le Village de
  * Noël · Tripcelona v2"): navy gradient, a "tag" pill, the Lora headline (the
  * part after the colon in yellow italic), the summary as lead, fact chips,
- * the price next to a yellow "Reservar mi plaza" pill and a countdown to the
- * next departure. Desktop puts the cover photo in a 4:5 frame on the right
+ * the price next to a yellow "Reservar mi plaza" pill. Desktop puts the cover photo in a 4:5 frame on the right
  * with the yellow date chip; phones get the mock's full-bleed photo on top
  * with the copy rising over its fade.
  */
@@ -13,7 +12,6 @@ import { Lora } from "next/font/google";
 import Link from "@/components/i18n/link";
 import { ButtonLink } from "@/components/ui/button";
 import { PhotoCredit } from "@/components/ui/photo-credit";
-import { Countdown } from "@/components/landings/designs/countdown";
 import { createT } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 import {
@@ -46,6 +44,15 @@ function splitTitle(title: string): [string, string | null] {
   const head = title.slice(0, at).trim();
   const tail = title.slice(at + 1).trim();
   return tail ? [head, tail] : [title, null];
+}
+
+/**
+ * Where "Reservar" goes: straight to checkout when the trip has a single bookable
+ * date (the owner's rule: no cart, no extra step), else to the date picker.
+ */
+export function bookHref(tour: TourDetail): string {
+  const open = tour.departures.filter((d) => d.status === "open" && d.seatsLeft > 0);
+  return open.length === 1 ? `/reservar?salida=${open[0]!.id}&personas=1` : "#reservar";
 }
 
 export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale }) {
@@ -197,12 +204,12 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
                   className={`${serif} text-[38px] leading-none font-bold text-yellow md:text-[44px]`}
                 >
                   {formatPrice(price, locale)}
-                </span>
+                </span>{" "}
                 <span className="text-sm text-[#B5C3D7]">{t("por persona")}</span>
               </p>
             )}
             <ButtonLink
-              href="#reservar"
+              href={bookHref(tour)}
               size="lg"
               shape="pill"
               className="min-h-[52px] bg-yellow px-6 font-bold text-[#04224B] shadow-[0_8px_20px_rgba(252,185,44,0.35)] hover:bg-yellow/90"
@@ -224,13 +231,6 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
                   : t("Quedan {n} plazas libres", { n: next.seatsLeft })}{" "}
                 · {t("Pago seguro con tarjeta")}
               </p>
-              <div className="max-w-[420px]">
-                <Countdown
-                  target={next.startsAt}
-                  label={t("Cuenta atrás para la salida")}
-                  units={[t("días"), t("horas"), t("min"), t("seg")]}
-                />
-              </div>
             </>
           )}
         </div>
