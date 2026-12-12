@@ -24,7 +24,9 @@ export function TripVideos({ slug, locale }: { slug: string; locale: Locale }) {
             ? "mt-8 grid max-w-sm"
             : entry.videos.length === 2
               ? "mt-8 grid max-w-2xl grid-cols-2 gap-3 sm:gap-4"
-              : "mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+              : entry.videos.length === 3
+                ? "mt-8 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4"
+                : "mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
         }
       >
         {entry.videos.map((v) => (
