@@ -40,13 +40,14 @@ export function websiteJsonLd(locale: Locale): Json {
 
 /**
  * TouristTrip with one Offer per upcoming departure (FR-28). Also typed Product, the type
- * Google shows price snippets for. No ratings: none are real yet.
+ * Google shows price snippets for. No ratings: none are real yet. A tour with no departure
+ * stays a plain TouristTrip: Google rejects a Product without offers, review or rating.
  */
 export function tourJsonLd(tour: TourDetail, locale: Locale): Json {
   const url = `${siteUrl()}${localizePath(`/excursiones/${tour.slug}`, locale)}`;
   return {
     "@context": "https://schema.org",
-    "@type": ["TouristTrip", "Product"],
+    "@type": tour.departures.length ? ["TouristTrip", "Product"] : "TouristTrip",
     name: tour.title,
     url,
     description: tour.seoDescription ?? tour.summary ?? undefined,
@@ -65,19 +66,21 @@ export function tourJsonLd(tour: TourDetail, locale: Locale): Json {
     inLanguage: locale,
     brand: { "@type": "Brand", name: site.name },
     provider: { "@id": ORG_ID() },
-    offers: tour.departures.map((d) => ({
-      "@type": "Offer",
-      url,
-      price: (d.priceCents / 100).toFixed(2),
-      priceCurrency: "EUR",
-      seller: { "@id": ORG_ID() },
-      availability:
-        d.status === "open" && d.seatsLeft > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/SoldOut",
-      availabilityStarts: d.startsAt,
-      inventoryLevel: { "@type": "QuantitativeValue", value: d.seatsLeft },
-    })),
+    offers: tour.departures.length
+      ? tour.departures.map((d) => ({
+          "@type": "Offer",
+          url,
+          price: (d.priceCents / 100).toFixed(2),
+          priceCurrency: "EUR",
+          seller: { "@id": ORG_ID() },
+          availability:
+            d.status === "open" && d.seatsLeft > 0
+              ? "https://schema.org/InStock"
+              : "https://schema.org/SoldOut",
+          availabilityStarts: d.startsAt,
+          inventoryLevel: { "@type": "QuantitativeValue", value: d.seatsLeft },
+        }))
+      : undefined,
   };
 }
 
