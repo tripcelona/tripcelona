@@ -66,6 +66,7 @@ export const OWN_ROUTES = new Set([
   "blog",
   "carrito",
   "contactanos",
+  "creditos",
   "sobre-nosotros",
   "crea-tu-tour",
   "excursiones",
