@@ -22,8 +22,8 @@ export const it: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Scrivici o chiamaci e ti aiutiamo a scegliere escursione, data e punto di partenza.",
   España: "Spagna",
-  "Excursiones de un día cada domingo desde Estació del Nord, Barcelona: Pirineo, Garrotxa y pueblos medievales de Cataluña.":
-    "Gite di un giorno ogni domenica dall'Estació del Nord, Barcellona: Pirenei, Garrotxa e borghi medievali della Catalogna.",
+  "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
+    "Gite di un giorno ogni domenica da Barcellona: Andorra, neve sui Pirenei, Carcassonne, Vall de Núria e Alquézar, in pullman con guida.",
   "Excursiones de un día desde Barcelona, cada domingo.":
     "Gite di un giorno da Barcellona, ogni domenica.",
   "Excursiones destacadas": "Escursioni in evidenza",
@@ -153,8 +153,8 @@ export const it: Dictionary = {
   "Presupuesto sin compromiso": "Preventivo senza impegno",
   "Excursiones de un día desde Barcelona | Tripcelona":
     "Gite di un giorno da Barcellona | Tripcelona",
-  "Excursiones de un día en autocar desde Barcelona: Pirineo, Garrotxa, Osona y Alquézar. Salidas en grupo cada domingo desde Estació del Nord. Reserva online.":
-    "Gite di un giorno in pullman da Barcellona: Pirenei, Garrotxa, Osona e Alquézar. Partenze di gruppo ogni domenica dall'Estació del Nord. Prenota online.",
+  "Excursiones de un día en autocar desde Barcelona: Andorra, nieve en La Molina, Carcassonne, Vall de Núria y Alquézar. Salidas en grupo los domingos.":
+    "Gite di un giorno in pullman da Barcellona: Andorra, neve a La Molina, Carcassonne, Vall de Núria e Alquézar. Partenze di gruppo la domenica. Prenota online.",
   Completo: "Esaurito",
   "Quedan {n}": "Ne restano {n}",
   "{n} libres": "{n} liberi",
@@ -250,8 +250,8 @@ export const it: Dictionary = {
   Limpiar: "Cancella",
   "Ofertas de viajes: excursiones de un día desde Barcelona":
     "Offerte di viaggio: gite di un giorno da Barcellona",
-  "Excursiones en grupo cada domingo desde Estació del Nord: Pirineo, Garrotxa, Osona y Alquézar. Filtra por destino, mes, duración y precio.":
-    "Gite di gruppo ogni domenica dall'Estació del Nord: Pirenei, Garrotxa, Osona e Alquézar. Filtra per destinazione, mese, durata e prezzo.",
+  "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
+    "Gite di gruppo ogni domenica da Barcellona: Andorra, La Molina, Carcassonne, Vall de Núria e Alquézar. Filtra per destinazione, mese, durata e prezzo.",
   Excursiones: "Escursioni",
   "Excursiones de un día cada domingo desde Estació del Nord, Barcelona.":
     "Gite di un giorno ogni domenica dall'Estació del Nord, Barcellona.",

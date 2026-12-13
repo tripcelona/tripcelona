@@ -22,8 +22,8 @@ export const en: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Email or call us and we will help you choose a trip, a date and a departure point.",
   España: "Spain",
-  "Excursiones de un día cada domingo desde Estació del Nord, Barcelona: Pirineo, Garrotxa y pueblos medievales de Cataluña.":
-    "Day trips every Sunday from Estació del Nord, Barcelona: the Pyrenees, La Garrotxa and medieval villages of Catalonia.",
+  "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
+    "Day trips every Sunday from Barcelona: Andorra, snow in the Pyrenees, Carcassonne, Vall de Núria and Alquézar, by coach with a guide.",
   "Excursiones de un día desde Barcelona, cada domingo.": "Day trips from Barcelona, every Sunday.",
   "Excursiones destacadas": "Featured trips",
   "Excursiones en grupo por Cataluña": "Group trips across Catalonia",
@@ -149,8 +149,8 @@ export const en: Dictionary = {
   "Presupuesto sin compromiso": "No-obligation quote",
   "Excursiones de un día desde Barcelona | Tripcelona":
     "Barcelona Day Trips & Tours by Coach | Tripcelona",
-  "Excursiones de un día en autocar desde Barcelona: Pirineo, Garrotxa, Osona y Alquézar. Salidas en grupo cada domingo desde Estació del Nord. Reserva online.":
-    "Day trips by coach from Barcelona: the Pyrenees, La Garrotxa, Osona and Alquézar. Group departures every Sunday from Estació del Nord. Book online.",
+  "Excursiones de un día en autocar desde Barcelona: Andorra, nieve en La Molina, Carcassonne, Vall de Núria y Alquézar. Salidas en grupo los domingos.":
+    "Day trips by coach from Barcelona: Andorra, snow at La Molina, Carcassonne, Vall de Núria and Alquézar. Group departures on Sundays. Book online.",
   Completo: "Sold out",
   "Quedan {n}": "{n} left",
   "{n} libres": "{n} free",
@@ -244,8 +244,8 @@ export const en: Dictionary = {
   "Aplicar filtros": "Apply filters",
   Limpiar: "Clear",
   "Ofertas de viajes: excursiones de un día desde Barcelona": "Trips: day trips from Barcelona",
-  "Excursiones en grupo cada domingo desde Estació del Nord: Pirineo, Garrotxa, Osona y Alquézar. Filtra por destino, mes, duración y precio.":
-    "Group trips every Sunday from Estació del Nord: the Pyrenees, La Garrotxa, Osona and Alquézar. Filter by destination, month, length and price.",
+  "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
+    "Group trips every Sunday from Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria and Alquézar. Filter by destination, month, length and price.",
   Excursiones: "Trips",
   "Excursiones de un día cada domingo desde Estació del Nord, Barcelona.":
     "Day trips every Sunday from Estació del Nord, Barcelona.",
