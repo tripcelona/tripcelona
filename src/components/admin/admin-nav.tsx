@@ -451,16 +451,18 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
         <span aria-hidden className="mx-1 hidden h-6 w-px bg-border-secondary md:block" />
         <Link
           href="/admin/cuenta"
-          aria-label="Mi cuenta"
           title="Mi cuenta"
           className="rounded-full outline-focus-ring focus-visible:outline-2"
         >
-          <Avatar className="size-9 rounded-full">
-            <AvatarImage src={staff.avatar} alt="" />
-            <AvatarFallback className="rounded-full bg-brand-solid text-xs font-semibold text-white">
-              {initials(staff)}
-            </AvatarFallback>
-          </Avatar>
+          <span className="sr-only">Mi cuenta</span>
+          <span aria-hidden>
+            <Avatar className="size-9 rounded-full">
+              <AvatarImage src={staff.avatar} alt="" />
+              <AvatarFallback className="rounded-full bg-brand-solid text-xs font-semibold text-white">
+                {initials(staff)}
+              </AvatarFallback>
+            </Avatar>
+          </span>
         </Link>
       </div>
     </header>

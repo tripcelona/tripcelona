@@ -273,7 +273,11 @@ export function SparkCompare({ data }: { data: { now: number; prev: number }[] }
   return (
     <div className="h-28 w-full" aria-hidden>
       <ResponsiveContainer>
-        <LineChart data={data} margin={{ top: 6, right: 2, left: 2, bottom: 2 }}>
+        <LineChart
+          data={data}
+          accessibilityLayer={false}
+          margin={{ top: 6, right: 2, left: 2, bottom: 2 }}
+        >
           <Line
             isAnimationActive={false}
             dataKey="prev"

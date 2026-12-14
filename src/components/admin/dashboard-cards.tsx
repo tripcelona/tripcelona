@@ -346,15 +346,18 @@ export function LinkTabs({
 }
 
 /** Initials in a coloured circle (customers have no photo). */
+/** Dark enough for white initials (WCAG AA 4.5:1). */
+const AVATAR_COLORS = ["#003882", "#0b5f86", "#8a4b08", "#5b3fa8", "#1f6b45", "#9b2c5c", "#475467"];
+
 export function InitialsAvatar({ name }: { name: string }) {
   const parts = name.trim().split(/\s+/);
   const ini = ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
-  const hue = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % SHARE_COLORS.length;
+  const hue = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % AVATAR_COLORS.length;
   return (
     <span
       aria-hidden
       className="flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-      style={{ backgroundColor: SHARE_COLORS[hue] === "#fcb92c" ? "#b7791f" : SHARE_COLORS[hue] }}
+      style={{ backgroundColor: AVATAR_COLORS[hue] }}
     >
       {ini}
     </span>
