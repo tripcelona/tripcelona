@@ -295,3 +295,56 @@ export function SparkCompare({ data }: { data: { now: number; prev: number }[] }
     </div>
   );
 }
+
+/** Simple bar chart for the Analytics page (money or counts). */
+export function BarsChart({
+  data,
+  money,
+  label,
+}: {
+  data: { label: string; value: number }[];
+  money?: boolean;
+  label: string;
+}) {
+  const fmt = (v: number) => (money ? eur(v) : String(v));
+  return (
+    <div className="h-64 w-full" role="img" aria-label={label}>
+      <ResponsiveContainer>
+        <BarChart
+          data={data}
+          margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+          className="text-tertiary [&_.recharts-text]:text-xs"
+        >
+          <CartesianGrid
+            vertical={false}
+            strokeDasharray="3 3"
+            stroke="currentColor"
+            className="text-utility-neutral-200"
+          />
+          <XAxis dataKey="label" axisLine={false} tickLine={false} fill="currentColor" />
+          <YAxis
+            axisLine={false}
+            tickLine={false}
+            width={money ? 56 : 32}
+            allowDecimals={false}
+            tickFormatter={(v) => fmt(Number(v))}
+            fill="currentColor"
+          />
+          <Tooltip
+            content={<ChartTooltipContent />}
+            formatter={(v) => fmt(Number(v))}
+            cursor={{ className: "fill-utility-neutral-50" }}
+          />
+          <Bar
+            isAnimationActive={false}
+            dataKey="value"
+            name={label}
+            fill="#003882"
+            radius={[6, 6, 0, 0]}
+            maxBarSize={36}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
