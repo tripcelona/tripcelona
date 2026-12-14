@@ -8,7 +8,40 @@
 import { safeHref } from "@/lib/content/rich-text";
 import { footerColumns, primaryNav, site } from "@/lib/site";
 
-export type Pair = { title: string; body: string };
+/** A titled item; `icon` (a REASON_ICON_KEYS name) is only used by the reasons. */
+export type Pair = { title: string; body: string; icon?: ReasonIconKey };
+
+/** Icons the owner can pick for each reason (drawn in @/lib/home-icons). */
+export const REASON_ICON_KEYS = [
+  "bus",
+  "guide",
+  "pin",
+  "calendar",
+  "card",
+  "users",
+  "shield",
+  "clock",
+  "mountain",
+  "snow",
+  "sun",
+  "camera",
+  "ticket",
+  "star",
+  "heart",
+  "food",
+] as const;
+export type ReasonIconKey = (typeof REASON_ICON_KEYS)[number];
+export const isReasonIcon = (v: unknown): v is ReasonIconKey =>
+  typeof v === "string" && (REASON_ICON_KEYS as readonly string[]).includes(v);
+/** Icon a reason gets when none was picked (the order the site launched with). */
+export const DEFAULT_REASON_ICONS: ReasonIconKey[] = [
+  "bus",
+  "guide",
+  "pin",
+  "calendar",
+  "card",
+  "users",
+];
 export type NavLink = { label: string; href: string; children?: NavLink[] };
 export type FooterColumn = { title: string; links: { label: string; href: string }[] };
 
@@ -100,6 +133,50 @@ export function parsePairs(
   return { ok: true, value: out };
 }
 
+/** Items sent by the admin editor as JSON (one card per item). */
+export function parsePairsJson(
+  json: string,
+  what: string,
+  [min, max]: readonly [number, number],
+  withIcon = false,
+): Parsed<Pair[]> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json || "[]");
+  } catch {
+    return fail(`${what}: no se pudieron leer los datos. Recarga la página.`);
+  }
+  if (!Array.isArray(raw)) return fail(`${what}: no se pudieron leer los datos.`);
+  const out: Pair[] = [];
+  for (const [i, p] of raw.entries()) {
+    const title = typeof p?.title === "string" ? p.title.trim() : "";
+    const body = typeof p?.body === "string" ? p.body.trim() : "";
+    if (!title && !body) continue;
+    if (!title || !body) return fail(`${what} ${i + 1}: rellena el título y el texto.`);
+    if (title.length > 80 || body.length > 240)
+      return fail(`${what}: «${title.slice(0, 30)}» es demasiado largo.`);
+    out.push(withIcon && isReasonIcon(p.icon) ? { title, body, icon: p.icon } : { title, body });
+  }
+  if (out.length < min || out.length > max)
+    return fail(`${what}: pon entre ${min} y ${max} (ahora ${out.length}).`);
+  return { ok: true, value: out };
+}
+
+export function parseListJson(
+  json: string,
+  what: string,
+  limits: readonly [number, number],
+): Parsed<string[]> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json || "[]");
+  } catch {
+    return fail(`${what}: no se pudieron leer los datos. Recarga la página.`);
+  }
+  if (!Array.isArray(raw)) return fail(`${what}: no se pudieron leer los datos.`);
+  return parseList(raw.filter((l) => typeof l === "string").join("\n"), what, limits);
+}
+
 export const pairsToText = (pairs: Pair[]) => pairs.map((p) => `${p.title} | ${p.body}`).join("\n");
 
 export function parseList(
@@ -126,7 +203,13 @@ export function homeFromValue(raw: unknown): HomeContent {
       (p): p is Pair =>
         !!p && typeof p.title === "string" && typeof p.body === "string" && !!p.title && !!p.body,
     );
-    return ok.length >= HOME_LIMITS[k][0] ? ok : null;
+    return ok.length >= HOME_LIMITS[k][0]
+      ? ok.map((p) => ({
+          title: p.title,
+          body: p.body,
+          ...(k === "reasons" && isReasonIcon(p.icon) ? { icon: p.icon } : {}),
+        }))
+      : null;
   };
   const points = Array.isArray(v.groupPoints)
     ? v.groupPoints.filter((p): p is string => typeof p === "string" && !!p.trim())

@@ -9,8 +9,10 @@ import {
   HOME_LIMITS,
   parseFooter,
   parseList,
+  parseListJson,
   parseNav,
   parsePairs,
+  parsePairsJson,
 } from "@/lib/site-content-shared";
 import { createClient } from "@/lib/supabase/server";
 import { backWith } from "./redirect";
@@ -64,15 +66,18 @@ export async function saveHomeContent(formData: FormData) {
     if (!v) backWith(HOME, { error: `${name} no puede quedar vacío.` });
     if (v.length > max) backWith(HOME, { error: `${name}: máximo ${max} caracteres.` });
   }
-  const reasons = parsePairs(field(formData, "reasons"), "Motivos", HOME_LIMITS.reasons);
+  // The editor sends JSON lists; the old "Title | text" textareas are still read as a fallback.
+  const reasons = formData.has("reasonsJson")
+    ? parsePairsJson(field(formData, "reasonsJson"), "Motivo", HOME_LIMITS.reasons, true)
+    : parsePairs(field(formData, "reasons"), "Motivos", HOME_LIMITS.reasons);
   if (!reasons.ok) backWith(HOME, { error: reasons.error });
-  const steps = parsePairs(field(formData, "steps"), "Pasos", HOME_LIMITS.steps);
+  const steps = formData.has("stepsJson")
+    ? parsePairsJson(field(formData, "stepsJson"), "Paso", HOME_LIMITS.steps)
+    : parsePairs(field(formData, "steps"), "Pasos", HOME_LIMITS.steps);
   if (!steps.ok) backWith(HOME, { error: steps.error });
-  const points = parseList(
-    field(formData, "groupPoints"),
-    "Puntos de grupos",
-    HOME_LIMITS.groupPoints,
-  );
+  const points = formData.has("groupPointsJson")
+    ? parseListJson(field(formData, "groupPointsJson"), "Puntos de grupos", HOME_LIMITS.groupPoints)
+    : parseList(field(formData, "groupPoints"), "Puntos de grupos", HOME_LIMITS.groupPoints);
   if (!points.ok) backWith(HOME, { error: points.error });
 
   await store(

@@ -1370,4 +1370,33 @@ export const adminEn: Record<string, string> = {
   "Con estas claves, cada ticket muestra «Añadir a Google Wallet» y «Añadir a Apple Wallet». Sin ellas, los botones no salen. Se guardan cifradas y no se vuelven a mostrar.":
     "With these keys, every ticket shows “Add to Google Wallet” and “Add to Apple Wallet”. Without them, the buttons don't show. They are stored encrypted and never shown again.",
   "Guardar Wallet": "Save Wallet",
+  "Ver la página": "View the page",
+  "Puntos de la lista": "List points",
+  "{n} de {n} (mínimo {n})": "{n} of {n} (minimum {n})",
+  "Motivo {n}": "Reason {n}",
+  "Paso {n}": "Step {n}",
+  "Punto {n}": "Point {n}",
+  Secciones: "Sections",
+  "Lo primero que ve el visitante, sobre el vídeo.":
+    "The first thing visitors see, over the video.",
+  "El título de la sección y los motivos, cada uno con su icono.":
+    "The section title and the reasons, each with its icon.",
+  "Los pasos para reservar, en orden.": "The booking steps, in order.",
+  "Cómo aparece la página de inicio en los resultados de Google.":
+    "How the home page appears in Google results.",
+  "Título de la sección": "Section title",
+  "Título del bloque": "Block title",
+  "Título en Google": "Title on Google",
+  "Descripción en Google": "Description on Google",
+  "Vista previa en Google": "Google preview",
+  "Añadir motivo": "Add reason",
+  "Añadir paso": "Add step",
+  "Añadir punto": "Add point",
+  "Cambiar icono": "Change icon",
+  Icono: "Icon",
+  Bajar: "Move down",
+  "Cambios sin guardar": "Unsaved changes",
+  "Todo guardado": "All saved",
+  "Ej.: Guía local": "E.g.: Local guide",
+  "Google (SEO)": "Google (SEO)",
 };
