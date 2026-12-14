@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Flash } from "@/components/admin/flash";
-import { CalendarDays, Euro, Inbox, Users } from "lucide-react";
+import { ArrowRight, Download, Inbox, ListFilter, Plus } from "lucide-react";
+import { BookingStatus, EmptyState, Panel, StatusBadge } from "@/components/admin/ui";
 import {
-  BookingStatus,
-  EmptyState,
-  PageTitle,
-  Panel,
-  StatCard,
-  StatGrid,
-  StatusBadge,
-  Table,
-  td,
-  th,
-} from "@/components/admin/ui";
-import { OccupancyChart, SalesChart } from "@/components/admin/dashboard-charts";
+  OccupancyChart,
+  RevenueCompareChart,
+  SparkCompare,
+} from "@/components/admin/dashboard-charts";
+import {
+  Card,
+  OccupancyCard,
+  Pill,
+  SalesCard,
+  ShareCard,
+  TableSearch,
+  Trend,
+  ptdCls,
+  pthCls,
+} from "@/components/admin/dashboard-cards";
+import { cn } from "@/lib/cn";
 import { Alert } from "@/components/admin/alert";
 import { ButtonLink } from "@/components/admin/button";
 import { DeparturesCalendar, type CalendarDeparture } from "@/components/admin/departures-calendar";
@@ -51,10 +56,11 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const [{ data: soon }, { count: publishedTours }] = await Promise.all([
     db
       .from("tour_departures")
-      .select("capacity, seats_taken")
+      .select("id, starts_at, capacity, seats_taken, tours(id, title)")
       .neq("status", "cancelled")
       .gte("starts_at", now.toISOString())
-      .lte("starts_at", in30),
+      .lte("starts_at", in30)
+      .order("starts_at"),
     db.from("tours").select("id", { count: "exact", head: true }).eq("status", "published"),
   ]);
   const seats = (soon ?? []).reduce(
@@ -66,7 +72,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       ? (
           await db
             .from("bookings")
-            .select("total_cents, created_at")
+            .select("total_cents, travellers, created_at")
             .eq("status", "paid")
             .gte("created_at", ago60)
         ).data
@@ -85,7 +91,9 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         const date = new Date(now.getTime() - (29 - i) * 864e5).toISOString();
         const key = madridDay(date);
         const rows = salesNow.filter((b) => madridDay(b.created_at) === key);
-        return { date, cents: sum(rows), bookings: rows.length };
+        const prevKey = madridDay(new Date(now.getTime() - (59 - i) * 864e5).toISOString());
+        const prevRows = salesPrev.filter((b) => madridDay(b.created_at) === prevKey);
+        return { date, cents: sum(rows), bookings: rows.length, prev: sum(prevRows) };
       })
     : null;
 
@@ -94,7 +102,9 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       ? (
           await db
             .from("bookings")
-            .select("id, reference, customer_name, travellers, total_cents, status, created_at")
+            .select(
+              "id, reference, customer_name, travellers, total_cents, status, created_at, tour_departures(starts_at, tours(title))",
+            )
             .order("created_at", { ascending: false })
             .limit(8)
         ).data
@@ -135,11 +145,64 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     staff.role === "owner" ? await pendingMigrations(createAdminClient()).catch(() => []) : [];
 
   const occupancy = seats.total ? Math.round((seats.taken / seats.total) * 100) : null;
+  const short = (iso: string) =>
+    new Intl.DateTimeFormat("es-ES", {
+      day: "numeric",
+      month: "short",
+      timeZone: "Europe/Madrid",
+    }).format(new Date(iso));
+  const nextDeps = (soon ?? []).slice(0, 3).map((d) => ({
+    id: d.id,
+    title: d.tours?.title ?? "",
+    date: short(d.starts_at),
+    pct: d.capacity ? Math.round((d.seats_taken / d.capacity) * 100) : 0,
+  }));
+  const seatsByTour = [
+    ...(soon ?? [])
+      .reduce((m, d) => {
+        const key = d.tours?.id ?? "";
+        const row = m.get(key) ?? {
+          label: d.tours?.title ?? "",
+          value: 0,
+          href: `/admin/excursiones/${key}`,
+        };
+        row.value += d.seats_taken;
+        return m.set(key, row);
+      }, new Map<string, { label: string; value: number; href: string }>())
+      .values(),
+  ]
+    .filter((r) => r.value > 0)
+    .sort((x, y) => y.value - x.value);
+  const shareRows =
+    seatsByTour.length > 5
+      ? [
+          ...seatsByTour.slice(0, 4),
+          { label: "Otras", value: seatsByTour.slice(4).reduce((n, r) => n + r.value, 0) },
+        ]
+      : seatsByTour;
+  /** Three-day buckets read better than 30 spiky daily points. */
+  const buckets = salesByDay
+    ? Array.from({ length: 10 }, (_, i) => {
+        const part = salesByDay.slice(i * 3, i * 3 + 3);
+        return {
+          date: part.at(-1)!.date,
+          now: part.reduce((n, d) => n + d.cents, 0),
+          prev: part.reduce((n, d) => n + d.prev, 0),
+        };
+      })
+    : null;
+  const travellersNow = salesNow?.reduce((n, b) => n + b.travellers, 0) ?? 0;
+  const travellersPrev = salesPrev.reduce((n, b) => n + b.travellers, 0);
+  const pctChange = (a: number, b: number) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
+
   return (
     <>
-      <PageTitle
-        description={
-          <>
+      <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold text-primary md:text-3xl">
+            Hola{staff.name ? `, ${staff.name}` : ""}
+          </h1>
+          <p className="mt-1 text-sm text-tertiary">
             <span className="first-letter:uppercase">
               {new Intl.DateTimeFormat("es-ES", {
                 weekday: "long",
@@ -149,21 +212,20 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
               }).format(now)}
             </span>
             {" · "}Resumen de las próximas salidas, las ventas y lo que tienes pendiente.
-          </>
-        }
-        actions={
-          <>
-            <ButtonLink href="/admin/excursiones" variant="secondary">
-              Ver excursiones
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ButtonLink href="/admin/excursiones" variant="secondary">
+            Ver excursiones
+          </ButtonLink>
+          {staff.role === "owner" && (
+            <ButtonLink href="/admin/reservas/nueva">
+              <Plus aria-hidden />
+              Nueva reserva manual
             </ButtonLink>
-            {staff.role === "owner" && (
-              <ButtonLink href="/admin/reservas/nueva">Nueva reserva manual</ButtonLink>
-            )}
-          </>
-        }
-      >
-        Hola{staff.name ? `, ${staff.name}` : ""}
-      </PageTitle>
+          )}
+        </div>
+      </div>
       <Flash ok={aviso} />
       {pendingSql.length > 0 && (
         <Alert tone="error" title="Falta ejecutar SQL en Supabase" className="mb-6">
@@ -179,69 +241,201 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
           </ul>
         </Alert>
       )}
-      <StatGrid>
-        <StatCard
-          icon={CalendarDays}
-          label="Salidas en 30 días"
-          value={soon?.length ?? 0}
-          hint={`${publishedTours ?? 0} ${publishedTours === 1 ? "excursión publicada" : "excursiones publicadas"}`}
-          href="/admin/excursiones"
+      {inbox && inbox.quotes + inbox.messages > 0 && (
+        <Link
+          href="/admin/solicitudes?estado=new"
+          className="mb-6 flex items-center gap-3 rounded-xl border border-secondary bg-primary px-4 py-3 text-sm text-secondary hover:bg-primary_hover"
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-solid text-white">
+            <Inbox aria-hidden className="size-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="font-medium text-primary">Pendiente de responder: </span>
+            {`${inbox.quotes} ${inbox.quotes === 1 ? "presupuesto" : "presupuestos"} · ${inbox.messages} ${inbox.messages === 1 ? "mensaje" : "mensajes"}`}
+          </span>
+          <ArrowRight aria-hidden className="size-4 text-fg-quaternary" />
+        </Link>
+      )}
+
+      <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <OccupancyCard
+          pct={occupancy}
+          taken={seats.taken}
+          total={seats.total}
+          published={publishedTours ?? 0}
+          next={nextDeps}
         />
-        <StatCard
-          icon={Users}
-          label="Plazas vendidas (30 días)"
-          value={`${seats.taken} / ${seats.total}`}
-          hint={occupancy === null ? "Sin salidas próximas" : `${occupancy} % de ocupación`}
+        <ShareCard
+          title="Plazas por excursión"
+          rows={shareRows}
+          unit={(n) => `${n} ${n === 1 ? "plaza" : "plazas"}`}
+          footerHref="/admin/excursiones"
+          footerLabel="Ver todas las salidas"
+          empty="Aún no hay plazas vendidas para los próximos 30 días."
         />
-        {salesNow && (
-          <StatCard
-            icon={Euro}
-            label="Ventas (últimos 30 días)"
-            value={formatPrice(sum(salesNow ?? []))}
-            hint={`${salesNow?.length ?? 0} ${salesNow?.length === 1 ? "reserva pagada" : "reservas pagadas"}`}
-            trend={
-              salesTrend === null
-                ? undefined
-                : { value: `${Math.abs(salesTrend)} %`, up: salesTrend >= 0 }
-            }
-            href="/admin/reservas?estado=paid"
+        {salesNow && salesByDay && (
+          <SalesCard
+            cents={sum(salesNow)}
+            rows={[
+              {
+                label: "Reservas pagadas",
+                value: String(salesNow.length),
+                trend: pctChange(salesNow.length, salesPrev.length),
+                color: "#003882",
+                href: "/admin/reservas?estado=paid",
+              },
+              {
+                label: "Viajeros",
+                value: String(travellersNow),
+                trend: pctChange(travellersNow, travellersPrev),
+                color: "#009fe3",
+              },
+              {
+                label: "Importe medio",
+                value: salesNow.length
+                  ? formatPrice(Math.round(sum(salesNow) / salesNow.length))
+                  : "–",
+                trend:
+                  salesNow.length && salesPrev.length
+                    ? pctChange(sum(salesNow) / salesNow.length, sum(salesPrev) / salesPrev.length)
+                    : null,
+                color: "#d5d7da",
+              },
+            ]}
+            chart={<SparkCompare data={buckets ?? []} />}
           />
         )}
-        {inbox && (
-          <StatCard
-            icon={Inbox}
-            label="Pendiente de responder"
-            value={inbox.quotes + inbox.messages}
-            hint={`${inbox.quotes} ${inbox.quotes === 1 ? "presupuesto" : "presupuestos"} · ${inbox.messages} ${inbox.messages === 1 ? "mensaje" : "mensajes"}`}
-            href="/admin/solicitudes?estado=new"
-          />
-        )}
-      </StatGrid>
-      <div className="grid gap-x-6 xl:grid-cols-2">
-        {salesByDay && (
-          <Panel title="Ventas" description="Reservas pagadas por día, últimos 30 días.">
-            <SalesChart data={salesByDay} />
-          </Panel>
-        )}
-        <Panel title="Ocupación" description="Plazas vendidas y libres en las próximas salidas.">
-          {departures?.length ? (
-            <OccupancyChart
-              data={departures
-                .filter((d) => d.status !== "cancelled")
-                .slice(0, 8)
-                .map((d) => ({
-                  label: formatDateShort(d.starts_at).replace(/^\w+,\s*/, ""),
-                  taken: d.seats_taken,
-                  free: Math.max(d.capacity - d.seats_taken, 0),
-                }))}
-            />
+      </div>
+
+      {salesByDay && (
+        <Card className="mb-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-secondary">Ingresos</p>
+              <p className="mt-1 flex items-center gap-2 text-2xl font-semibold text-primary tabular-nums">
+                {formatPrice(sum(salesNow ?? []))}
+                <Trend value={salesTrend} />
+              </p>
+              <p
+                className={cn(
+                  "mt-0.5 text-sm",
+                  salesTrend === null
+                    ? "text-tertiary"
+                    : salesTrend >= 0
+                      ? "text-success-primary"
+                      : "text-error-primary",
+                )}
+              >
+                {salesTrend === null
+                  ? "Sin datos del periodo anterior."
+                  : `${Math.abs(salesTrend)} % ${salesTrend >= 0 ? "más" : "menos"} que los 30 días anteriores.`}
+              </p>
+            </div>
+            <Pill>Últimos 30 días</Pill>
+          </div>
+          <div className="mt-4">
+            <RevenueCompareChart data={buckets ?? []} />
+          </div>
+        </Card>
+      )}
+
+      {bookings && (
+        <Card className="mb-6">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold text-primary">Últimas reservas</h2>
+              <ButtonLink href="/admin/reservas/nueva" size="sm">
+                <Plus aria-hidden />
+                Nueva reserva
+              </ButtonLink>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <TableSearch action="/admin/reservas" placeholder="Buscar reservas" />
+              <div className="flex items-center gap-2">
+                <ButtonLink href="/admin/reservas?estado=paid" variant="secondary" size="sm">
+                  <ListFilter aria-hidden />
+                  Solo pagadas
+                </ButtonLink>
+                <ButtonLink href="/admin/exportar/reservas" variant="secondary" size="sm">
+                  <Download aria-hidden />
+                  Exportar
+                </ButtonLink>
+              </div>
+            </div>
+          </div>
+          {bookings.length ? (
+            <div
+              className="-mx-5 mt-4 overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="Últimas reservas"
+            >
+              <table className="w-full min-w-[720px] border-collapse">
+                <thead>
+                  <tr>
+                    <th className={pthCls}>Cliente</th>
+                    <th className={pthCls}>Excursión</th>
+                    <th className={pthCls}>Viajeros</th>
+                    <th className={pthCls}>Total</th>
+                    <th className={pthCls}>Fecha</th>
+                    <th className={pthCls}>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bookings.map((b) => (
+                    <tr key={b.id} className="hover:bg-primary_hover">
+                      <td className={ptdCls}>
+                        <Link href={`/admin/reservas/${b.id}`} className="group block">
+                          <span className="block font-semibold whitespace-nowrap text-primary group-hover:text-brand-secondary">
+                            {b.customer_name}
+                          </span>
+                          <span className="block whitespace-nowrap text-tertiary">
+                            {b.reference}
+                          </span>
+                        </Link>
+                      </td>
+                      <td className={ptdCls}>
+                        {b.tour_departures?.tours?.title ? (
+                          <span className="inline-block max-w-56 truncate rounded-md bg-tertiary px-2 py-1 text-xs text-secondary">
+                            {b.tour_departures.tours.title}
+                          </span>
+                        ) : (
+                          "–"
+                        )}
+                      </td>
+                      <td className={`${ptdCls} tabular-nums`}>{b.travellers}</td>
+                      <td className={`${ptdCls} whitespace-nowrap tabular-nums`}>
+                        {formatPrice(b.total_cents)}
+                      </td>
+                      <td className={`${ptdCls} whitespace-nowrap`}>{short(b.created_at)}</td>
+                      <td className={ptdCls}>
+                        <BookingStatus status={b.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
-            <EmptyState illustration="calendar" title="Sin salidas programadas">
-              Añade fechas desde la ficha de cada excursión.
+            <EmptyState illustration="tickets" title="Todavía no hay reservas">
+              Las reservas pagadas aparecerán aquí en cuanto entren.
             </EmptyState>
           )}
-        </Panel>
-      </div>
+          <div className="-mx-5 -mb-5 flex items-center justify-between gap-3 px-5 py-4">
+            <p className="text-sm text-tertiary">
+              <span className="font-semibold text-primary">{bookings.length}</span> últimas reservas
+            </p>
+            <Link
+              href="/admin/reservas"
+              className="inline-flex items-center gap-1 text-sm font-medium text-brand-secondary hover:underline"
+            >
+              Ver todas
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+        </Card>
+      )}
+
       {alerts.length > 0 && <AlertsPanel alerts={alerts} />}
       {health !== undefined && <HealthPanel report={health} />}
       <DeparturesCalendar
@@ -251,59 +445,20 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         canSeePassengers={staff.role === "owner"}
       />
       {performance && performance.length > 0 && <TourPerformance tours={performance} days={30} />}
-      <div>
-        {bookings && (
-          <Panel
-            title="Últimas reservas"
-            actions={
-              <ButtonLink href="/admin/reservas" variant="outline" size="sm">
-                Ver todas
-              </ButtonLink>
-            }
-          >
-            {bookings.length ? (
-              <Table className="min-w-[480px]">
-                <thead>
-                  <tr>
-                    <th className={th}>Referencia</th>
-                    <th className={th}>Cliente</th>
-                    <th className={th}>Total</th>
-                    <th className={th}>Estado</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bookings.map((b) => (
-                    <tr key={b.id}>
-                      <td className={td}>
-                        <Link
-                          className="font-medium text-primary hover:text-brand-secondary"
-                          href={`/admin/reservas/${b.id}`}
-                        >
-                          {b.reference}
-                        </Link>
-                      </td>
-                      <td className={td}>
-                        {b.customer_name}
-                        <span className="block text-xs text-tertiary">
-                          {b.travellers} {b.travellers === 1 ? "viajero" : "viajeros"}
-                        </span>
-                      </td>
-                      <td className={`${td} whitespace-nowrap`}>{formatPrice(b.total_cents)}</td>
-                      <td className={td}>
-                        <BookingStatus status={b.status} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            ) : (
-              <EmptyState illustration="tickets" title="Todavía no hay reservas">
-                Las reservas pagadas aparecerán aquí en cuanto entren.
-              </EmptyState>
-            )}
-          </Panel>
-        )}
-      </div>
+      {!salesByDay && departures && departures.length > 0 && (
+        <Panel title="Ocupación" description="Plazas vendidas y libres en las próximas salidas.">
+          <OccupancyChart
+            data={departures
+              .filter((d) => d.status !== "cancelled")
+              .slice(0, 8)
+              .map((d) => ({
+                label: formatDateShort(d.starts_at).replace(/^\w+,\s*/, ""),
+                taken: d.seats_taken,
+                free: Math.max(d.capacity - d.seats_taken, 0),
+              }))}
+          />
+        </Panel>
+      )}
     </>
   );
 }
