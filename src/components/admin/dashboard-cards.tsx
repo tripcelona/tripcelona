@@ -272,3 +272,104 @@ export function TableSearch({ action, placeholder }: { action: string; placehold
 export const pthCls =
   "border-b border-secondary px-5 py-2.5 text-left text-sm font-normal whitespace-nowrap text-tertiary";
 export const ptdCls = "border-b border-secondary px-5 py-3 align-middle text-sm text-secondary";
+
+/** CRM-style KPI strip: one card split into equal cells. */
+export function KpiStrip({
+  items,
+}: {
+  items: { label: string; value: ReactNode; hint?: ReactNode; trend?: number | null }[];
+}) {
+  return (
+    <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-xl border border-secondary bg-primary lg:grid-cols-4">
+      {items.map((k, i) => (
+        <div
+          key={k.label}
+          className={cn(
+            "flex flex-col gap-1 p-4 md:p-5",
+            i % 2 === 1 && "border-l border-secondary",
+            i >= 2 && "border-t border-secondary lg:border-t-0",
+            i === 2 && "lg:border-l",
+          )}
+        >
+          <p className="text-xs font-medium tracking-wide text-tertiary uppercase">{k.label}</p>
+          <p className="flex flex-wrap items-center gap-2 text-2xl font-semibold text-primary tabular-nums">
+            {k.value}
+            {k.trend !== undefined && <Trend value={k.trend} />}
+          </p>
+          {k.hint && <p className="text-sm text-tertiary">{k.hint}</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Underlined link tabs with a count pill (CMS "Posts" filter tabs). */
+export function LinkTabs({
+  label,
+  tabs,
+}: {
+  label: string;
+  tabs: { href: string; label: string; count?: number; active: boolean }[];
+}) {
+  return (
+    <nav aria-label={label} className="-mx-5 overflow-x-auto border-b border-secondary px-5">
+      <ul className="flex gap-x-5">
+        {tabs.map((t) => (
+          <li key={t.href} className="shrink-0">
+            <Link
+              href={t.href}
+              aria-current={t.active ? "page" : undefined}
+              className={cn(
+                "-mb-px inline-flex items-center gap-2 border-b-2 py-3 text-sm whitespace-nowrap",
+                t.active
+                  ? "border-fg-brand-primary font-semibold text-primary"
+                  : "border-transparent text-tertiary hover:text-primary",
+              )}
+            >
+              {t.label}
+              {t.count !== undefined && (
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 py-0.5 text-xs tabular-nums",
+                    t.active ? "bg-brand-solid text-white" : "bg-tertiary text-secondary",
+                  )}
+                >
+                  {t.count}
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Initials in a coloured circle (customers have no photo). */
+export function InitialsAvatar({ name }: { name: string }) {
+  const parts = name.trim().split(/\s+/);
+  const ini = ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
+  const hue = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % SHARE_COLORS.length;
+  return (
+    <span
+      aria-hidden
+      className="flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+      style={{ backgroundColor: SHARE_COLORS[hue] === "#fcb92c" ? "#b7791f" : SHARE_COLORS[hue] }}
+    >
+      {ini}
+    </span>
+  );
+}
+
+/** Thin progress bar with its number (CRM "Progress" column). */
+export function MiniProgress({ value }: { value: number }) {
+  const v = Math.max(0, Math.min(100, value));
+  return (
+    <span className="flex items-center gap-2">
+      <span className="w-10 text-sm text-secondary tabular-nums">{v} %</span>
+      <span className="h-1.5 w-20 overflow-hidden rounded-full bg-tertiary" aria-hidden>
+        <span className="block h-full rounded-full bg-brand-solid" style={{ width: `${v}%` }} />
+      </span>
+    </span>
+  );
+}

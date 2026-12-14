@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Flash } from "@/components/admin/flash";
 import { SettingsTabs } from "@/components/admin/settings";
 import { CountBadge, PageTitle, Panel, Table, td, th } from "@/components/admin/ui";
-import { Avatar } from "@/components/uui/base/avatar/avatar";
+import { InitialsAvatar, Pill } from "@/components/admin/dashboard-cards";
 import { Button } from "@/components/admin/button";
 import { Input, Select } from "@/components/admin/fields";
 import { inviteStaff, setStaffRole } from "@/lib/admin/team-actions";
@@ -30,7 +30,8 @@ export default async function TeamPage({ searchParams }: PageProps<"/admin/equip
         <Table>
           <thead>
             <tr>
-              <th className={th}>Email</th>
+              <th className={th}>Persona</th>
+              <th className={th}>Estado</th>
               <th className={th}>Último acceso</th>
               <th className={th}>Rol</th>
             </tr>
@@ -40,12 +41,19 @@ export default async function TeamPage({ searchParams }: PageProps<"/admin/equip
               <tr key={m.id}>
                 <td className={td}>
                   <div className="flex items-center gap-3">
-                    <Avatar size="md" initials={m.email.slice(0, 1).toUpperCase()} />
-                    <div>
-                      <p className="font-medium text-primary">{m.email}</p>
-                      {m.full_name && <p>{m.full_name}</p>}
+                    <InitialsAvatar name={m.full_name || m.email} />
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-primary">{m.full_name || m.email}</p>
+                      {m.full_name && <p className="truncate text-xs">{m.email}</p>}
                     </div>
                   </div>
+                </td>
+                <td className={td}>
+                  {m.last_sign_in_at ? (
+                    <Pill className="bg-success-50 text-success-700">Activo</Pill>
+                  ) : (
+                    <Pill className="bg-warning-50 text-warning-700">Invitado</Pill>
+                  )}
                 </td>
                 <td className={td}>
                   {m.last_sign_in_at
@@ -53,7 +61,7 @@ export default async function TeamPage({ searchParams }: PageProps<"/admin/equip
                         dateStyle: "short",
                         timeZone: "Europe/Madrid",
                       }).format(new Date(m.last_sign_in_at))
-                    : "Invitación pendiente"}
+                    : "—"}
                 </td>
                 <td className={td}>
                   {m.id === me.id ? (

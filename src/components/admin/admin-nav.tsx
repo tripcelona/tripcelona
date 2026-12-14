@@ -75,6 +75,7 @@ const NAV: Section[] = [
       { href: "/admin/excursiones", label: "Excursiones" },
       { href: "/admin/reservas", label: "Reservas", ownerOnly: true },
       { href: "/admin/solicitudes", label: "Solicitudes", ownerOnly: true },
+      { href: "/admin/analitica", label: "Analítica", ownerOnly: true },
     ],
   },
   {
