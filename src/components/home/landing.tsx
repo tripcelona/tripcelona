@@ -7,15 +7,12 @@
 import {
   ArrowRight,
   Bus,
-  CalendarCheck,
   Check,
   ChevronDown,
-  CreditCard,
   MailCheck,
   MapPin,
   ShieldCheck,
   UserCheck,
-  Users,
 } from "lucide-react";
 import Image from "next/image";
 import { PhotoCredit } from "@/components/ui/photo-credit";
@@ -33,6 +30,8 @@ import { dateParts, formatDateLong, formatPrice, formatTime } from "@/lib/tours/
 import type { Departure, TourSummary } from "@/lib/tours/types";
 import { SectionHeader } from "./sections";
 import { ReasonsMotion } from "./reasons-motion";
+import { REASON_ICONS, reasonIconKey } from "@/lib/home-icons";
+import type { Pair } from "@/lib/site-content-shared";
 import { TicketMotion } from "./ticket-motion";
 
 export type NextTrip = { tour: TourSummary; departure: Departure } | null;
@@ -327,8 +326,6 @@ export function DestinationStrip({
   );
 }
 
-const reasonIcons = [Bus, UserCheck, MapPin, CalendarCheck, CreditCard, Users];
-
 /** Content section (image + feature list). */
 /** Brand palette cycled over the reason cards: navy, cyan, yellow. */
 const reasonTones = [
@@ -345,7 +342,7 @@ export function WhyTripcelona({
 }: {
   photo: TourImage | null;
   title: string;
-  reasons: { title: string; body: string }[];
+  reasons: Pair[];
   locale: Locale;
 }) {
   const t = createT(locale);
@@ -367,8 +364,8 @@ export function WhyTripcelona({
         <div>
           <SectionHeader id="por-que-heading" eyebrow={t("Por qué Tripcelona")} title={t(title)} />
           <ReasonsMotion className="mt-10 grid gap-4 sm:grid-cols-2">
-            {reasons.map(({ title, body }, i) => {
-              const Icon = reasonIcons[i % reasonIcons.length];
+            {reasons.map(({ title, body, icon }, i) => {
+              const { Icon } = REASON_ICONS[reasonIconKey(icon, i)];
               const tone = reasonTones[i % reasonTones.length];
               return (
                 <li
