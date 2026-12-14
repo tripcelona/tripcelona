@@ -28,9 +28,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { staffInitials } from "@/lib/admin/initials";
 import { RouterProvider } from "react-aria-components";
 import { Logo } from "@/components/brand/logo";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import {
   DropdownMenu,
@@ -128,7 +129,12 @@ const DETAIL_PARENTS: Record<string, string> = {
 const isActive = (path: string, href: string) =>
   href === "/admin" ? path === "/admin" : path === href || path.startsWith(`${href}/`);
 
-type Staff = { role: "owner" | "editor"; email: string; name: string | null };
+type Staff = {
+  role: "owner" | "editor";
+  email: string;
+  name: string | null;
+  avatar: string | null;
+};
 
 function visibleNav(role: Staff["role"]) {
   return NAV.map((s) => ({
@@ -305,11 +311,7 @@ function NavShortcuts() {
   );
 }
 
-function initials(staff: Staff) {
-  const base = staff.name?.trim() || staff.email;
-  const parts = base.split(/[\s@._-]+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (staff.name ? (parts[1]?.[0] ?? "") : "")).toUpperCase() || "A";
-}
+const initials = staffInitials;
 
 function NavUser({ staff }: { staff: Staff }) {
   const { isMobile } = useSidebar();
@@ -319,6 +321,7 @@ function NavUser({ staff }: { staff: Staff }) {
   const card = (
     <>
       <Avatar className="size-8 rounded-lg">
+        <AvatarImage src={staff.avatar} alt="" className="rounded-lg" />
         <AvatarFallback className="rounded-lg">{initials(staff)}</AvatarFallback>
       </Avatar>
       <span className="grid flex-1 text-left text-sm leading-tight">
@@ -452,6 +455,7 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
           className="rounded-full outline-focus-ring focus-visible:outline-2"
         >
           <Avatar className="size-9 rounded-full">
+            <AvatarImage src={staff.avatar} alt="" />
             <AvatarFallback className="rounded-full bg-brand-solid text-xs font-semibold text-white">
               {initials(staff)}
             </AvatarFallback>
