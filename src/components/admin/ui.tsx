@@ -185,7 +185,7 @@ export function Panel({
     <section
       id={id}
       className={cn(
-        "mb-6 flex flex-col overflow-hidden rounded-xl bg-primary ring-1 ring-secondary",
+        "mb-6 flex flex-col overflow-hidden rounded-xl border border-secondary bg-primary",
         className,
       )}
     >
@@ -193,7 +193,7 @@ export function Panel({
         <div className="flex flex-col gap-3 border-b border-secondary px-4 py-4 md:flex-row md:items-center md:justify-between md:px-5">
           <div className="min-w-0">
             {title && (
-              <h2 className="flex items-center gap-2 text-md font-semibold tracking-tight text-primary">
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-primary">
                 {title}
                 {badge}
               </h2>
@@ -309,8 +309,7 @@ export function StatCard({
       {hint && <p className="mt-1 text-xs text-tertiary sm:mt-2 sm:text-sm">{hint}</p>}
     </>
   );
-  const cls =
-    "group flex flex-col rounded-xl bg-primary p-4 shadow-xs ring-1 ring-secondary sm:p-5";
+  const cls = "group flex flex-col rounded-xl border border-secondary bg-primary p-4 sm:p-5";
   return href ? (
     <Link
       href={href}

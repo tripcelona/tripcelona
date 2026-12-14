@@ -40,7 +40,7 @@ import { Tooltip } from "@/components/uui/base/tooltip/tooltip";
 import { cx } from "@/components/uui/utils/cx";
 import { SIDEBAR_COOKIE } from "./sidebar-cookie";
 
-const WIDTH = "16rem";
+const WIDTH = "16.25rem";
 const WIDTH_ICON = "3rem";
 const MOBILE_QUERY = "(max-width: 1023.98px)";
 
@@ -150,7 +150,7 @@ export function SidebarProvider({
   );
 }
 
-const panel = "flex h-full w-full flex-col bg-secondary text-secondary";
+const panel = "flex h-full w-full flex-col bg-primary text-secondary";
 
 export function Sidebar({ children, label = "Menú" }: { children: ReactNode; label?: string }) {
   const { state, openMobile, setOpenMobile } = useSidebar();
@@ -204,7 +204,7 @@ export function SidebarInset({ className, ...props }: ComponentProps<"div">) {
     <div
       {...props}
       className={cx(
-        "relative flex min-w-0 flex-1 flex-col bg-primary transition-[padding] duration-200 ease-linear lg:pl-(--sidebar-offset) print:pl-0",
+        "relative flex min-w-0 flex-1 flex-col bg-secondary transition-[padding] duration-200 ease-linear lg:pl-(--sidebar-offset) print:pl-0",
         className,
       )}
     />
@@ -277,7 +277,7 @@ export function SidebarGroupLabel({ className, ...props }: ComponentProps<"div">
     <div
       {...props}
       className={cx(
-        "flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium whitespace-nowrap text-quaternary transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
+        "flex h-8 shrink-0 items-center rounded-md px-3 text-xs font-medium tracking-wide whitespace-nowrap text-quaternary uppercase transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
         className,
       )}
     />
@@ -293,9 +293,9 @@ export function SidebarMenuItem({ className, ...props }: ComponentProps<"li">) {
 }
 
 const buttonBase =
-  "peer/menu-button flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm font-medium text-secondary outline-focus-ring transition-[width,height,padding] duration-200 ease-linear select-none hover:bg-primary_hover hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 data-[active=true]:bg-primary data-[active=true]:text-primary data-[active=true]:shadow-xs data-[active=true]:ring-1 data-[active=true]:ring-secondary data-[active=true]:ring-inset pressed:bg-primary_hover [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-fg-quaternary data-[active=true]:[&>svg]:text-fg-brand-primary group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!";
+  "peer/menu-button flex w-full cursor-pointer items-center gap-x-3 overflow-hidden rounded-lg px-3 py-2 text-left text-sm text-secondary outline-focus-ring transition-[width,height,padding] duration-200 ease-linear select-none hover:bg-tertiary hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 data-[active=true]:bg-tertiary data-[active=true]:font-medium data-[active=true]:text-primary pressed:bg-tertiary [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-fg-secondary data-[active=true]:[&>svg]:text-fg-brand-primary group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!";
 const buttonSizes = {
-  default: "h-8",
+  default: "h-9",
   lg: "h-12 group-data-[collapsible=icon]:p-0!",
 };
 
@@ -354,7 +354,7 @@ export function SidebarMenuSub({ className, ...props }: ComponentProps<"ul">) {
     <ul
       {...props}
       className={cx(
-        "mx-3.5 flex min-w-0 translate-x-px flex-col gap-0.5 border-l border-secondary px-2.5 py-0.5 group-data-[collapsible=icon]:hidden",
+        "ms-5 flex min-w-0 translate-x-px flex-col gap-0.5 border-s border-secondary ps-2 py-1 group-data-[collapsible=icon]:hidden",
         className,
       )}
     />
@@ -381,7 +381,7 @@ export function SidebarMenuSubButton({
       data-active={isActive || undefined}
       aria-current={isActive ? "page" : undefined}
       className={cx(
-        "flex h-7 min-w-0 -translate-x-px cursor-pointer items-center gap-2 overflow-hidden rounded-md px-2 text-sm text-tertiary outline-focus-ring hover:bg-primary_hover hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 data-[active=true]:bg-primary data-[active=true]:font-medium data-[active=true]:text-brand-secondary data-[active=true]:shadow-xs data-[active=true]:ring-1 data-[active=true]:ring-secondary data-[active=true]:ring-inset [&>span:last-child]:truncate",
+        "flex h-8 min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-lg px-3 text-sm text-tertiary outline-focus-ring hover:bg-tertiary hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 data-[active=true]:bg-tertiary data-[active=true]:font-medium data-[active=true]:text-primary [&>span:last-child]:truncate",
         className,
       )}
     >
