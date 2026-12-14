@@ -172,8 +172,13 @@ test("staff edit the home texts and menu, then restore the originals", async ({ 
   await page.waitForURL(/\/admin\/inicio$/);
 
   await page.waitForLoadState("networkidle");
-  await page.locator("input[name=heroTitle]").fill("Título editado desde el panel");
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  const save = page.getByRole("button", { name: "Guardar cambios" });
+  // The editor is a client form: retry until hydration has picked up the edit.
+  await expect(async () => {
+    await page.locator("input[name=heroTitle]").fill("Título editado desde el panel");
+    await expect(save).toBeEnabled({ timeout: 1000 });
+  }).toPass();
+  await save.click();
   await page.waitForURL(/ok=guardado/);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Título editado desde el panel");
@@ -188,7 +193,9 @@ test("staff edit the home texts and menu, then restore the originals", async ({ 
   await page.waitForURL(/error=/);
 
   await page.goto("/admin/inicio");
-  await page.getByRole("button", { name: "Restaurar textos originales" }).click();
+  await page.waitForLoadState("networkidle");
+  page.once("dialog", (d) => void d.accept()); // "¿Volver a los textos originales?"
+  await page.getByRole("button", { name: "Restaurar textos originales" }).first().click();
   await page.waitForURL(/ok=restaurado/);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
