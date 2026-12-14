@@ -9,6 +9,12 @@ type Db = ReturnType<typeof import("@/lib/supabase/admin").createAdminClient>;
  */
 const PROBES: { file: string; what: string; table: string; column: string }[] = [
   {
+    file: "20261214000100_profile_avatar.sql",
+    what: "foto de perfil en Mi cuenta",
+    table: "profiles",
+    column: "avatar_url",
+  },
+  {
     file: "20261113000100_cart.sql",
     what: "carrito (varias excursiones en un pago)",
     table: "payments",

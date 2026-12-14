@@ -1,6 +1,7 @@
 import { Alert, Toast } from "./alert";
 
 const MESSAGES: Record<string, string> = {
+  perfil: "Perfil guardado.",
   guardado: "Cambios guardados. La web pública ya muestra la nueva versión.",
   salida_creada: "Salida creada.",
   foto_anadida: "Foto añadida.",

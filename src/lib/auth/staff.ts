@@ -4,7 +4,13 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type StaffRole = "owner" | "editor";
-export type Staff = { id: string; email: string; name: string | null; role: StaffRole };
+export type Staff = {
+  id: string;
+  email: string;
+  name: string | null;
+  role: StaffRole;
+  avatar: string | null;
+};
 
 type StaffCheck =
   | { status: "ok"; staff: Staff }
@@ -33,7 +39,7 @@ export async function checkStaff(required: StaffRole | "any" = "any"): Promise<S
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, full_name")
+    .select("role, full_name, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
   if (!profile?.role) return { status: "no_role" };
@@ -42,6 +48,7 @@ export async function checkStaff(required: StaffRole | "any" = "any"): Promise<S
     id: user.id,
     email: user.email ?? "",
     name: profile.full_name,
+    avatar: profile.avatar_url ?? null,
     role: profile.role,
   };
   if (required === "owner" && staff.role !== "owner") return { status: "forbidden", staff };
