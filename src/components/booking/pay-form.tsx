@@ -1,0 +1,97 @@
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { PAYPAL_LOGO } from "@/lib/brand-assets";
+import type { Locale } from "@/lib/i18n/config";
+import { createT } from "@/lib/i18n/translate";
+import type { PaymentProvider } from "@/lib/payments/config";
+
+const GATEWAY_NAME = {
+  stripe: "Stripe",
+  paycomet: "Banco Sabadell",
+  redsys: "Redsys",
+  paypal: "PayPal",
+} as const;
+
+/**
+ * The pay step's form: one button when there is a single way to pay, else a
+ * choice (card gateway(s), PayPal) whose button label follows the selection
+ * with CSS only, so it works without JavaScript.
+ */
+export function PayForm({
+  bookingId,
+  locale,
+  providers,
+  preselected,
+}: {
+  bookingId: string;
+  locale: Locale;
+  providers: PaymentProvider[];
+  preselected?: PaymentProvider;
+}) {
+  const t = createT(locale);
+  const provider = providers[0];
+  const onlyPaypal = providers.length === 1 && provider === "paypal";
+  return (
+    <form method="post" action="/api/pagos/iniciar" className="group mt-6">
+      <input type="hidden" name="bookingId" value={bookingId} />
+      <input type="hidden" name="locale" value={locale} />
+      {providers.length > 1 && (
+        <fieldset className="mb-4 space-y-2">
+          <legend className="mb-2 text-sm font-semibold text-primary">
+            {t("Elige cómo pagar")}
+          </legend>
+          {providers.map((p) => (
+            <label
+              key={p}
+              className="flex cursor-pointer items-center gap-3 rounded-xl bg-primary p-3 ring-1 ring-secondary ring-inset has-[:checked]:ring-2 has-[:checked]:ring-brand"
+            >
+              <input type="radio" name="provider" value={p} defaultChecked={p === preselected} />
+              {p === "paypal" ? (
+                <span className="flex flex-1 items-center justify-between gap-3">
+                  <span className="font-medium text-primary">PayPal</span>
+                  <Image
+                    src={PAYPAL_LOGO}
+                    alt=""
+                    width={72}
+                    height={45}
+                    className="h-6 w-auto rounded ring-1 ring-secondary ring-inset"
+                  />
+                </span>
+              ) : (
+                <span className="font-medium text-primary">
+                  {t("Tarjeta de crédito o débito")}
+                  <span className="block text-sm font-normal text-tertiary">{GATEWAY_NAME[p]}</span>
+                </span>
+              )}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {providers.length > 1 ? (
+        <Button type="submit" size="lg" className="w-full sm:w-auto">
+          <span className="group-has-[input[value=paypal]:checked]:hidden">
+            {t("Pagar con tarjeta")}
+          </span>
+          <span className="hidden group-has-[input[value=paypal]:checked]:inline">
+            {t("Pagar con PayPal")}
+          </span>
+        </Button>
+      ) : (
+        <Button type="submit" size="lg" className="w-full sm:w-auto">
+          {onlyPaypal ? t("Pagar con PayPal") : t("Pagar con tarjeta")}
+        </Button>
+      )}
+      <p className="mt-2 text-sm text-tertiary">
+        {providers.length > 1
+          ? providers.includes("paypal")
+            ? t("Pago seguro: con 3D Secure en la pasarela del banco o en PayPal.")
+            : t("Pago seguro con 3D Secure en la pasarela que elijas.")
+          : onlyPaypal
+            ? t("Te llevamos a PayPal para completar el pago de forma segura.")
+            : t("Pago seguro en la pasarela del banco ({provider}), con verificación 3D Secure.", {
+                provider: GATEWAY_NAME[provider],
+              })}
+      </p>
+    </form>
+  );
+}

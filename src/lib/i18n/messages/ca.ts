@@ -415,8 +415,8 @@ export const ca: Dictionary = {
   "No hay otras fechas con plazas ahora mismo.": "No hi ha altres dates amb places ara mateix.",
   "Hola, me interesa «{title}» pero la fecha está completa.":
     "Hola, m'interessa «{title}» però la data està completa.",
-  "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra tarjeta.":
-    "El pagament no s'ha completat. Pots tornar-ho a provar, amb la mateixa targeta o una altra.",
+  "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra forma de pago.":
+    "El pagament no s'ha completat. Pots tornar-ho a provar, amb la mateixa forma de pagament o una altra.",
   "Lo sentimos: mientras tanto se han agotado las plazas de esta salida.":
     "Ho sentim: mentrestant s'han esgotat les places d'aquesta sortida.",
   "El pago con tarjeta no está disponible ahora mismo.":
@@ -786,4 +786,11 @@ export const ca: Dictionary = {
     "Hola, tinc un dubte sobre l'excursió: {title}.",
   "Hola, tengo una pregunta sobre la excursión: {title} ({detail}).":
     "Hola, tinc un dubte sobre l'excursió: {title} ({detail}).",
+  "Elige cómo pagar": "Tria com pagar",
+  "Pagar con PayPal": "Pagar amb PayPal",
+  "Pago seguro: con 3D Secure en la pasarela del banco o en PayPal.":
+    "Pagament segur: amb 3D Secure a la passarel·la del banc o a PayPal.",
+  "Te llevamos a PayPal para completar el pago de forma segura.":
+    "Et portem a PayPal per completar el pagament de forma segura.",
+  "Pago seguro con tu cuenta PayPal": "Pagament segur amb el teu compte PayPal",
 };

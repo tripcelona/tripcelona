@@ -24,9 +24,11 @@ import {
   type PaymentEnv,
   type PaymentField,
 } from "@/lib/payments/secrets";
+import { paypalWebhookRegistered, PAYPAL_WEBHOOK_PATH } from "@/lib/payments/paypal-setup";
 import {
   activeProvider,
   paycometConfig,
+  paypalConfig,
   redsysConfig,
   stripeConfig,
   stripeKeyProblem,
@@ -52,6 +54,11 @@ const PROVIDERS = {
     label: "Redsys",
     configured: (e: PaymentEnv) => redsysConfig(e),
     hook: "/api/pagos/redsys/notificacion",
+  },
+  paypal: {
+    label: "PayPal",
+    configured: (e: PaymentEnv) => paypalConfig(e),
+    hook: PAYPAL_WEBHOOK_PATH,
   },
 } as const;
 
@@ -81,7 +88,9 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
     stripe: !!(await stripeConfig(env)),
     paycomet: !!(await paycometConfig(env)),
     redsys: !!(await redsysConfig(env)),
+    paypal: !!(await paypalConfig(env)),
   };
+  const paypalHook = configured.paypal ? await paypalWebhookRegistered() : null;
   /** Where a setting comes from, never its value. */
   const source = (f: PaymentField) =>
     saved[f] ? "Guardada en el admin" : process.env[f] ? "En Vercel" : "Falta";
@@ -147,7 +156,7 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
           title="Pasarelas"
           description={
             active
-              ? `Ahora se cobra con ${PROVIDERS[active].label}.`
+              ? `Ahora se cobra con ${PROVIDERS[active].label}${configured.paypal ? " y PayPal" : ""}.`
               : `Está elegida la pasarela «${wanted}», pero faltan sus claves: la web ofrece WhatsApp en lugar de pagar con tarjeta.`
           }
         >
@@ -176,7 +185,20 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
                         </span>
                       )}
                     </td>
-                    <td className={td}>{active === k ? "Sí" : "No"}</td>
+                    <td className={td}>
+                      {k === "paypal"
+                        ? configured.paypal
+                          ? `Sí${env.PAYPAL_ENV === "sandbox" ? " (pruebas)" : ""}`
+                          : "No"
+                        : active === k
+                          ? "Sí"
+                          : "No"}
+                      {k === "paypal" && paypalHook === false && (
+                        <span className="mt-1 block text-warning-primary">
+                          Webhook sin registrar: vuelve a guardar las claves de PayPal.
+                        </span>
+                      )}
+                    </td>
                     <td className={td}>{last ? when(last) : "Nunca"}</td>
                     <td className={`${td} font-mono text-xs`}>{siteUrl() + p.hook}</td>
                   </tr>
@@ -264,6 +286,33 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
                 label="Quitar las claves de PAYCOMET guardadas aquí"
                 name="clear_paycomet"
               />
+            </SettingsRow>
+            <SettingsRow
+              label="PayPal"
+              description="developer.paypal.com > Apps & Credentials > (Live) tu app: Client ID y Secret. Al guardar, la web comprueba las claves y registra sola el webhook. PayPal se ofrece junto a la tarjeta."
+            >
+              <Input
+                label="Client ID"
+                name="PAYPAL_CLIENT_ID"
+                autoComplete="off"
+                placeholder={source("PAYPAL_CLIENT_ID")}
+              />
+              <PasswordInput
+                label="Secret"
+                name="PAYPAL_CLIENT_SECRET"
+                autoComplete="off"
+                placeholder={source("PAYPAL_CLIENT_SECRET")}
+              />
+              <Select name="PAYPAL_ENV" label="Entorno" defaultValue="" hint={source("PAYPAL_ENV")}>
+                <option value="">No cambiar (por defecto: real)</option>
+                <option value="sandbox">Pruebas (sandbox)</option>
+                <option value="live">Real</option>
+              </Select>
+              <p className="text-sm text-tertiary">
+                URL del webhook en PayPal:{" "}
+                <span className="font-mono text-xs">{siteUrl() + PAYPAL_WEBHOOK_PATH}</span>
+              </p>
+              <Checkbox label="Quitar las claves de PayPal guardadas aquí" name="clear_paypal" />
             </SettingsRow>
             <SettingsRow
               label="Redsys"

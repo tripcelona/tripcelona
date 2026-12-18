@@ -1513,4 +1513,14 @@ export const adminEn: Record<string, string> = {
     "Sales every three days: last 30 days compared with the previous 30",
   Persona: "Person",
   Invitado: "Invited",
+  "Webhook sin registrar: vuelve a guardar las claves de PayPal.":
+    "Webhook not registered: save the PayPal keys again.",
+  "No cambiar (por defecto: real)": "Don't change (default: live)",
+  "Pruebas (sandbox)": "Test (sandbox)",
+  "URL del webhook en PayPal:": "Webhook URL in PayPal:",
+  "developer.paypal.com > Apps & Credentials > (Live) tu app: Client ID y Secret. Al guardar, la web comprueba las claves y registra sola el webhook. PayPal se ofrece junto a la tarjeta.":
+    "developer.paypal.com > Apps & Credentials > (Live) your app: Client ID and Secret. On save, the site checks the keys and registers the webhook by itself. PayPal is offered next to card payment.",
+  "Quitar las claves de PayPal guardadas aquí": "Remove the PayPal keys saved here",
+  "Client ID": "Client ID",
+  Secret: "Secret",
 };

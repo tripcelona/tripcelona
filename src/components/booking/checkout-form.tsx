@@ -10,7 +10,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { startCheckout } from "@/lib/booking/actions";
 import { MAX_TRAVELLERS, type CheckoutState } from "@/lib/booking/schema";
 import { formatPrice } from "@/lib/tours/format";
-import type { PaymentProvider } from "@/lib/payments/config";
+import type { CheckoutGateway } from "@/lib/payments/config";
 import { FormCard, PaymentMethodCard } from "./checkout-ui";
 
 export function CheckoutForm({
@@ -26,7 +26,7 @@ export function CheckoutForm({
   seatsLeft: number;
   initialTravellers: number;
   summary: ReactNode;
-  provider: PaymentProvider | "choice" | null;
+  provider: CheckoutGateway;
 }) {
   const locale = useLocale();
   const t = useT();
@@ -137,7 +137,7 @@ export function CheckoutForm({
             </span>
           </p>
 
-          <PaymentMethodCard provider={provider} />
+          <PaymentMethodCard gateway={provider} />
 
           <div className="mt-5">
             <Checkbox

@@ -174,7 +174,9 @@ export default async function BookingDetail({
                         ? "Tarjeta (PAYCOMET)"
                         : p.provider === "stripe"
                           ? "Tarjeta (Stripe)"
-                          : "Manual"}
+                          : p.provider === "paypal"
+                            ? "PayPal"
+                            : "Manual"}
                   </td>
                   <td className={td}>{p.provider_ref}</td>
                   <td className={td}>{formatPrice(p.amount_cents)}</td>
