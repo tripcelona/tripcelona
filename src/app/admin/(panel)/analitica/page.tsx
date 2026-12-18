@@ -10,13 +10,19 @@ import {
   pthCls,
 } from "@/components/admin/dashboard-cards";
 import { BarsChart, RevenueCompareChart } from "@/components/admin/dashboard-charts";
+import { PaymentsView, parsePeriod } from "./payments-view";
 import { requireStaff } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/tours/format";
 
 export const metadata: Metadata = { title: "Analítica" };
 
-const VIEWS = { ventas: "Ventas", excursiones: "Excursiones", origen: "Origen" } as const;
+const VIEWS = {
+  ventas: "Ventas",
+  excursiones: "Excursiones",
+  origen: "Origen",
+  pagos: "Pagos",
+} as const;
 type View = keyof typeof VIEWS;
 const TZ = "Europe/Madrid";
 const madridDay = (iso: string) =>
@@ -45,7 +51,8 @@ function channel(a: Attr): string {
 export default async function Analytics({ searchParams }: PageProps<"/admin/analitica">) {
   await requireStaff("owner");
   const sp = await searchParams;
-  const view: View = sp.vista === "excursiones" || sp.vista === "origen" ? sp.vista : "ventas";
+  const view: View =
+    typeof sp.vista === "string" && sp.vista in VIEWS ? (sp.vista as View) : "ventas";
   const db = await createClient();
   const now = new Date().getTime();
   const since = new Date(now - 365 * 864e5).toISOString();
@@ -75,7 +82,7 @@ export default async function Analytics({ searchParams }: PageProps<"/admin/anal
 
   return (
     <>
-      <PageTitle description="Cómo van las ventas, qué excursiones funcionan y de dónde llegan los clientes. Últimos 12 meses.">
+      <PageTitle description="Cómo van las ventas, qué excursiones funcionan, de dónde llegan los clientes y cómo van los pagos. Últimos 12 meses.">
         Analítica
       </PageTitle>
       <KpiStrip
@@ -100,6 +107,7 @@ export default async function Analytics({ searchParams }: PageProps<"/admin/anal
       {view === "ventas" && <SalesView paid={paid} now={now} />}
       {view === "excursiones" && <ToursView paid={paid} />}
       {view === "origen" && <OriginView rows={rows} />}
+      {view === "pagos" && <PaymentsView period={parsePeriod(sp.periodo)} />}
     </>
   );
 }
