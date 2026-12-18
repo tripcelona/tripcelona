@@ -5,6 +5,9 @@
  * table card with search, actions and a results footer. Our own code and
  * data; only the visual pattern follows the template.
  */
+import { badgeVariants } from "@/components/shadcn/badge";
+import { LinkTabsList } from "@/components/shadcn/tabs";
+import { inputClass } from "@/components/shadcn/form";
 import { ArrowRight, Search, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -12,7 +15,8 @@ import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/tours/format";
 
 /** Palette cycled over list items and the stacked bar (brand first). */
-export const SHARE_COLORS = ["#003882", "#009fe3", "#fcb92c", "#7c3aed", "#10b981", "#94a3b8"];
+/** shadcn-solid chart ramp (Tailwind blue) + a neutral for "other". */
+export const SHARE_COLORS = ["#2563eb", "#93c5fd", "#1e40af", "#60a5fa", "#1d4ed8", "#a3a3a3"];
 
 export function Card({
   title,
@@ -30,38 +34,37 @@ export function Card({
   return (
     <section
       className={cn(
-        "flex min-w-0 flex-col rounded-xl border border-secondary bg-primary",
+        "flex min-w-0 flex-col rounded-xl border border-sc-border bg-sc-card text-sc-card-foreground shadow-sm",
         className,
       )}
     >
       {(title || actions) && (
-        <div className="flex items-center justify-between gap-3 px-5 pt-5">
-          {title && <h2 className="text-lg font-semibold text-primary">{title}</h2>}
+        <div className="flex items-center justify-between gap-3 px-6 pt-6">
+          {title && <h2 className="leading-none font-semibold">{title}</h2>}
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>
       )}
-      <div className="flex flex-1 flex-col p-5">{children}</div>
-      {footer && <div className="border-t border-secondary">{footer}</div>}
+      <div className="flex flex-1 flex-col p-6">{children}</div>
+      {footer && <div className="border-t border-sc-border">{footer}</div>}
     </section>
   );
 }
 
-const pill =
-  "inline-flex items-center gap-1 rounded-lg border border-secondary bg-primary px-2 py-1 text-xs font-medium text-secondary";
+const pill = badgeVariants({ variant: "outline" });
 
 export function Pill({ children, className }: { children: ReactNode; className?: string }) {
   return <span className={cn(pill, className)}>{children}</span>;
 }
 
 export function Trend({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-sm text-quaternary">–</span>;
+  if (value === null) return <span className="text-sm text-sc-muted-foreground">–</span>;
   const up = value >= 0;
   const Icon = up ? TrendingUp : TrendingDown;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 text-sm",
-        up ? "text-success-primary" : "text-error-primary",
+        "inline-flex items-center gap-1 text-sm whitespace-nowrap",
+        up ? "text-sc-success" : "text-sc-destructive",
       )}
     >
       <Icon aria-hidden className="size-4" />
@@ -263,15 +266,15 @@ export function TableSearch({ action, placeholder }: { action: string; placehold
         name="q"
         aria-label={placeholder}
         placeholder={placeholder}
-        className="h-9.5 w-full rounded-lg bg-tertiary py-2 pr-3 pl-9 text-sm text-primary outline-none placeholder:text-quaternary focus:bg-primary focus:ring-2 focus:ring-brand"
+        className={cn(inputClass, "pl-9")}
       />
     </form>
   );
 }
 
 export const pthCls =
-  "border-b border-secondary px-5 py-2.5 text-left text-sm font-normal whitespace-nowrap text-tertiary";
-export const ptdCls = "border-b border-secondary px-5 py-3 align-middle text-sm text-secondary";
+  "h-10 border-b border-sc-border px-5 text-left align-middle text-sm font-medium whitespace-nowrap text-sc-muted-foreground";
+export const ptdCls = "border-b border-sc-border px-5 py-3 align-middle text-sm";
 
 /** CRM-style KPI strip: one card split into equal cells. */
 export function KpiStrip({
@@ -280,30 +283,30 @@ export function KpiStrip({
   items: { label: string; value: ReactNode; hint?: ReactNode; trend?: number | null }[];
 }) {
   return (
-    <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-xl border border-secondary bg-primary lg:grid-cols-4">
+    <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-xl border border-sc-border bg-sc-card shadow-sm lg:grid-cols-4">
       {items.map((k, i) => (
         <div
           key={k.label}
           className={cn(
-            "flex flex-col gap-1 p-4 md:p-5",
-            i % 2 === 1 && "border-l border-secondary",
-            i >= 2 && "border-t border-secondary lg:border-t-0",
+            "flex flex-col gap-1 p-4 md:p-6",
+            i % 2 === 1 && "border-l border-sc-border",
+            i >= 2 && "border-t border-sc-border lg:border-t-0",
             i === 2 && "lg:border-l",
           )}
         >
-          <p className="text-xs font-medium tracking-wide text-tertiary uppercase">{k.label}</p>
-          <p className="flex flex-wrap items-center gap-2 text-2xl font-semibold text-primary tabular-nums">
+          <p className="text-sm text-sc-muted-foreground">{k.label}</p>
+          <p className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight tabular-nums">
             {k.value}
             {k.trend !== undefined && <Trend value={k.trend} />}
           </p>
-          {k.hint && <p className="text-sm text-tertiary">{k.hint}</p>}
+          {k.hint && <p className="text-sm text-sc-muted-foreground">{k.hint}</p>}
         </div>
       ))}
     </div>
   );
 }
 
-/** Underlined link tabs with a count pill (CMS "Posts" filter tabs). */
+/** Link tabs with a count (shadcn-solid tabs look). */
 export function LinkTabs({
   label,
   tabs,
@@ -311,43 +314,12 @@ export function LinkTabs({
   label: string;
   tabs: { href: string; label: string; count?: number; active: boolean }[];
 }) {
-  return (
-    <nav aria-label={label} className="-mx-5 overflow-x-auto border-b border-secondary px-5">
-      <ul className="flex gap-x-5">
-        {tabs.map((t) => (
-          <li key={t.href} className="shrink-0">
-            <Link
-              href={t.href}
-              aria-current={t.active ? "page" : undefined}
-              className={cn(
-                "-mb-px inline-flex items-center gap-2 border-b-2 py-3 text-sm whitespace-nowrap",
-                t.active
-                  ? "border-fg-brand-primary font-semibold text-primary"
-                  : "border-transparent text-tertiary hover:text-primary",
-              )}
-            >
-              {t.label}
-              {t.count !== undefined && (
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 py-0.5 text-xs tabular-nums",
-                    t.active ? "bg-brand-solid text-white" : "bg-tertiary text-secondary",
-                  )}
-                >
-                  {t.count}
-                </span>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
+  return <LinkTabsList label={label} tabs={tabs} className="py-1" />;
 }
 
 /** Initials in a coloured circle (customers have no photo). */
 /** Dark enough for white initials (WCAG AA 4.5:1). */
-const AVATAR_COLORS = ["#003882", "#0b5f86", "#8a4b08", "#5b3fa8", "#1f6b45", "#9b2c5c", "#475467"];
+const AVATAR_COLORS = ["#171717", "#1e40af", "#404040", "#1d4ed8", "#262626", "#2563eb", "#525252"];
 
 export function InitialsAvatar({ name }: { name: string }) {
   const parts = name.trim().split(/\s+/);
@@ -370,8 +342,8 @@ export function MiniProgress({ value }: { value: number }) {
   return (
     <span className="flex items-center gap-2">
       <span className="w-10 text-sm text-secondary tabular-nums">{v} %</span>
-      <span className="h-1.5 w-20 overflow-hidden rounded-full bg-tertiary" aria-hidden>
-        <span className="block h-full rounded-full bg-brand-solid" style={{ width: `${v}%` }} />
+      <span className="h-2 w-20 overflow-hidden rounded-full bg-sc-primary/20" aria-hidden>
+        <span className="block h-full rounded-full bg-sc-primary" style={{ width: `${v}%` }} />
       </span>
     </span>
   );

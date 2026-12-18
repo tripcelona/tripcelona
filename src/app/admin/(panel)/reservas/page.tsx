@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cn } from "@/lib/cn";
+import { inputClass } from "@/components/shadcn/form";
 import Link from "next/link";
 import { TicketRefLink } from "@/components/admin/ticket-links";
 import { Download, Plus, Search } from "lucide-react";
@@ -142,7 +144,7 @@ export default async function BookingsAdmin({ searchParams }: PageProps<"/admin/
               defaultValue={q}
               aria-label="Buscar"
               placeholder="Referencia, email o nombre"
-              className="h-9.5 w-full rounded-lg bg-tertiary py-2 pr-3 pl-9 text-sm text-primary outline-none placeholder:text-quaternary focus:bg-primary focus:ring-2 focus:ring-brand"
+              className={cn(inputClass, "pl-9")}
             />
           </div>
           <p className="text-sm text-tertiary">

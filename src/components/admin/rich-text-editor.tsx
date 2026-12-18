@@ -185,7 +185,7 @@ function Toolbar({ editor, images }: { editor: Editor; images: PickerImage[] }) 
             id="editor-image"
             value={image}
             onChange={(e) => setImage(e.target.value)}
-            className="h-8 max-w-48 rounded-lg border border-primary bg-primary px-2 text-sm"
+            className="h-8 max-w-48 rounded-md border border-sc-input bg-sc-background px-2 text-sm shadow-xs"
           >
             <option value="">Imagen…</option>
             {images.map((i) => (

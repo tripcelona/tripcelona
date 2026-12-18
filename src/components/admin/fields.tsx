@@ -1,25 +1,26 @@
 /**
- * Admin form fields in the Untitled UI input style (MIT, © 2025 Untitled UI,
- * https://github.com/untitleduico/react, components/base/input, select,
- * textarea and checkbox). Native controls, same API as
+ * Admin form fields built on the shadcn-solid controls (React ports in
+ * src/components/shadcn/form.tsx). Native controls, same API as
  * @/components/ui/field, so they work in server-action forms without JS.
  */
+import { ChevronDown } from "lucide-react";
 import { useId, type ComponentProps, type ReactNode } from "react";
+import {
+  checkboxClass,
+  inputClass,
+  selectClass,
+  switchClass,
+  textareaClass,
+} from "@/components/shadcn/form";
 import { cn } from "@/lib/cn";
 
-export const adminControl = cn(
-  "w-full rounded-lg bg-primary px-3.5 py-2.5 text-md text-primary shadow-xs ring-1 ring-primary ring-inset outline-none",
-  "transition-shadow duration-100 ease-linear placeholder:text-placeholder",
-  "focus:ring-2 focus:ring-brand",
-  "disabled:cursor-not-allowed disabled:bg-secondary disabled:text-quaternary disabled:ring-secondary",
-  "aria-invalid:ring-error_subtle aria-invalid:focus:ring-2 aria-invalid:focus:ring-error",
-);
+export const adminControl = inputClass;
 
 type FieldProps = { label: string; hint?: ReactNode; error?: string; hideLabel?: boolean };
 
 function Required({ show }: { show?: boolean }) {
   return show ? (
-    <span className="ml-0.5 text-brand-tertiary" aria-hidden>
+    <span className="ml-0.5 text-sc-destructive" aria-hidden>
       *
     </span>
   ) : null;
@@ -28,13 +29,13 @@ function Required({ show }: { show?: boolean }) {
 function Message({ id, hint, error }: { id: string; hint?: ReactNode; error?: string }) {
   if (error)
     return (
-      <p id={`${id}-error`} className="text-sm text-error-primary" role="alert">
+      <p id={`${id}-error`} className="text-sm text-sc-destructive" role="alert">
         {error}
       </p>
     );
   if (hint)
     return (
-      <p id={`${id}-hint`} className="text-sm text-tertiary">
+      <p id={`${id}-hint`} className="text-sm text-sc-muted-foreground">
         {hint}
       </p>
     );
@@ -55,7 +56,10 @@ function Shell({
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label
         htmlFor={id}
-        className={cn("text-sm font-medium text-secondary", hideLabel && "sr-only")}
+        className={cn(
+          "text-sm leading-none font-medium text-sc-foreground",
+          hideLabel && "sr-only",
+        )}
       >
         {label}
         <Required show={required} />
@@ -88,7 +92,7 @@ export function Input({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(fieldId, hint, error)}
-        className={cn(adminControl, "h-11")}
+        className={inputClass}
         {...props}
       />
     </Shell>
@@ -110,16 +114,22 @@ export function Select({
   const fieldId = id ?? autoId;
   return (
     <Shell {...{ id: fieldId, label, hint, error, hideLabel, required, className }}>
-      <select
-        id={fieldId}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(fieldId, hint, error)}
-        className={cn(adminControl, "h-11")}
-        {...props}
-      >
-        {children}
-      </select>
+      <div className="relative">
+        <select
+          id={fieldId}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(fieldId, hint, error)}
+          className={selectClass}
+          {...props}
+        >
+          {children}
+        </select>
+        <ChevronDown
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 opacity-50"
+        />
+      </div>
     </Shell>
   );
 }
@@ -143,7 +153,7 @@ export function Textarea({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(fieldId, hint, error)}
-        className={cn(adminControl, "min-h-24 py-3")}
+        className={cn(textareaClass, "min-h-24")}
         {...props}
       />
     </Shell>
@@ -166,37 +176,16 @@ export function Checkbox({ label, hint, error, id, className, required, ...props
         htmlFor={fieldId}
         className="flex cursor-pointer items-start gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-60"
       >
-        <span className="relative mt-0.5 flex size-4 shrink-0">
-          <input
-            id={fieldId}
-            type="checkbox"
-            required={required}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy(fieldId, hint, error)}
-            className={cn(
-              "peer size-4 cursor-pointer appearance-none rounded bg-primary ring-1 ring-primary ring-inset",
-              "checked:bg-brand-solid checked:ring-brand-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-              "aria-invalid:ring-error",
-              className,
-            )}
-            {...props}
-          />
-          <svg
-            aria-hidden
-            viewBox="0 0 14 14"
-            fill="none"
-            className="pointer-events-none absolute inset-0 m-auto size-3 text-white opacity-0 peer-checked:opacity-100"
-          >
-            <path
-              d="M11.667 3.5 5.25 9.917 2.333 7"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-        <span className="min-w-0 text-sm font-medium text-secondary">
+        <input
+          id={fieldId}
+          type="checkbox"
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(fieldId, hint, error)}
+          className={cn(checkboxClass, "mt-0.5", className)}
+          {...props}
+        />
+        <span className="min-w-0 text-sm font-medium text-sc-foreground">
           {label}
           <Required show={required} />
         </span>
@@ -215,28 +204,18 @@ export function Switch({ label, hint, id, className, ...props }: Omit<ChoiceProp
       htmlFor={fieldId}
       className="flex cursor-pointer items-start gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-60"
     >
-      <span className="relative mt-0.5 inline-flex h-5 w-9 shrink-0">
-        <input
-          id={fieldId}
-          type="checkbox"
-          role="switch"
-          aria-describedby={hint ? `${fieldId}-hint` : undefined}
-          className={cn(
-            "peer h-5 w-9 cursor-pointer appearance-none rounded-full bg-tertiary transition-colors duration-150",
-            "checked:bg-brand-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-            className,
-          )}
-          {...props}
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-sm transition-transform duration-150 peer-checked:translate-x-4"
-        />
-      </span>
+      <input
+        id={fieldId}
+        type="checkbox"
+        role="switch"
+        aria-describedby={hint ? `${fieldId}-hint` : undefined}
+        className={cn(switchClass, "mt-0.5", className)}
+        {...props}
+      />
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-secondary">{label}</span>
+        <span className="block text-sm font-medium text-sc-foreground">{label}</span>
         {hint && (
-          <span id={`${fieldId}-hint`} className="block text-sm text-tertiary">
+          <span id={`${fieldId}-hint`} className="block text-sm text-sc-muted-foreground">
             {hint}
           </span>
         )}
