@@ -1,0 +1,81 @@
+/*
+ * shadcn-solid design tokens (MIT, © hngngn, https://github.com/hngngn/shadcn-solid,
+ * apps/docs/src/styles/app.css), light mode. Prefixed "sc-" because the
+ * Untitled UI / Tripcelona themes already own `primary`, `muted`, `border`
+ * and `surface`. Used by the React ports in src/components/shadcn.
+ */
+@theme inline {
+  --color-sc-background: var(--sc-background);
+  --color-sc-foreground: var(--sc-foreground);
+  --color-sc-card: var(--sc-card);
+  --color-sc-card-foreground: var(--sc-card-foreground);
+  --color-sc-popover: var(--sc-popover);
+  --color-sc-popover-foreground: var(--sc-popover-foreground);
+  --color-sc-primary: var(--sc-primary);
+  --color-sc-primary-foreground: var(--sc-primary-foreground);
+  --color-sc-secondary: var(--sc-secondary);
+  --color-sc-secondary-foreground: var(--sc-secondary-foreground);
+  --color-sc-muted: var(--sc-muted);
+  --color-sc-muted-foreground: var(--sc-muted-foreground);
+  --color-sc-accent: var(--sc-accent);
+  --color-sc-accent-foreground: var(--sc-accent-foreground);
+  --color-sc-destructive: var(--sc-destructive);
+  --color-sc-success: var(--sc-success);
+  --color-sc-warning: var(--sc-warning);
+  --color-sc-info: var(--sc-info);
+  --color-sc-border: var(--sc-border);
+  --color-sc-input: var(--sc-input);
+  --color-sc-ring: var(--sc-ring);
+  --color-sc-sidebar: var(--sc-sidebar);
+  --color-sc-sidebar-foreground: var(--sc-sidebar-foreground);
+  --color-sc-sidebar-primary: var(--sc-sidebar-primary);
+  --color-sc-sidebar-primary-foreground: var(--sc-sidebar-primary-foreground);
+  --color-sc-sidebar-accent: var(--sc-sidebar-accent);
+  --color-sc-sidebar-accent-foreground: var(--sc-sidebar-accent-foreground);
+  --color-sc-sidebar-border: var(--sc-sidebar-border);
+  --color-sc-sidebar-ring: var(--sc-sidebar-ring);
+  --color-sc-chart-1: var(--sc-chart-1);
+  --color-sc-chart-2: var(--sc-chart-2);
+  --color-sc-chart-3: var(--sc-chart-3);
+  --color-sc-chart-4: var(--sc-chart-4);
+  --color-sc-chart-5: var(--sc-chart-5);
+}
+
+:root {
+  --sc-radius: 0.625rem;
+  --sc-background: oklch(1 0 0);
+  --sc-foreground: oklch(0.145 0 0);
+  --sc-card: oklch(1 0 0);
+  --sc-card-foreground: oklch(0.145 0 0);
+  --sc-popover: oklch(1 0 0);
+  --sc-popover-foreground: oklch(0.145 0 0);
+  --sc-primary: oklch(0.205 0 0);
+  --sc-primary-foreground: oklch(0.985 0 0);
+  --sc-secondary: oklch(0.97 0 0);
+  --sc-secondary-foreground: oklch(0.205 0 0);
+  --sc-muted: oklch(0.97 0 0);
+  --sc-muted-foreground: oklch(0.5 0 0);
+  --sc-accent: oklch(0.97 0 0);
+  --sc-accent-foreground: oklch(0.205 0 0);
+  --sc-destructive: oklch(0.577 0.245 27.325);
+  --sc-success: oklch(0.527 0.154 150.069);
+  --sc-warning: oklch(0.555 0.163 48.998);
+  --sc-info: oklch(0.546 0.245 262.881);
+  --sc-border: oklch(0.922 0 0);
+  --sc-input: oklch(0.922 0 0);
+  --sc-ring: oklch(0.708 0 0);
+  --sc-sidebar: oklch(0.985 0 0);
+  --sc-sidebar-foreground: oklch(0.145 0 0);
+  --sc-sidebar-primary: oklch(0.205 0 0);
+  --sc-sidebar-primary-foreground: oklch(0.985 0 0);
+  --sc-sidebar-accent: oklch(0.97 0 0);
+  --sc-sidebar-accent-foreground: oklch(0.205 0 0);
+  --sc-sidebar-border: oklch(0.922 0 0);
+  --sc-sidebar-ring: oklch(0.708 0 0);
+  /* shadcn-solid charts: the Tailwind blue ramp. */
+  --sc-chart-1: oklch(0.809 0.105 251.813);
+  --sc-chart-2: oklch(0.623 0.214 259.815);
+  --sc-chart-3: oklch(0.546 0.245 262.881);
+  --sc-chart-4: oklch(0.488 0.243 264.376);
+  --sc-chart-5: oklch(0.424 0.199 265.638);
+}

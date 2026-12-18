@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/admin/button";
 import { adminControl } from "@/components/admin/fields";
+import { selectClass } from "@/components/shadcn/form";
 import { useAdminLang } from "@/components/admin/admin-language";
 import { cn } from "@/lib/cn";
 
@@ -36,7 +37,7 @@ export function ProfileForm({ name, email, role, avatar, initials, save }: Props
     <form action={save} className="flex flex-col gap-5">
       <input type="hidden" name="removePhoto" value={removed ? "1" : "0"} />
       <div className="flex flex-wrap items-center gap-4">
-        <span className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-solid text-2xl font-semibold text-white ring-4 ring-primary">
+        <span className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sc-muted text-2xl font-medium text-sc-foreground">
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- local preview / data URL
             <img src={preview} alt="" className="size-full object-cover" />
@@ -97,7 +98,7 @@ export function ProfileForm({ name, email, role, avatar, initials, save }: Props
             minLength={2}
             maxLength={80}
             autoComplete="name"
-            className={cn(adminControl, "h-11")}
+            className={adminControl}
           />
           <p className="text-sm text-tertiary">Sale en el saludo del panel y en el menú.</p>
         </div>
@@ -110,7 +111,7 @@ export function ProfileForm({ name, email, role, avatar, initials, save }: Props
             name="lang"
             value={lang}
             onChange={(e) => setLang(e.target.value === "en" ? "en" : "es")}
-            className={cn(adminControl, "h-11")}
+            className={selectClass}
           >
             <option value="es">Español</option>
             <option value="en">English</option>

@@ -47,8 +47,11 @@ export function RootDocument({
   locale,
   children,
   head,
+  className,
 }: {
   locale: Locale;
+  /** Extra classes on <html> (the admin's shadcn theme and fonts). */
+  className?: string;
   children: ReactNode;
   /** Extra tags run before the page paints (the admin's language switch). */
   head?: ReactNode;
@@ -56,7 +59,7 @@ export function RootDocument({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${mono.variable} h-full antialiased`}
+      className={`${inter.variable} ${mono.variable} h-full antialiased${className ? ` ${className}` : ""}`}
       // The admin language script may set lang/data attributes before hydration.
       suppressHydrationWarning={!!head}
     >

@@ -1,3 +1,5 @@
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import {
   ADMIN_LANG_CSS,
@@ -5,6 +7,7 @@ import {
   AdminLanguageProvider,
 } from "@/components/admin/admin-language";
 import { baseMetadata, RootDocument, rootViewport } from "../root-shared";
+import "@/styles/admin-shadcn.css";
 
 export const metadata: Metadata = baseMetadata("es");
 export const viewport = rootViewport;
@@ -13,6 +16,7 @@ export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
   return (
     <RootDocument
       locale="es"
+      className={`${GeistSans.variable} ${GeistMono.variable} admin-shadcn`}
       head={
         <>
           <script dangerouslySetInnerHTML={{ __html: ADMIN_LANG_SCRIPT }} />

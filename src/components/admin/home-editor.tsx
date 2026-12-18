@@ -19,6 +19,7 @@ import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { adminButtonClasses, Button } from "@/components/admin/button";
 import { adminControl } from "@/components/admin/fields";
+import { textareaClass } from "@/components/shadcn/form";
 import { cn } from "@/lib/cn";
 import { REASON_ICONS, reasonIconKey } from "@/lib/home-icons";
 import {
@@ -358,9 +359,9 @@ function TextField({
         <Counter n={value.length} max={max} ideal={ideal} />
       </div>
       {rows ? (
-        <textarea {...common} rows={rows} className={cn(adminControl, "resize-y")} />
+        <textarea {...common} rows={rows} className={cn(textareaClass, "resize-y")} />
       ) : (
-        <input {...common} className={cn(adminControl, "h-11")} />
+        <input {...common} className={adminControl} />
       )}
     </div>
   );
