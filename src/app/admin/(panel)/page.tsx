@@ -281,14 +281,14 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                 label: "Reservas pagadas",
                 value: String(salesNow.length),
                 trend: pctChange(salesNow.length, salesPrev.length),
-                color: "#2563eb",
+                color: "#003882",
                 href: "/admin/reservas?estado=paid",
               },
               {
                 label: "Viajeros",
                 value: String(travellersNow),
                 trend: pctChange(travellersNow, travellersPrev),
-                color: "#93c5fd",
+                color: "#009fe3",
               },
               {
                 label: "Importe medio",

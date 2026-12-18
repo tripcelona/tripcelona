@@ -203,12 +203,12 @@ export function RevenueCompareChart({
         >
           <defs>
             <linearGradient id="rev-now" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#2563eb" stopOpacity="0.28" />
-              <stop offset="95%" stopColor="#2563eb" stopOpacity="0.02" />
+              <stop offset="5%" stopColor="#003882" stopOpacity="0.28" />
+              <stop offset="95%" stopColor="#003882" stopOpacity="0.02" />
             </linearGradient>
             <linearGradient id="rev-prev" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#93c5fd" stopOpacity="0.22" />
-              <stop offset="95%" stopColor="#93c5fd" stopOpacity="0.02" />
+              <stop offset="5%" stopColor="#009fe3" stopOpacity="0.22" />
+              <stop offset="95%" stopColor="#009fe3" stopOpacity="0.02" />
             </linearGradient>
           </defs>
           <CartesianGrid
@@ -249,7 +249,7 @@ export function RevenueCompareChart({
             dataKey="prev"
             name="30 días anteriores"
             type="monotone"
-            stroke="#93c5fd"
+            stroke="#009fe3"
             strokeWidth={2}
             fill="url(#rev-prev)"
           />
@@ -258,7 +258,7 @@ export function RevenueCompareChart({
             dataKey="now"
             name="Últimos 30 días"
             type="monotone"
-            stroke="#2563eb"
+            stroke="#003882"
             strokeWidth={2}
             fill="url(#rev-now)"
           />
@@ -290,7 +290,7 @@ export function SparkCompare({ data }: { data: { now: number; prev: number }[] }
             isAnimationActive={false}
             dataKey="now"
             type="monotone"
-            stroke="#2563eb"
+            stroke="#003882"
             strokeWidth={2}
             dot={false}
           />
@@ -343,7 +343,7 @@ export function BarsChart({
             isAnimationActive={false}
             dataKey="value"
             name={label}
-            fill="#2563eb"
+            fill="#003882"
             radius={[6, 6, 0, 0]}
             maxBarSize={36}
           />

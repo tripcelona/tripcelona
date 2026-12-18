@@ -1,6 +1,6 @@
 /*
  * shadcn-solid design tokens (MIT, © hngngn, https://github.com/hngngn/shadcn-solid,
- * apps/docs/src/styles/app.css), light mode. Prefixed "sc-" because the
+ * apps/docs/src/styles/app.css), light mode, with Tripcelona navy/cyan as primary/ring. Prefixed "sc-" because the
  * Untitled UI / Tripcelona themes already own `primary`, `muted`, `border`
  * and `surface`. Used by the React ports in src/components/shadcn.
  */
@@ -49,33 +49,33 @@
   --sc-card-foreground: oklch(0.145 0 0);
   --sc-popover: oklch(1 0 0);
   --sc-popover-foreground: oklch(0.145 0 0);
-  --sc-primary: oklch(0.205 0 0);
+  --sc-primary: #003882; /* Tripcelona navy */
   --sc-primary-foreground: oklch(0.985 0 0);
   --sc-secondary: oklch(0.97 0 0);
   --sc-secondary-foreground: oklch(0.205 0 0);
   --sc-muted: oklch(0.97 0 0);
   --sc-muted-foreground: oklch(0.5 0 0);
-  --sc-accent: oklch(0.97 0 0);
-  --sc-accent-foreground: oklch(0.205 0 0);
+  --sc-accent: #eef3fa;
+  --sc-accent-foreground: #04224b;
   --sc-destructive: oklch(0.577 0.245 27.325);
   --sc-success: oklch(0.527 0.154 150.069);
   --sc-warning: oklch(0.555 0.163 48.998);
-  --sc-info: oklch(0.546 0.245 262.881);
+  --sc-info: #009fe3;
   --sc-border: oklch(0.922 0 0);
   --sc-input: oklch(0.922 0 0);
-  --sc-ring: oklch(0.708 0 0);
+  --sc-ring: #009fe3; /* Tripcelona cyan */
   --sc-sidebar: oklch(0.985 0 0);
   --sc-sidebar-foreground: oklch(0.145 0 0);
-  --sc-sidebar-primary: oklch(0.205 0 0);
+  --sc-sidebar-primary: #003882;
   --sc-sidebar-primary-foreground: oklch(0.985 0 0);
-  --sc-sidebar-accent: oklch(0.97 0 0);
-  --sc-sidebar-accent-foreground: oklch(0.205 0 0);
+  --sc-sidebar-accent: #e3edf8;
+  --sc-sidebar-accent-foreground: #003882;
   --sc-sidebar-border: oklch(0.922 0 0);
-  --sc-sidebar-ring: oklch(0.708 0 0);
-  /* shadcn-solid charts: the Tailwind blue ramp. */
-  --sc-chart-1: oklch(0.809 0.105 251.813);
-  --sc-chart-2: oklch(0.623 0.214 259.815);
-  --sc-chart-3: oklch(0.546 0.245 262.881);
-  --sc-chart-4: oklch(0.488 0.243 264.376);
-  --sc-chart-5: oklch(0.424 0.199 265.638);
+  --sc-sidebar-ring: #009fe3;
+  /* Tripcelona chart colours: navy, cyan, yellow. */
+  --sc-chart-1: #003882;
+  --sc-chart-2: #009fe3;
+  --sc-chart-3: #fcb92c;
+  --sc-chart-4: #04224b;
+  --sc-chart-5: #9ab2ce;
 }

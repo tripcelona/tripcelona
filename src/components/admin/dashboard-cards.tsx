@@ -15,8 +15,7 @@ import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/tours/format";
 
 /** Palette cycled over list items and the stacked bar (brand first). */
-/** shadcn-solid chart ramp (Tailwind blue) + a neutral for "other". */
-export const SHARE_COLORS = ["#2563eb", "#93c5fd", "#1e40af", "#60a5fa", "#1d4ed8", "#a3a3a3"];
+export const SHARE_COLORS = ["#003882", "#009fe3", "#fcb92c", "#7c3aed", "#10b981", "#94a3b8"];
 
 export function Card({
   title,
@@ -319,7 +318,7 @@ export function LinkTabs({
 
 /** Initials in a coloured circle (customers have no photo). */
 /** Dark enough for white initials (WCAG AA 4.5:1). */
-const AVATAR_COLORS = ["#171717", "#1e40af", "#404040", "#1d4ed8", "#262626", "#2563eb", "#525252"];
+const AVATAR_COLORS = ["#003882", "#0b5f86", "#8a4b08", "#5b3fa8", "#1f6b45", "#9b2c5c", "#475467"];
 
 export function InitialsAvatar({ name }: { name: string }) {
   const parts = name.trim().split(/\s+/);

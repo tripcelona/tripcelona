@@ -1,6 +1,7 @@
 /*
  * Admin only (imported by src/app/admin/layout.tsx): repaints the Untitled UI
- * tokens the admin pages still use with the shadcn-solid neutral theme, so
+ * neutral tokens the admin pages still use with the shadcn-solid neutral
+ * theme (Tripcelona navy stays the brand colour), so
  * every page, and popovers rendered in <body>, read as one shadcn system.
  * Semantic tokens are declared again here because custom properties resolve
  * where they are declared (:root), not where they are used.
@@ -23,31 +24,6 @@
   --color-neutral-800: #262626;
   --color-neutral-900: #171717;
   --color-neutral-950: #0a0a0a;
-
-  /* shadcn primary is ink, not a hue: brand follows the neutral ramp. */
-  --color-brand-25: #fcfcfc;
-  --color-brand-50: #f5f5f5;
-  --color-brand-100: #ececec;
-  --color-brand-200: #e5e5e5;
-  --color-brand-300: #d4d4d4;
-  --color-brand-400: #a3a3a3;
-  --color-brand-500: #525252;
-  --color-brand-600: #171717;
-  --color-brand-700: #262626;
-  --color-brand-800: #171717;
-  --color-brand-900: #0a0a0a;
-  --color-brand-950: #0a0a0a;
-
-  /* Legacy Tripcelona names some admin pages use. */
-  --color-navy: #171717;
-  --color-navy-dark: #0a0a0a;
-  --color-blue: #171717;
-  --color-blue-dark: #0a0a0a;
-  --color-ink: #0a0a0a;
-  --color-muted: #6b6b6b;
-  --color-border: #e5e5e5;
-  --color-border-strong: #d4d4d4;
-  --color-surface-alt: #f5f5f5;
 
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
