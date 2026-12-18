@@ -5,6 +5,34 @@
  * tests/unit/admin-i18n.test.ts lists admin texts that still lack an entry.
  */
 export const adminEn: Record<string, string> = {
+  // Analítica > Pagos
+  "Cómo van las ventas, qué excursiones funcionan, de dónde llegan los clientes y cómo van los pagos. Últimos 12 meses.":
+    "How sales are going, which trips work, where customers come from and how payments are doing. Last 12 months.",
+  Hoy: "Today",
+  "7 días": "7 days",
+  "30 días": "30 days",
+  "90 días": "90 days",
+  Periodo: "Period",
+  "Operaciones de pago por hora": "Payment operations by hour",
+  "Aún no hay pagos cerrados en este periodo.": "No completed payments in this period yet.",
+  "Tasa de aceptación: {n} %": "Acceptance rate: {n}%",
+  "Tasa de aceptación: {n} % (antes {n} %)": "Acceptance rate: {n}% (before {n}%)",
+  "Más fallos a las {n}:{n} ({n}).": "Most failures at {n}:{n} ({n}).",
+  "Pasa el ratón por una hora o por la leyenda para aislar un estado.":
+    "Hover an hour or the legend to isolate a status.",
+  "Cada punto es un pago, por hora del día (hora de Madrid). Los círculos vacíos son ayer.":
+    "Each dot is one payment, by hour of day (Madrid time). Hollow circles are yesterday.",
+  "Cada punto es un pago, por hora del día (hora de Madrid). Los círculos vacíos son el periodo anterior.":
+    "Each dot is one payment, by hour of day (Madrid time). Hollow circles are the previous period.",
+  Cobrados: "Accepted",
+  Reembolsados: "Refunded",
+  "Pendientes / abandonados": "Pending / abandoned",
+  "antes {n}": "before {n}",
+  "Por método de pago": "By payment method",
+  Aceptación: "Acceptance",
+  "No hay pagos en este periodo.": "No payments in this period.",
+  "Manual (admin)": "Manual (admin)",
+  "Redsys (tarjeta)": "Redsys (card)",
   veces: "times",
   vez: "time",
   "% de media": "% average",
