@@ -13,10 +13,23 @@ import {
 } from "@/components/admin/ui";
 import { Button } from "@/components/admin/button";
 import { Flash } from "@/components/admin/flash";
-import { Checkbox, Input, Select } from "@/components/admin/fields";
+import { Checkbox, Input, Select, Textarea } from "@/components/admin/fields";
 import { PasswordInput } from "@/components/admin/password-input";
 import { SettingsRow } from "@/components/admin/settings";
-import { savePaymentCredentials } from "@/lib/admin/payment-credentials-actions";
+import {
+  connectBank,
+  savePaymentCredentials,
+  syncBankNow,
+} from "@/lib/admin/payment-credentials-actions";
+import {
+  bankLinkActive,
+  BANK_CALLBACK_PATH,
+  getBankLink,
+  getSyncStatus,
+  transferConfig,
+} from "@/lib/payments/bank-link";
+import { SYNC_EVERY_MINUTES } from "@/lib/payments/bank-sync";
+import { formatIban } from "@/lib/payments/transfer";
 import { requireStaff } from "@/lib/auth/staff";
 import {
   paymentEnv,
@@ -91,6 +104,12 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
     paypal: !!(await paypalConfig(env)),
   };
   const paypalHook = configured.paypal ? await paypalWebhookRegistered() : null;
+  const [bankLink, bankSync, transfer] = await Promise.all([
+    getBankLink(),
+    getSyncStatus(),
+    transferConfig(env),
+  ]);
+  const bankOn = bankLinkActive(bankLink);
   /** Where a setting comes from, never its value. */
   const source = (f: PaymentField) =>
     saved[f] ? "Guardada en el admin" : process.env[f] ? "En Vercel" : "Falta";
@@ -211,6 +230,64 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
 
       <div className="mt-6">
         <Panel
+          title="Transferencia bancaria"
+          description="El cliente paga por transferencia a la cuenta de la empresa con su referencia en el concepto. La web lee la cuenta (solo lectura) y confirma la reserva y envía el billete sola."
+        >
+          <div className="space-y-3 px-4 pb-5 text-sm md:px-5">
+            <p>
+              <span className="font-semibold">Estado: </span>
+              {transfer
+                ? "Activa: los clientes ven «Transferencia bancaria» (excursiones a 3 días o más)."
+                : "No visible para los clientes todavía."}
+            </p>
+            <ul className="list-disc space-y-1 pl-5 text-tertiary">
+              <li>
+                IBAN de cobro:{" "}
+                {env.TRANSFER_IBAN ? formatIban(env.TRANSFER_IBAN) : "falta (en «Claves de pago»)"}
+              </li>
+              <li>
+                Claves de Enable Banking:{" "}
+                {env.ENABLE_BANKING_APP_ID && env.ENABLE_BANKING_PRIVATE_KEY
+                  ? "guardadas"
+                  : "faltan (en «Claves de pago»)"}
+              </li>
+              <li>
+                Banco:{" "}
+                {bankLink
+                  ? `${bankLink.bank}, ${bankOn ? "conectado" : "CADUCADO"} hasta el ${when(bankLink.validUntil)}`
+                  : "sin conectar"}
+              </li>
+              <li>
+                Última lectura: {bankSync.lastOkAt ? when(bankSync.lastOkAt) : "nunca"}
+                {bankSync.lastError ? ` (error: ${bankSync.lastError})` : ""}. Se lee cada{" "}
+                {SYNC_EVERY_MINUTES / 60} h mientras haya transferencias pendientes (límite del
+                banco).
+              </li>
+            </ul>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <form action={connectBank}>
+                <Button type="submit">
+                  {bankLink ? "Volver a conectar banco" : "Conectar banco"}
+                </Button>
+              </form>
+              {bankOn && (
+                <form action={syncBankNow}>
+                  <Button type="submit" variant="secondary">
+                    Comprobar ahora
+                  </Button>
+                </form>
+              )}
+            </div>
+            <p className="text-xs text-tertiary">
+              URL de retorno para la app de Enable Banking:{" "}
+              <span className="font-mono">{siteUrl() + BANK_CALLBACK_PATH}</span>
+            </p>
+          </div>
+        </Panel>
+      </div>
+
+      <div className="mt-6">
+        <Panel
           title="Claves de pago"
           description="Pega aquí las claves de la pasarela y guarda. Se guardan cifradas y no se vuelven a mostrar. Deja un campo vacío para no cambiarlo."
         >
@@ -313,6 +390,44 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
                 <span className="font-mono text-xs">{siteUrl() + PAYPAL_WEBHOOK_PATH}</span>
               </p>
               <Checkbox label="Quitar las claves de PayPal guardadas aquí" name="clear_paypal" />
+            </SettingsRow>
+            <SettingsRow
+              label="Transferencia bancaria"
+              description="IBAN donde cobra la empresa y la app de Enable Banking (enablebanking.com > API applications: Application ID y el archivo .pem descargado al crearla)."
+            >
+              <Input
+                label="IBAN de la empresa"
+                name="TRANSFER_IBAN"
+                autoComplete="off"
+                placeholder={
+                  env.TRANSFER_IBAN
+                    ? formatIban(env.TRANSFER_IBAN)
+                    : "ES00 0000 0000 0000 0000 0000"
+                }
+              />
+              <Input
+                label="Titular de la cuenta"
+                name="TRANSFER_HOLDER"
+                autoComplete="off"
+                placeholder={env.TRANSFER_HOLDER || "Tripcelona S.L."}
+              />
+              <Input
+                label="Enable Banking: Application ID"
+                name="ENABLE_BANKING_APP_ID"
+                autoComplete="off"
+                placeholder={source("ENABLE_BANKING_APP_ID")}
+              />
+              <Textarea
+                label="Enable Banking: clave privada (contenido del archivo .pem)"
+                name="ENABLE_BANKING_PRIVATE_KEY"
+                autoComplete="off"
+                rows={3}
+                placeholder={source("ENABLE_BANKING_PRIVATE_KEY")}
+              />
+              <Checkbox
+                label="Quitar los datos de transferencia guardados aquí"
+                name="clear_transfer"
+              />
             </SettingsRow>
             <SettingsRow
               label="Redsys"

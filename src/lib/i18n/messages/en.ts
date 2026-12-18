@@ -786,4 +786,29 @@ export const en: Dictionary = {
   "Te llevamos a PayPal para completar el pago de forma segura.":
     "We'll take you to PayPal to complete the payment securely.",
   "Pago seguro con tu cuenta PayPal": "Secure payment with your PayPal account",
+  "Transferencia bancaria": "Bank transfer",
+  "Te damos el IBAN y tu referencia. Guardamos tus plazas 48 h y confirmamos la reserva en cuanto llega el dinero.":
+    "We give you the IBAN and your reference. We hold your seats for 48 h and confirm the booking as soon as the money arrives.",
+  "Confirmación automática al recibirla": "Confirmed automatically when it arrives",
+  "Ver datos para la transferencia": "See transfer details",
+  "Te damos el IBAN y tu referencia; confirmamos la reserva en cuanto llega el dinero.":
+    "We give you the IBAN and your reference; we confirm the booking as soon as the money arrives.",
+  Beneficiario: "Beneficiary",
+  Importe: "Amount",
+  Concepto: "Reference (concept)",
+  "Paga por transferencia": "Pay by bank transfer",
+  "Haz la transferencia con estos datos y escribe {ref} en el concepto.":
+    "Make the transfer with these details and write {ref} as the reference.",
+  "Sin la referencia en el concepto no sabremos que es tu pago y la confirmación puede tardar.":
+    "Without the reference we won't know it's your payment and confirmation may take longer.",
+  "Te guardamos las plazas hasta el {date}.": "We're holding your seats until {date}.",
+  "Confirmamos la reserva automáticamente en cuanto llega el dinero (normalmente en unas horas) y te enviamos el billete por email.":
+    "We confirm the booking automatically as soon as the money arrives (usually within a few hours) and email you your ticket.",
+  "¿Prefieres pagar ahora de otra forma? También puedes:":
+    "Prefer to pay another way now? You can also:",
+  "La excursión es muy pronto para pagar por transferencia. Paga con tarjeta para asegurar tus plazas.":
+    "The trip is too soon to pay by bank transfer. Pay by card to secure your seats.",
+  "Reserva pendiente de transferencia": "Booking awaiting bank transfer",
+  "Tus plazas están guardadas. Solo falta que llegue tu transferencia.":
+    "Your seats are held. We're just waiting for your transfer.",
 };

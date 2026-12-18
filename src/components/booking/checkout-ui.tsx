@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Lock } from "lucide-react";
+import { Check, Landmark, Lock } from "lucide-react";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { PAYMENT_METHODS, PAYPAL_LOGO } from "@/lib/brand-assets";
@@ -115,17 +115,23 @@ function CardLogos() {
 
 /**
  * The payment method card. Card payments go through one gateway
- * (PAYMENT_PROVIDER); when PayPal keys are saved the customer can pick PayPal
- * instead, and that choice is carried to the pay step as `metodo`.
+ * (PAYMENT_PROVIDER); when PayPal or bank transfer is set up the customer can
+ * pick it instead, and that choice is carried to the pay step as `metodo`.
  */
 export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
   const t = useT();
-  const [method, setMethod] = useState<"card" | "paypal">(gateway.card ? "card" : "paypal");
+  type Method = "card" | "paypal" | "transfer";
+  const methods: Method[] = [
+    ...(gateway.card ? (["card"] as const) : []),
+    ...(gateway.paypal ? (["paypal"] as const) : []),
+    ...(gateway.transfer ? (["transfer"] as const) : []),
+  ];
+  const [method, setMethod] = useState<Method>(methods[0] ?? "card");
   const cardText = gateway.card
     ? t(GATEWAY[gateway.card])
     : t("Pago con tarjeta no disponible ahora mismo");
 
-  if (!gateway.paypal)
+  if (methods.length <= 1 && method === "card")
     return (
       <fieldset className="mt-6">
         <legend className="mb-3 text-sm font-semibold text-primary">{t("Método de pago")}</legend>
@@ -150,20 +156,23 @@ export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
       "block cursor-pointer rounded-2xl bg-primary p-4 transition-shadow",
       checked ? "ring-2 ring-brand" : "ring-1 ring-secondary ring-inset hover:ring-primary",
     );
+  const input = (value: Method) => (
+    <input
+      type="radio"
+      name="metodo"
+      value={value}
+      checked={method === value}
+      onChange={() => setMethod(value)}
+      className="sr-only"
+    />
+  );
   return (
     <fieldset className="mt-6">
       <legend className="mb-3 text-sm font-semibold text-primary">{t("Método de pago")}</legend>
       <div className="space-y-3">
         {gateway.card && (
           <label className={option(method === "card")}>
-            <input
-              type="radio"
-              name="metodo"
-              value="card"
-              checked={method === "card"}
-              onChange={() => setMethod("card")}
-              className="sr-only"
-            />
+            {input("card")}
             <span className="flex items-start gap-3">
               <Radio checked={method === "card"} />
               <span>
@@ -179,35 +188,51 @@ export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
             <CardLogos />
           </label>
         )}
-        <label className={option(method === "paypal")}>
-          <input
-            type="radio"
-            name="metodo"
-            value="paypal"
-            checked={method === "paypal"}
-            onChange={() => setMethod("paypal")}
-            className="sr-only"
-          />
-          <span className="flex items-start justify-between gap-3">
-            <span className="flex items-start gap-3">
-              <Radio checked={method === "paypal"} />
-              <span>
-                <span className="block font-semibold text-primary">PayPal</span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
-                  <Lock aria-hidden className="size-3.5" />
-                  {t("Pago seguro con tu cuenta PayPal")}
+        {gateway.paypal && (
+          <label className={option(method === "paypal")}>
+            {input("paypal")}
+            <span className="flex items-start justify-between gap-3">
+              <span className="flex items-start gap-3">
+                <Radio checked={method === "paypal"} />
+                <span>
+                  <span className="block font-semibold text-primary">PayPal</span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
+                    <Lock aria-hidden className="size-3.5" />
+                    {t("Pago seguro con tu cuenta PayPal")}
+                  </span>
                 </span>
               </span>
+              <Image
+                src={PAYPAL_LOGO}
+                alt="PayPal"
+                width={72}
+                height={45}
+                className="h-7 w-auto shrink-0 rounded ring-1 ring-secondary ring-inset"
+              />
             </span>
-            <Image
-              src={PAYPAL_LOGO}
-              alt="PayPal"
-              width={72}
-              height={45}
-              className="h-7 w-auto shrink-0 rounded ring-1 ring-secondary ring-inset"
-            />
-          </span>
-        </label>
+          </label>
+        )}
+        {gateway.transfer && (
+          <label className={option(method === "transfer")}>
+            {input("transfer")}
+            <span className="flex items-start justify-between gap-3">
+              <span className="flex items-start gap-3">
+                <Radio checked={method === "transfer"} />
+                <span>
+                  <span className="block font-semibold text-primary">
+                    {t("Transferencia bancaria")}
+                  </span>
+                  <span className="mt-0.5 block text-sm text-tertiary">
+                    {t(
+                      "Te damos el IBAN y tu referencia. Guardamos tus plazas 48 h y confirmamos la reserva en cuanto llega el dinero.",
+                    )}
+                  </span>
+                </span>
+              </span>
+              <Landmark aria-hidden className="mt-1 size-6 shrink-0 text-fg-quaternary" />
+            </span>
+          </label>
+        )}
       </div>
     </fieldset>
   );

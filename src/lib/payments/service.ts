@@ -2,7 +2,9 @@ import "server-only";
 import { sendBookingEmail } from "@/lib/email/booking-emails";
 import { sendServerPurchase } from "@/lib/tracking/conversions";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Locale } from "@/lib/i18n/config";
+import { localizePath, type Locale } from "@/lib/i18n/config";
+import { siteUrl } from "@/lib/seo/site-url";
+import { TRANSFER_HOLD_HOURS, transferAllowed } from "./transfer";
 import {
   availableProviders,
   paycometConfig,
@@ -47,7 +49,10 @@ const HOLD_TTL = "15 minutes";
 export type StartPaymentResult =
   | { ok: true; kind: "form"; action: string; fields: SignedRequest }
   | { ok: true; kind: "redirect"; url: string }
-  | { ok: false; reason: "not_configured" | "not_found" | "not_pending" | "no_seats" };
+  | {
+      ok: false;
+      reason: "not_configured" | "not_found" | "not_pending" | "no_seats" | "transfer_too_late";
+    };
 
 /**
  * Prepare a card payment for a pending booking (US-19): make sure its seats
@@ -68,7 +73,7 @@ export async function startPayment(
   const { data: booking } = await db
     .from("bookings")
     .select(
-      "id, reference, status, departure_id, travellers, total_cents, customer_name, email, cart_id, tour_departures(tours(title))",
+      "id, reference, status, departure_id, travellers, total_cents, customer_name, email, cart_id, tour_departures(starts_at, tours(title))",
     )
     .eq("id", bookingId)
     .maybeSingle();
@@ -81,18 +86,44 @@ export async function startPayment(
     const { data: cart } = await db
       .from("bookings")
       .select(
-        "id, reference, status, departure_id, travellers, total_cents, customer_name, email, cart_id, tour_departures(tours(title))",
+        "id, reference, status, departure_id, travellers, total_cents, customer_name, email, cart_id, tour_departures(starts_at, tours(title))",
       )
       .eq("cart_id", booking.cart_id)
       .order("created_at");
     lines = cart ?? [booking];
     if (lines.some((l) => l.status !== "pending")) return { ok: false, reason: "not_pending" };
   }
+  const isTransfer = provider === "transfer";
+  if (isTransfer && !transferAllowed(lines.map((l) => l.tour_departures.starts_at)))
+    return { ok: false, reason: "transfer_too_late" };
+  // A transfer takes hours to arrive, so its seats are held much longer.
+  const holdMinutes = isTransfer ? TRANSFER_HOLD_HOURS * 60 : 15;
   for (const line of lines) {
-    if (!(await ensureHold(line.id, line.departure_id, line.travellers)))
+    if (!(await ensureHold(line.id, line.departure_id, line.travellers, holdMinutes)))
       return { ok: false, reason: "no_seats" };
   }
   const totalCents = lines.reduce((n, l) => n + l.total_cents, 0);
+
+  if (isTransfer) {
+    // One transfer payment per booking, named after its reference (what the
+    // customer writes in the "concepto"). Choosing transfer again reuses it.
+    const { error: insertError } = await db.from("payments").upsert(
+      {
+        booking_id: booking.id,
+        cart_id: booking.cart_id,
+        provider: "transfer",
+        provider_ref: booking.reference,
+        amount_cents: totalCents,
+      },
+      { onConflict: "provider,provider_ref", ignoreDuplicates: true },
+    );
+    if (insertError) throw new Error(`Could not create transfer payment: ${insertError.message}`);
+    await sendBookingEmail(booking.id, "transfer_instructions");
+    const back = new URL(localizePath("/reservar/pendiente", locale), siteUrl());
+    back.searchParams.set("id", booking.id);
+    back.searchParams.set("metodo", "transfer");
+    return { ok: true, kind: "redirect", url: back.toString() };
+  }
 
   const order = provider === "paycomet" ? newPaycometOrder() : newOrderId(); // Stripe reuses the same shape
   const { error } = await db.from("payments").insert({
@@ -318,6 +349,8 @@ export async function ensureHold(
   bookingId: string,
   departureId: string,
   travellers: number,
+  /** How long the customer gets from now (15 min to pay by card, 48 h for a transfer). */
+  minutes = 15,
 ): Promise<boolean> {
   const db = createAdminClient();
   const { data: live } = await db
@@ -330,7 +363,7 @@ export async function ensureHold(
   if (live?.length) {
     // Give the customer a full window on the payment page (never shorten a
     // longer hold, e.g. a manual booking waiting 24 h for payment).
-    const window = new Date(Date.now() + 15 * 60_000).toISOString();
+    const window = new Date(Date.now() + minutes * 60_000).toISOString();
     if (live[0].expires_at < window)
       await db
         .from("seat_holds")
@@ -344,7 +377,7 @@ export async function ensureHold(
   const { data: hold } = await db.rpc("hold_seats", {
     p_departure_id: departureId,
     p_qty: travellers,
-    p_ttl: HOLD_TTL,
+    p_ttl: minutes === 15 ? HOLD_TTL : `${minutes} minutes`,
   });
   if (!hold) return false;
   await db.from("seat_holds").update({ booking_id: bookingId }).eq("id", hold);
@@ -366,7 +399,7 @@ export type NotificationOutcome =
 
 /** What a verified gateway notification says, whatever the gateway. */
 type VerifiedResult = {
-  provider: "redsys" | "paycomet" | "stripe" | "paypal";
+  provider: "redsys" | "paycomet" | "stripe" | "paypal" | "transfer";
   order: string;
   eventKey: string;
   authorized: boolean;
@@ -400,6 +433,11 @@ export async function handleRedsysNotification(message: {
     amountCents: result.amountCents,
     payload: result.params,
   });
+}
+
+/** Confirm (or not) a booking from a bank movement the sync matched to it. */
+export async function applyTransferResult(result: Omit<VerifiedResult, "provider">) {
+  return applyVerifiedResult({ provider: "transfer", ...result });
 }
 
 /**
@@ -546,6 +584,16 @@ async function applyVerifiedResult(result: VerifiedResult): Promise<Notification
     await sendServerPurchase(ids);
   } else if (typed === "failed") {
     await sendBookingEmail(payment.booking_id, "payment_failed");
+  } else if (result.provider === "transfer") {
+    // A transfer can't be sent back by the site: tell the owner exactly what to return.
+    const p = result.payload;
+    await sendBookingEmail(payment.booking_id, "owner_alert", {
+      force: true,
+      note:
+        typed === "already_paid"
+          ? `Transferencia de ${p.amount} € recibida para una reserva YA PAGADA (cobro doble). Devuélvela por transferencia a ${p.debtor_name || "el cliente"} (${p.debtor_iban || "IBAN no disponible"}).`
+          : `Transferencia de ${p.amount} € recibida, pero la reserva no puede usarla (${typed}). Devuélvela por transferencia a ${p.debtor_name || "el cliente"} (${p.debtor_iban || "IBAN no disponible"}) y márcala como devuelta en el admin.`,
+    });
   } else {
     // Money was taken but the booking cannot use it: give it back.
     const refund = await refundPayment(payment.id);
@@ -554,6 +602,7 @@ async function applyVerifiedResult(result: VerifiedResult): Promise<Notification
       stripe: "Stripe",
       redsys: "Redsys",
       paypal: "PayPal",
+      transfer: "el banco",
     }[result.provider];
     await sendBookingEmail(payment.booking_id, "owner_alert", {
       force: true,
@@ -629,6 +678,7 @@ export async function refundPayment(
   if (payment.provider === "paycomet") return refundPaycomet(payment, partialCents);
   if (payment.provider === "stripe") return refundStripe(payment, partialCents);
   if (payment.provider === "paypal") return refundPaypal(payment, partialCents);
+  if (payment.provider === "transfer") return refundTransfer(payment, partialCents);
 
   const config = await redsysConfig();
   if (!config) return { ok: false, error: "Redsys is not configured" };
@@ -695,6 +745,31 @@ async function refundStripe(payment: PaymentRow, partialCents?: number): Promise
     return { ok: false, error: `Stripe refund ${body.status}` };
 
   await recordRefund(payment, partialCents, body);
+  return { ok: true };
+}
+
+/**
+ * A bank transfer goes back by hand: record it (like cash) and email the
+ * owner the amount and the payer's IBAN read from the bank movement.
+ */
+async function refundTransfer(payment: PaymentRow, partialCents?: number): Promise<RefundResult> {
+  const event = (payment.raw_event ?? {}) as Record<string, string>;
+  const cents = partialCents ?? payment.amount_cents;
+  await recordRefund(payment, partialCents, {
+    method: "transfer",
+    note: "Devolución por transferencia hecha a mano desde el banco",
+    to_iban: event.debtor_iban ?? null,
+  });
+  const { data } = await createAdminClient()
+    .from("payments")
+    .select("booking_id")
+    .eq("id", payment.id)
+    .single();
+  if (data)
+    await sendBookingEmail(data.booking_id, "owner_alert", {
+      force: true,
+      note: `Devolución pendiente: envía ${(cents / 100).toFixed(2)} € por transferencia a ${event.debtor_name || "el cliente"} (${event.debtor_iban || "IBAN no disponible: pídeselo"}).`,
+    });
   return { ok: true };
 }
 

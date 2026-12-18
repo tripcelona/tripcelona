@@ -1523,4 +1523,39 @@ export const adminEn: Record<string, string> = {
   "Quitar las claves de PayPal guardadas aquí": "Remove the PayPal keys saved here",
   "Client ID": "Client ID",
   Secret: "Secret",
+  "Estado:": "Status:",
+  "IBAN de cobro:": "Payout IBAN:",
+  "Claves de Enable Banking:": "Enable Banking keys:",
+  "Banco:": "Bank:",
+  "Última lectura:": "Last read:",
+  ". Se lee cada": ". Read every",
+  "h mientras haya transferencias pendientes (límite del banco).":
+    "h while transfers are pending (bank limit).",
+  "Comprobar ahora": "Check now",
+  "URL de retorno para la app de Enable Banking:": "Return URL for the Enable Banking app:",
+  "Espera una transferencia. Si ya ves el dinero en el banco y la web no la ha reconocido (por ejemplo, sin referencia), confírmala aquí: se envía el billete.":
+    "Waiting for a bank transfer. If you already see the money in the bank and the site didn't recognise it (e.g. no reference), confirm it here: the ticket is sent.",
+  "Transferencia recibida": "Transfer received",
+  "Transferencia bancaria": "Bank transfer",
+  "El cliente paga por transferencia a la cuenta de la empresa con su referencia en el concepto. La web lee la cuenta (solo lectura) y confirma la reserva y envía el billete sola.":
+    "The customer pays by transfer to the company account with their reference in the concept. The site reads the account (read-only), confirms the booking and sends the ticket by itself.",
+  "Activa: los clientes ven «Transferencia bancaria» (excursiones a 3 días o más).":
+    "Active: customers see “Bank transfer” (trips 3+ days away).",
+  "No visible para los clientes todavía.": "Not visible to customers yet.",
+  "Conectar banco": "Connect bank",
+  "Volver a conectar banco": "Reconnect bank",
+  "IBAN de la empresa": "Company IBAN",
+  "Titular de la cuenta": "Account holder",
+  "Enable Banking: Application ID": "Enable Banking: Application ID",
+  "Enable Banking: clave privada (contenido del archivo .pem)":
+    "Enable Banking: private key (contents of the .pem file)",
+  "Quitar los datos de transferencia guardados aquí": "Remove the transfer details saved here",
+  "IBAN donde cobra la empresa y la app de Enable Banking (enablebanking.com > API applications: Application ID y el archivo .pem descargado al crearla).":
+    "IBAN where the company gets paid and the Enable Banking app (enablebanking.com > API applications: Application ID and the .pem file downloaded when you created it).",
+  "Banco conectado. Los pagos por transferencia ya se confirman solos.":
+    "Bank connected. Transfer payments now confirm themselves.",
+  "Cuenta revisada.": "Account checked.",
+  "Transferencia confirmada: reserva pagada y billete enviado.":
+    "Transfer confirmed: booking paid and ticket sent.",
+  Transferencia: "Transfer",
 };

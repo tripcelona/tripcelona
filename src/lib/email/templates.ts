@@ -34,7 +34,8 @@ export type EmailKind =
   | "payment_request"
   | "cancellation"
   | "ticket"
-  | "review_request";
+  | "review_request"
+  | "transfer_instructions";
 
 export function esc(value: string): string {
   return value
@@ -247,6 +248,51 @@ ${rows(facts)}
 <p><a href="${payUrl}" style="background:#003882;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Pagar la reserva</a></p>`,
     ),
     text: `Te hemos guardado las plazas.\n\nHola ${b.customerName}, para confirmar tu reserva solo falta el pago con tarjeta.\n\n${textRows(facts)}\n\nPagar la reserva: ${payUrl}`,
+  };
+}
+
+/** How to pay by bank transfer: IBAN, exact amount, the reference as "concepto", deadline. */
+export function transferInstructionsEmail(
+  b: EmailBooking,
+  bank: { iban: string; holder: string; deadline: string | null },
+  payUrl: string,
+): EmailContent {
+  const date = formatDateLong(b.departure.startsAt);
+  const total = formatPrice(b.cart?.totalCents ?? b.totalCents);
+  const deadline = bank.deadline
+    ? new Date(bank.deadline).toLocaleString("es-ES", {
+        timeZone: "Europe/Madrid",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
+  const pay: [string, string][] = [
+    ["Beneficiario", bank.holder],
+    ["IBAN", bank.iban],
+    ["Importe", total],
+    ["Concepto", b.reference],
+  ];
+  const trip: [string, string][] = [
+    ["Excursión", b.tour.title],
+    ["Fecha", date.charAt(0).toUpperCase() + date.slice(1)],
+    ["Viajeros", String(b.travellers)],
+  ];
+  const limit = deadline ? `Te guardamos las plazas hasta el ${deadline}.` : "";
+  return {
+    subject: `Datos para pagar por transferencia tu reserva ${b.reference}`,
+    html: layout(
+      "Pago por transferencia",
+      `<h1 style="font-size:22px;margin:0 0 8px">Ya casi está</h1>
+<p>Hola ${esc(b.customerName)}, haz una transferencia con estos datos. <strong>Escribe ${esc(b.reference)} en el concepto</strong>: así sabemos que es tu pago y confirmamos la reserva automáticamente.</p>
+${rows(pay)}
+<p>${esc(limit)} En cuanto llegue el dinero (normalmente en unas horas) te enviamos el billete por email.</p>
+${rows(trip)}
+<p><a href="${payUrl}" style="color:#003882">Ver mi reserva o pagar con tarjeta</a></p>`,
+    ),
+    text: `Ya casi está.\n\nHola ${b.customerName}, haz una transferencia con estos datos y escribe ${b.reference} en el concepto: así confirmamos la reserva automáticamente.\n\n${textRows(pay)}\n\n${limit} En cuanto llegue el dinero te enviamos el billete por email.\n\n${textRows(trip)}\n\nVer mi reserva o pagar con tarjeta: ${payUrl}`,
   };
 }
 

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PAYPAL_LOGO } from "@/lib/brand-assets";
 import type { Locale } from "@/lib/i18n/config";
@@ -10,6 +11,7 @@ const GATEWAY_NAME = {
   paycomet: "Banco Sabadell",
   redsys: "Redsys",
   paypal: "PayPal",
+  transfer: "Transferencia",
 } as const;
 
 /**
@@ -46,7 +48,17 @@ export function PayForm({
               className="flex cursor-pointer items-center gap-3 rounded-xl bg-primary p-3 ring-1 ring-secondary ring-inset has-[:checked]:ring-2 has-[:checked]:ring-brand"
             >
               <input type="radio" name="provider" value={p} defaultChecked={p === preselected} />
-              {p === "paypal" ? (
+              {p === "transfer" ? (
+                <span className="flex flex-1 items-center justify-between gap-3">
+                  <span className="font-medium text-primary">
+                    {t("Transferencia bancaria")}
+                    <span className="block text-sm font-normal text-tertiary">
+                      {t("Confirmación automática al recibirla")}
+                    </span>
+                  </span>
+                  <Landmark aria-hidden className="size-5 text-fg-quaternary" />
+                </span>
+              ) : p === "paypal" ? (
                 <span className="flex flex-1 items-center justify-between gap-3">
                   <span className="font-medium text-primary">PayPal</span>
                   <Image
@@ -69,16 +81,23 @@ export function PayForm({
       )}
       {providers.length > 1 ? (
         <Button type="submit" size="lg" className="w-full sm:w-auto">
-          <span className="group-has-[input[value=paypal]:checked]:hidden">
+          <span className="group-has-[input[value=paypal]:checked]:hidden group-has-[input[value=transfer]:checked]:hidden">
             {t("Pagar con tarjeta")}
           </span>
           <span className="hidden group-has-[input[value=paypal]:checked]:inline">
             {t("Pagar con PayPal")}
           </span>
+          <span className="hidden group-has-[input[value=transfer]:checked]:inline">
+            {t("Ver datos para la transferencia")}
+          </span>
         </Button>
       ) : (
         <Button type="submit" size="lg" className="w-full sm:w-auto">
-          {onlyPaypal ? t("Pagar con PayPal") : t("Pagar con tarjeta")}
+          {onlyPaypal
+            ? t("Pagar con PayPal")
+            : provider === "transfer"
+              ? t("Ver datos para la transferencia")
+              : t("Pagar con tarjeta")}
         </Button>
       )}
       <p className="mt-2 text-sm text-tertiary">
@@ -88,9 +107,16 @@ export function PayForm({
             : t("Pago seguro con 3D Secure en la pasarela que elijas.")
           : onlyPaypal
             ? t("Te llevamos a PayPal para completar el pago de forma segura.")
-            : t("Pago seguro en la pasarela del banco ({provider}), con verificación 3D Secure.", {
-                provider: GATEWAY_NAME[provider],
-              })}
+            : provider === "transfer"
+              ? t(
+                  "Te damos el IBAN y tu referencia; confirmamos la reserva en cuanto llega el dinero.",
+                )
+              : t(
+                  "Pago seguro en la pasarela del banco ({provider}), con verificación 3D Secure.",
+                  {
+                    provider: GATEWAY_NAME[provider],
+                  },
+                )}
       </p>
     </form>
   );
