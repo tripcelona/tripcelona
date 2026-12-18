@@ -4,7 +4,7 @@ import { sendServerPurchase } from "@/lib/tracking/conversions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Locale } from "@/lib/i18n/config";
 import {
-  availableProviders,
+  payStepProviders,
   paycometConfig,
   paymentUrls,
   paypalConfig,
@@ -60,7 +60,8 @@ export async function startPayment(
   locale: Locale = "es",
   chosen?: string,
 ): Promise<StartPaymentResult> {
-  const available = await availableProviders();
+  // Stripe is accepted as the backup gateway only when the customer picked it.
+  const available = await payStepProviders(chosen === "stripe");
   const provider = available.find((p) => p === chosen) ?? available[0];
   if (!provider) return { ok: false, reason: "not_configured" };
   const db = createAdminClient();

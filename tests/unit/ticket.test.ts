@@ -34,6 +34,7 @@ export const bundle = (passengers: number): TicketBundle => ({
     {
       bookingId: booking.id,
       reference: booking.reference,
+      totalCents: 7000,
       slug: booking.tour.slug,
       title: booking.tour.title,
       startsAt: booking.departure.startsAt,

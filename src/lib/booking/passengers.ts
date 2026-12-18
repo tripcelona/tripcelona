@@ -14,6 +14,8 @@ export type TicketLine = {
   startsAt: string;
   endsAt: string | null;
   travellers: number;
+  /** What this trip cost (IVA incluido), shown on the ticket. */
+  totalCents: number;
   meetingPoint: string | null;
   /** The tour's Google Maps link for the meeting point (admin > excursión). */
   mapUrl: string | null;
@@ -42,6 +44,7 @@ export async function getTicketBundle(booking: BookingDetails): Promise<TicketBu
         startsAt: l.startsAt,
         endsAt: l.endsAt,
         travellers: l.travellers,
+        totalCents: l.totalCents,
         meetingPoint: l.meetingPoint,
         mapUrl: l.mapUrl,
       }))
@@ -54,6 +57,7 @@ export async function getTicketBundle(booking: BookingDetails): Promise<TicketBu
           startsAt: booking.departure.startsAt,
           endsAt: booking.departure.endsAt,
           travellers: booking.travellers,
+          totalCents: booking.totalCents,
           meetingPoint: booking.tour.meetingPoint,
           mapUrl: booking.tour.mapUrl,
         },

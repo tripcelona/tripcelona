@@ -1,4 +1,5 @@
 import "server-only";
+import { isGoogleReview, ratingSummary } from "@/lib/content/reviews";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { defaultLocale, type Locale } from "@/lib/i18n/config";
@@ -227,4 +228,10 @@ export async function getApprovedReviews(): Promise<Review[]> {
     avatarUrl: avatar_url,
     displayOrder: display_order,
   }));
+}
+
+/** The Google Maps rating (average and count of our imported Google reviews). */
+export async function getGoogleRating(): Promise<{ rating: number; count: number } | null> {
+  const reviews = (await getApprovedReviews().catch(() => [])).filter(isGoogleReview);
+  return reviews.length ? ratingSummary(reviews) : null;
 }

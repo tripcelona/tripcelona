@@ -793,4 +793,27 @@ export const ca: Dictionary = {
   "Te llevamos a PayPal para completar el pago de forma segura.":
     "Et portem a PayPal per completar el pagament de forma segura.",
   "Pago seguro con tu cuenta PayPal": "Pagament segur amb el teu compte PayPal",
+  "Precio total": "Preu total",
+  "IVA incluido": "IVA inclòs",
+  "¿Dudas? WhatsApp": "Dubtes? WhatsApp",
+  "Pago 100 % seguro con apps bancarias verificadas":
+    "Pagament 100 % segur amb apps bancàries verificades",
+  "Formas de pago": "Formes de pagament",
+  Transferencia: "Transferència",
+  "en Google Maps · {n} reseñas": "a Google Maps · {n} ressenyes",
+  "¿Tienes algún problema con tu tarjeta? Escríbenos por WhatsApp y lo solucionamos contigo para que completes la reserva fácilmente.":
+    "Tens algun problema amb la targeta? Escriu-nos per WhatsApp i ho solucionem amb tu perquè completis la reserva fàcilment.",
+  "Hola, tengo un problema con el pago de mi reserva {ref}.":
+    "Hola, tinc un problema amb el pagament de la meva reserva {ref}.",
+  "Ver la excursión": "Veure l'excursió",
+  "Hola, quiero organizar un team building con Tripcelona.":
+    "Hola, vull organitzar un team building amb Tripcelona.",
+  "Excursiones a medida para tu empresa o equipo":
+    "Excursions a mida per a la teva empresa o equip",
+  "Autocar privado desde Barcelona": "Autocar privat des de Barcelona",
+  "Te preparamos el plan y el presupuesto por WhatsApp":
+    "Et preparem el pla i el pressupost per WhatsApp",
+  "¿Organizas un team building?": "Organitzes un team building?",
+  "Escríbenos por WhatsApp, cuéntanos qué quieres y nosotros nos encargamos del resto.":
+    "Escriu-nos per WhatsApp, explica'ns què vols i nosaltres ens encarreguem de la resta.",
 };
