@@ -12,6 +12,7 @@ import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getCheckoutDeparture, getLiveDepartures } from "@/lib/booking/queries";
 import { QUOTE_ERRORS, quoteDeparture } from "@/lib/booking/quote";
 import { checkoutGateway } from "@/lib/payments/config";
+import { transferAllowed } from "@/lib/payments/transfer";
 import { site } from "@/lib/site";
 import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
 import { createT } from "@/lib/i18n/translate";
@@ -56,7 +57,9 @@ async function Checkout({
   if (!isLocale(locale)) notFound();
   const t = createT(locale);
   const params = await searchParams;
-  if (first(params.carrito) === "1") return <CartCheckout provider={await checkoutGateway()} />;
+  if (first(params.carrito) === "1")
+    // Cart dates are only known on the pay step, which offers the transfer when they allow it.
+    return <CartCheckout provider={{ ...(await checkoutGateway()), transfer: false }} />;
   const departureId = first(params.salida) ?? "";
   const travellers = Number.parseInt(first(params.personas) ?? "1", 10) || 1;
   const departure = departureId ? await getCheckoutDeparture(departureId) : null;
@@ -96,7 +99,10 @@ async function Checkout({
         unitCents={quote.unitCents}
         seatsLeft={quote.seatsLeft}
         initialTravellers={travellers}
-        provider={await checkoutGateway()}
+        provider={await checkoutGateway().then((g) => ({
+          ...g,
+          transfer: g.transfer && transferAllowed([departure.startsAt]),
+        }))}
         summary={
           <div className="mt-4">
             <p className="text-sm text-tertiary">

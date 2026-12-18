@@ -7,7 +7,7 @@ import { assertStaff } from "@/lib/auth/staff";
 import { createPendingBooking } from "@/lib/booking/create";
 import { sendBookingEmail } from "@/lib/email/booking-emails";
 import type { EmailKind } from "@/lib/email/templates";
-import { refundBooking } from "@/lib/payments/service";
+import { applyTransferResult, refundBooking } from "@/lib/payments/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TOURS_TAG } from "@/lib/tours/queries";
 import { backWith } from "./redirect";
@@ -156,4 +156,44 @@ export async function createManualBooking(form: FormData) {
   });
   updateTag(TOURS_TAG);
   backWith(`/admin/reservas/${created.bookingId}`, { ok: "creada" });
+}
+
+/**
+ * The owner saw a transfer the bank sync could not match (no reference):
+ * confirm it by hand. Same path as an automatic match, so seats, tickets and
+ * emails behave the same.
+ */
+export async function markTransferReceived(bookingId: string) {
+  const staff = await assertStaff("owner");
+  const db = createAdminClient();
+  const { data: booking } = await db
+    .from("bookings")
+    .select("reference, status")
+    .eq("id", bookingId)
+    .single();
+  if (!booking || booking.status !== "pending")
+    backWith(`/admin/reservas/${bookingId}`, { error: "La reserva no está pendiente." });
+  const { data: payment } = await db
+    .from("payments")
+    .select("amount_cents")
+    .eq("provider", "transfer")
+    .eq("provider_ref", booking.reference)
+    .eq("status", "pending")
+    .maybeSingle();
+  if (!payment)
+    backWith(`/admin/reservas/${bookingId}`, {
+      error: "Esta reserva no espera ninguna transferencia.",
+    });
+  const outcome = await applyTransferResult({
+    order: booking.reference,
+    eventKey: `admin:${staff.id}:${Date.now()}`,
+    authorized: true,
+    amountCents: payment.amount_cents,
+    payload: { matched_by: "admin", recorded_by: staff.email ?? staff.id },
+  });
+  await audit(staff.id, "booking.transfer_received", "bookings", bookingId, { outcome });
+  updateTag(TOURS_TAG);
+  if (outcome !== "paid")
+    backWith(`/admin/reservas/${bookingId}`, { error: `No se pudo confirmar (${outcome}).` });
+  backWith(`/admin/reservas/${bookingId}`, { ok: "pagada" });
 }

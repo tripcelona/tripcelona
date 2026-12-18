@@ -795,4 +795,29 @@ export const it: Dictionary = {
   "Te llevamos a PayPal para completar el pago de forma segura.":
     "Ti portiamo su PayPal per completare il pagamento in modo sicuro.",
   "Pago seguro con tu cuenta PayPal": "Pagamento sicuro con il tuo account PayPal",
+  "Transferencia bancaria": "Bonifico bancario",
+  "Te damos el IBAN y tu referencia. Guardamos tus plazas 48 h y confirmamos la reserva en cuanto llega el dinero.":
+    "Ti diamo l'IBAN e il tuo riferimento. Teniamo i tuoi posti per 48 ore e confermiamo la prenotazione appena arriva il denaro.",
+  "Confirmación automática al recibirla": "Conferma automatica alla ricezione",
+  "Ver datos para la transferencia": "Vedi i dati per il bonifico",
+  "Te damos el IBAN y tu referencia; confirmamos la reserva en cuanto llega el dinero.":
+    "Ti diamo l'IBAN e il tuo riferimento; confermiamo la prenotazione appena arriva il denaro.",
+  Beneficiario: "Beneficiario",
+  Importe: "Importo",
+  Concepto: "Causale",
+  "Paga por transferencia": "Paga con bonifico",
+  "Haz la transferencia con estos datos y escribe {ref} en el concepto.":
+    "Fai il bonifico con questi dati e scrivi {ref} nella causale.",
+  "Sin la referencia en el concepto no sabremos que es tu pago y la confirmación puede tardar.":
+    "Senza il riferimento nella causale non sapremo che è il tuo pagamento e la conferma potrebbe tardare.",
+  "Te guardamos las plazas hasta el {date}.": "Teniamo i tuoi posti fino al {date}.",
+  "Confirmamos la reserva automáticamente en cuanto llega el dinero (normalmente en unas horas) y te enviamos el billete por email.":
+    "Confermiamo la prenotazione automaticamente appena arriva il denaro (di solito in poche ore) e ti inviamo il biglietto via email.",
+  "¿Prefieres pagar ahora de otra forma? También puedes:":
+    "Preferisci pagare in un altro modo adesso? Puoi anche:",
+  "La excursión es muy pronto para pagar por transferencia. Paga con tarjeta para asegurar tus plazas.":
+    "L'escursione è troppo vicina per pagare con bonifico. Paga con carta per assicurarti i posti.",
+  "Reserva pendiente de transferencia": "Prenotazione in attesa di bonifico",
+  "Tus plazas están guardadas. Solo falta que llegue tu transferencia.":
+    "I tuoi posti sono riservati. Manca solo il tuo bonifico.",
 };

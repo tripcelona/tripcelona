@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
-import { CreditCard, Clock, RotateCcw, XCircle } from "lucide-react";
+import { AlertTriangle, CreditCard, Clock, Landmark, RotateCcw, XCircle } from "lucide-react";
+import { Badge } from "@/components/shadcn/badge";
+import { Button as ScButton } from "@/components/shadcn/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/shadcn/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/misc";
 import Link from "next/link";
 import {
   EmptyState,
@@ -13,10 +25,23 @@ import {
 } from "@/components/admin/ui";
 import { Button } from "@/components/admin/button";
 import { Flash } from "@/components/admin/flash";
-import { Checkbox, Input, Select } from "@/components/admin/fields";
+import { Checkbox, Input, Select, Textarea } from "@/components/admin/fields";
 import { PasswordInput } from "@/components/admin/password-input";
 import { SettingsRow } from "@/components/admin/settings";
-import { savePaymentCredentials } from "@/lib/admin/payment-credentials-actions";
+import {
+  connectBank,
+  savePaymentCredentials,
+  syncBankNow,
+} from "@/lib/admin/payment-credentials-actions";
+import {
+  bankLinkActive,
+  BANK_CALLBACK_PATH,
+  getBankLink,
+  getSyncStatus,
+  transferConfig,
+} from "@/lib/payments/bank-link";
+import { SYNC_EVERY_MINUTES } from "@/lib/payments/bank-sync";
+import { formatIban } from "@/lib/payments/transfer";
 import { requireStaff } from "@/lib/auth/staff";
 import {
   paymentEnv,
@@ -91,6 +116,12 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
     paypal: !!(await paypalConfig(env)),
   };
   const paypalHook = configured.paypal ? await paypalWebhookRegistered() : null;
+  const [bankLink, bankSync, transfer] = await Promise.all([
+    getBankLink(),
+    getSyncStatus(),
+    transferConfig(env),
+  ]);
+  const bankOn = bankLinkActive(bankLink);
   /** Where a setting comes from, never its value. */
   const source = (f: PaymentField) =>
     saved[f] ? "Guardada en el admin" : process.env[f] ? "En Vercel" : "Falta";
@@ -209,6 +240,96 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
         </Panel>
       </div>
 
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Landmark aria-hidden className="size-4" />
+            Transferencia bancaria
+          </CardTitle>
+          <CardDescription>
+            El cliente paga por transferencia a la cuenta de la empresa con su referencia en el
+            concepto. La web lee la cuenta (solo lectura), confirma la reserva y envía el billete
+            sola.
+          </CardDescription>
+          <CardAction>
+            <Badge variant={transfer ? "default" : "secondary"}>
+              {transfer ? "Activa" : "No visible"}
+            </Badge>
+          </CardAction>
+        </CardHeader>
+        <CardContent className="space-y-4 text-sm">
+          {bankSync.lastError ? (
+            <Alert variant="destructive">
+              <AlertTriangle aria-hidden />
+              <AlertTitle>Última lectura con error</AlertTitle>
+              <AlertDescription>{bankSync.lastError}</AlertDescription>
+            </Alert>
+          ) : bankLink && !bankOn ? (
+            <Alert variant="warning">
+              <AlertTriangle aria-hidden />
+              <AlertTitle>El permiso del banco ha caducado</AlertTitle>
+              <AlertDescription>
+                Pulsa «Volver a conectar banco» para seguir confirmando transferencias.
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          <dl className="divide-y divide-sc-border rounded-lg border border-sc-border">
+            {[
+              [
+                "IBAN de cobro",
+                env.TRANSFER_IBAN ? (
+                  <span className="font-mono">{formatIban(env.TRANSFER_IBAN)}</span>
+                ) : (
+                  "Falta (en «Claves de pago»)"
+                ),
+              ],
+              [
+                "Claves de Enable Banking",
+                env.ENABLE_BANKING_APP_ID && env.ENABLE_BANKING_PRIVATE_KEY
+                  ? "Guardadas"
+                  : "Faltan (en «Claves de pago»)",
+              ],
+              [
+                "Banco",
+                bankLink
+                  ? `${bankLink.bank}, ${bankOn ? "conectado" : "caducado"} hasta el ${when(bankLink.validUntil)}`
+                  : "Sin conectar",
+              ],
+              [
+                "Última lectura",
+                `${bankSync.lastOkAt ? when(bankSync.lastOkAt) : "Nunca"} · cada ${SYNC_EVERY_MINUTES / 60} h mientras haya transferencias pendientes`,
+              ],
+            ].map(([label, value]) => (
+              <div
+                key={String(label)}
+                className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+              >
+                <dt className="shrink-0 text-sc-muted-foreground">{label}</dt>
+                <dd className="font-medium sm:text-right">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-xs text-sc-muted-foreground">
+            URL de retorno para la app de Enable Banking:{" "}
+            <span className="font-mono break-all">{siteUrl() + BANK_CALLBACK_PATH}</span>
+          </p>
+        </CardContent>
+        <CardFooter className="flex flex-wrap gap-2">
+          <form action={connectBank}>
+            <ScButton type="submit">
+              {bankLink ? "Volver a conectar banco" : "Conectar banco"}
+            </ScButton>
+          </form>
+          {bankOn && (
+            <form action={syncBankNow}>
+              <ScButton type="submit" variant="outline">
+                Comprobar ahora
+              </ScButton>
+            </form>
+          )}
+        </CardFooter>
+      </Card>
+
       <div className="mt-6">
         <Panel
           title="Claves de pago"
@@ -313,6 +434,44 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
                 <span className="font-mono text-xs">{siteUrl() + PAYPAL_WEBHOOK_PATH}</span>
               </p>
               <Checkbox label="Quitar las claves de PayPal guardadas aquí" name="clear_paypal" />
+            </SettingsRow>
+            <SettingsRow
+              label="Transferencia bancaria"
+              description="IBAN donde cobra la empresa y la app de Enable Banking (enablebanking.com > API applications: Application ID y el archivo .pem descargado al crearla)."
+            >
+              <Input
+                label="IBAN de la empresa"
+                name="TRANSFER_IBAN"
+                autoComplete="off"
+                placeholder={
+                  env.TRANSFER_IBAN
+                    ? formatIban(env.TRANSFER_IBAN)
+                    : "ES00 0000 0000 0000 0000 0000"
+                }
+              />
+              <Input
+                label="Titular de la cuenta"
+                name="TRANSFER_HOLDER"
+                autoComplete="off"
+                placeholder={env.TRANSFER_HOLDER || "Tripcelona S.L."}
+              />
+              <Input
+                label="Enable Banking: Application ID"
+                name="ENABLE_BANKING_APP_ID"
+                autoComplete="off"
+                placeholder={source("ENABLE_BANKING_APP_ID")}
+              />
+              <Textarea
+                label="Enable Banking: clave privada (contenido del archivo .pem)"
+                name="ENABLE_BANKING_PRIVATE_KEY"
+                autoComplete="off"
+                rows={3}
+                placeholder={source("ENABLE_BANKING_PRIVATE_KEY")}
+              />
+              <Checkbox
+                label="Quitar los datos de transferencia guardados aquí"
+                name="clear_transfer"
+              />
             </SettingsRow>
             <SettingsRow
               label="Redsys"
