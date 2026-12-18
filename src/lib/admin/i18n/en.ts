@@ -1532,6 +1532,12 @@ export const adminEn: Record<string, string> = {
   "h mientras haya transferencias pendientes (límite del banco).":
     "h while transfers are pending (bank limit).",
   "Comprobar ahora": "Check now",
+  "El cliente paga por transferencia a la cuenta de la empresa con su referencia en el concepto. La web lee la cuenta (solo lectura), confirma la reserva y envía el billete sola.":
+    "The customer pays by bank transfer to the company account with their reference in the payment description. The site reads the account (read-only), confirms the booking and sends the ticket on its own.",
+  "Última lectura con error": "Last read failed",
+  "El permiso del banco ha caducado": "The bank permission has expired",
+  "Pulsa «Volver a conectar banco» para seguir confirmando transferencias.":
+    "Click “Reconnect bank” to keep confirming transfers.",
   "URL de retorno para la app de Enable Banking:": "Return URL for the Enable Banking app:",
   "Espera una transferencia. Si ya ves el dinero en el banco y la web no la ha reconocido (por ejemplo, sin referencia), confírmala aquí: se envía el billete.":
     "Waiting for a bank transfer. If you already see the money in the bank and the site didn't recognise it (e.g. no reference), confirm it here: the ticket is sent.",

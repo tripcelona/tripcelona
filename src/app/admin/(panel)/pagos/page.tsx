@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
-import { CreditCard, Clock, RotateCcw, XCircle } from "lucide-react";
+import { AlertTriangle, CreditCard, Clock, Landmark, RotateCcw, XCircle } from "lucide-react";
+import { Badge } from "@/components/shadcn/badge";
+import { Button as ScButton } from "@/components/shadcn/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/shadcn/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/misc";
 import Link from "next/link";
 import {
   EmptyState,
@@ -228,63 +240,95 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
         </Panel>
       </div>
 
-      <div className="mt-6">
-        <Panel
-          title="Transferencia bancaria"
-          description="El cliente paga por transferencia a la cuenta de la empresa con su referencia en el concepto. La web lee la cuenta (solo lectura) y confirma la reserva y envía el billete sola."
-        >
-          <div className="space-y-3 px-4 pb-5 text-sm md:px-5">
-            <p>
-              <span className="font-semibold">Estado: </span>
-              {transfer
-                ? "Activa: los clientes ven «Transferencia bancaria» (excursiones a 3 días o más)."
-                : "No visible para los clientes todavía."}
-            </p>
-            <ul className="list-disc space-y-1 pl-5 text-tertiary">
-              <li>
-                IBAN de cobro:{" "}
-                {env.TRANSFER_IBAN ? formatIban(env.TRANSFER_IBAN) : "falta (en «Claves de pago»)"}
-              </li>
-              <li>
-                Claves de Enable Banking:{" "}
-                {env.ENABLE_BANKING_APP_ID && env.ENABLE_BANKING_PRIVATE_KEY
-                  ? "guardadas"
-                  : "faltan (en «Claves de pago»)"}
-              </li>
-              <li>
-                Banco:{" "}
-                {bankLink
-                  ? `${bankLink.bank}, ${bankOn ? "conectado" : "CADUCADO"} hasta el ${when(bankLink.validUntil)}`
-                  : "sin conectar"}
-              </li>
-              <li>
-                Última lectura: {bankSync.lastOkAt ? when(bankSync.lastOkAt) : "nunca"}
-                {bankSync.lastError ? ` (error: ${bankSync.lastError})` : ""}. Se lee cada{" "}
-                {SYNC_EVERY_MINUTES / 60} h mientras haya transferencias pendientes (límite del
-                banco).
-              </li>
-            </ul>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <form action={connectBank}>
-                <Button type="submit">
-                  {bankLink ? "Volver a conectar banco" : "Conectar banco"}
-                </Button>
-              </form>
-              {bankOn && (
-                <form action={syncBankNow}>
-                  <Button type="submit" variant="secondary">
-                    Comprobar ahora
-                  </Button>
-                </form>
-              )}
-            </div>
-            <p className="text-xs text-tertiary">
-              URL de retorno para la app de Enable Banking:{" "}
-              <span className="font-mono">{siteUrl() + BANK_CALLBACK_PATH}</span>
-            </p>
-          </div>
-        </Panel>
-      </div>
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Landmark aria-hidden className="size-4" />
+            Transferencia bancaria
+          </CardTitle>
+          <CardDescription>
+            El cliente paga por transferencia a la cuenta de la empresa con su referencia en el
+            concepto. La web lee la cuenta (solo lectura), confirma la reserva y envía el billete
+            sola.
+          </CardDescription>
+          <CardAction>
+            <Badge variant={transfer ? "default" : "secondary"}>
+              {transfer ? "Activa" : "No visible"}
+            </Badge>
+          </CardAction>
+        </CardHeader>
+        <CardContent className="space-y-4 text-sm">
+          {bankSync.lastError ? (
+            <Alert variant="destructive">
+              <AlertTriangle aria-hidden />
+              <AlertTitle>Última lectura con error</AlertTitle>
+              <AlertDescription>{bankSync.lastError}</AlertDescription>
+            </Alert>
+          ) : bankLink && !bankOn ? (
+            <Alert variant="warning">
+              <AlertTriangle aria-hidden />
+              <AlertTitle>El permiso del banco ha caducado</AlertTitle>
+              <AlertDescription>
+                Pulsa «Volver a conectar banco» para seguir confirmando transferencias.
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          <dl className="divide-y divide-sc-border rounded-lg border border-sc-border">
+            {[
+              [
+                "IBAN de cobro",
+                env.TRANSFER_IBAN ? (
+                  <span className="font-mono">{formatIban(env.TRANSFER_IBAN)}</span>
+                ) : (
+                  "Falta (en «Claves de pago»)"
+                ),
+              ],
+              [
+                "Claves de Enable Banking",
+                env.ENABLE_BANKING_APP_ID && env.ENABLE_BANKING_PRIVATE_KEY
+                  ? "Guardadas"
+                  : "Faltan (en «Claves de pago»)",
+              ],
+              [
+                "Banco",
+                bankLink
+                  ? `${bankLink.bank}, ${bankOn ? "conectado" : "caducado"} hasta el ${when(bankLink.validUntil)}`
+                  : "Sin conectar",
+              ],
+              [
+                "Última lectura",
+                `${bankSync.lastOkAt ? when(bankSync.lastOkAt) : "Nunca"} · cada ${SYNC_EVERY_MINUTES / 60} h mientras haya transferencias pendientes`,
+              ],
+            ].map(([label, value]) => (
+              <div
+                key={String(label)}
+                className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+              >
+                <dt className="shrink-0 text-sc-muted-foreground">{label}</dt>
+                <dd className="font-medium sm:text-right">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-xs text-sc-muted-foreground">
+            URL de retorno para la app de Enable Banking:{" "}
+            <span className="font-mono break-all">{siteUrl() + BANK_CALLBACK_PATH}</span>
+          </p>
+        </CardContent>
+        <CardFooter className="flex flex-wrap gap-2">
+          <form action={connectBank}>
+            <ScButton type="submit">
+              {bankLink ? "Volver a conectar banco" : "Conectar banco"}
+            </ScButton>
+          </form>
+          {bankOn && (
+            <form action={syncBankNow}>
+              <ScButton type="submit" variant="outline">
+                Comprobar ahora
+              </ScButton>
+            </form>
+          )}
+        </CardFooter>
+      </Card>
 
       <div className="mt-6">
         <Panel
