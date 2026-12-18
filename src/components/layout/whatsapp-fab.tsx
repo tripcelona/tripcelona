@@ -38,7 +38,7 @@ function PathWatcher({ onChange }: { onChange: (path: string) => void }) {
  * colors (owner icon, 2026-12-11) and a light shadow. It never moves: no
  * animation (the owner removed the blue dot on 2026-12-11).
  * The message is already written for the page and the language. On wide
- * screens it carries the label instead of sitting alone as a green circle.
+ * screens it is a smaller 48px square (owner, 2026-12-18).
  */
 export function WhatsAppFab({ href }: { href: string }) {
   const t = useT();
@@ -93,8 +93,7 @@ export function WhatsAppFab({ href }: { href: string }) {
           href={`${href}?text=${encodeURIComponent(message)}`}
           target="_blank"
           rel="noopener noreferrer"
-          // WCAG 2.5.3: the name must contain the visible text of the button.
-          aria-label={`${t("Contactar por WhatsApp")}: ${t("¿Dudas? Escríbenos")}`}
+          aria-label={t("Contactar por WhatsApp")}
           data-analytics="whatsapp_click"
           onClick={logClick}
           style={{
@@ -103,12 +102,11 @@ export function WhatsAppFab({ href }: { href: string }) {
             // real WhatsApp color behind the label.
             backgroundImage: "linear-gradient(180deg, #5bf675 0%, #25d366 100%)",
           }}
-          className="tc-whatsapp-fab fixed right-4 z-40 flex h-14 w-14 items-center justify-center gap-2.5 rounded-[16px] text-white shadow-[0_8px_20px_-6px_rgba(37,211,102,0.55)] md:w-auto md:justify-start md:pr-4"
+          // Owner 2026-12-18: on PC the label pill covered the "próximo viaje"
+          // ticket in the hero, so it is a small icon-only square everywhere.
+          className="tc-whatsapp-fab fixed right-4 z-40 flex size-14 items-center justify-center rounded-[16px] text-white shadow-[0_8px_20px_-6px_rgba(37,211,102,0.55)] md:right-5 md:size-12 md:rounded-[14px]"
         >
-          <WhatsAppBadgeIcon className="size-14 shrink-0" />
-          <span className="hidden text-sm font-semibold whitespace-nowrap md:inline">
-            {t("¿Dudas? Escríbenos")}
-          </span>
+          <WhatsAppBadgeIcon className="size-14 shrink-0 md:size-12" />
         </a>
       </aside>
     </>

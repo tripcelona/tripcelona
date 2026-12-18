@@ -81,7 +81,7 @@ function tripFacts(b: EmailBooking): [string, string][] {
         (b.departure.endsAt ? ` · regreso aprox. ${formatTime(b.departure.endsAt)}` : ""),
     ],
     ["Viajeros", String(b.travellers)],
-    ["Total pagado", formatPrice(b.totalCents)],
+    ["Total pagado", `${formatPrice(b.totalCents)} (IVA incluido)`],
   ];
   return facts;
 }
@@ -102,7 +102,7 @@ export function confirmationEmail(
   // reference, passengers, meeting point + Maps, wallet); else the old facts table.
   const details = ticket?.lines.length
     ? `${ticket.lines.map((l) => ticketBlock(l, ticket.wallet)).join("")}
-${rows([["Total pagado", formatPrice(b.cart?.totalCents ?? b.totalCents)]])}`
+${rows([["Total pagado", `${formatPrice(b.cart?.totalCents ?? b.totalCents)} (IVA incluido)`]])}`
     : `${rows(facts)}
 <h2 style="font-size:17px;margin:20px 0 6px">Punto de encuentro</h2>
 <p style="margin:0 0 12px">${esc(meeting)}</p>
@@ -174,13 +174,26 @@ export function ownerAlertEmail(b: EmailBooking, note?: string): EmailContent {
   };
 }
 
-export function paymentFailedEmail(b: EmailBooking, retryUrl: string): EmailContent {
+/**
+ * Sent when the bank refuses the card. Owner (2026-12-18): link back to the
+ * trip page, a second way to pay (Stripe, when its keys are saved) and, at the
+ * bottom, WhatsApp support so a card problem never ends the sale.
+ */
+export function paymentFailedEmail(
+  b: EmailBooking,
+  urls: { retry: string; stripe?: string | null; tour: string },
+): EmailContent {
   const facts: [string, string][] = [
     ["Referencia", b.reference],
     ["Excursión", b.tour.title],
     ["Viajeros", String(b.travellers)],
-    ["Total", formatPrice(b.totalCents)],
+    ["Total", `${formatPrice(b.totalCents)} (IVA incluido)`],
   ];
+  const wa = `${site.whatsappHref}?text=${encodeURIComponent(
+    `Hola, tengo un problema con el pago de mi reserva ${b.reference}.`,
+  )}`;
+  const help =
+    "¿Tienes algún problema con tu tarjeta? Escríbenos por WhatsApp y lo solucionamos contigo para que completes la reserva fácilmente.";
   return {
     subject: `No hemos podido cobrar tu reserva ${b.reference}`,
     html: layout(
@@ -188,10 +201,34 @@ export function paymentFailedEmail(b: EmailBooking, retryUrl: string): EmailCont
       `<h1 style="font-size:22px;margin:0 0 8px">Tu pago no se ha completado</h1>
 <p>Hola ${esc(b.customerName)}, el banco no ha autorizado el pago de tu reserva, así que todavía no está confirmada.</p>
 ${rows(facts)}
-<p>Puedes intentarlo de nuevo con otra tarjeta mientras queden plazas:</p>
-<p><a href="${retryUrl}" style="background:#003882;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Reintentar el pago</a></p>`,
+<p style="margin:0 0 6px"><a href="${esc(urls.tour)}" style="color:#003882;font-weight:bold">Ver la excursión ${esc(b.tour.title)} &rarr;</a></p>
+<p>Puedes intentarlo de nuevo, con la misma u otra tarjeta, mientras queden plazas:</p>
+<p style="margin:0 0 10px"><a href="${esc(urls.retry)}" style="background:#003882;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Reintentar el pago</a></p>
+${
+  urls.stripe
+    ? `<p style="margin:0 0 6px">¿Tu banco sigue rechazando la tarjeta? Paga con otra pasarela segura:</p>
+<p style="margin:0 0 10px"><a href="${esc(urls.stripe)}" style="background:#635bff;color:#ffffff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Pagar con Stripe</a></p>`
+    : ""
+}
+<div style="margin:22px 0 0;padding:16px;border-radius:12px;background:#e8faef;border:1px solid #bfeed1">
+<p style="margin:0 0 10px">${help}</p>
+<a href="${esc(wa)}" style="background:#25d366;color:#ffffff;padding:11px 16px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">WhatsApp ${esc(site.phoneDisplay)}</a>
+</div>`,
     ),
-    text: `Tu pago no se ha completado.\n\nHola ${b.customerName}, el banco no ha autorizado el pago de tu reserva, así que todavía no está confirmada.\n\n${textRows(facts)}\n\nReintentar el pago: ${retryUrl}`,
+    text: [
+      `Tu pago no se ha completado.`,
+      ``,
+      `Hola ${b.customerName}, el banco no ha autorizado el pago de tu reserva, así que todavía no está confirmada.`,
+      ``,
+      textRows(facts),
+      ``,
+      `Ver la excursión: ${urls.tour}`,
+      `Reintentar el pago: ${urls.retry}`,
+      ...(urls.stripe ? [`Pagar con Stripe: ${urls.stripe}`] : []),
+      ``,
+      help,
+      `WhatsApp: ${site.phoneDisplay} (${wa})`,
+    ].join("\n"),
   };
 }
 
@@ -256,6 +293,8 @@ export type TicketEmailLine = {
   startsAt: string;
   endsAt?: string | null;
   travellers?: number;
+  /** What this trip cost; shown with "IVA incluido". */
+  totalCents?: number;
   meetingPoint: string | null;
   mapUrl?: string | null;
   /** Absolute URL of the trip's cover photo (header of the ticket). */
@@ -354,6 +393,20 @@ export function ticketBlock(l: TicketEmailLine, wallet?: EmailWallet): string {
 <tr><td style="padding:4px 22px 14px"><div style="font-size:11px;font-weight:bold;letter-spacing:.8px;color:#545e67;text-transform:uppercase;margin-bottom:4px">Pasajeros</div>
 <table role="presentation" cellpadding="0" cellspacing="0">${pax}</table>
 <div style="font-size:12px;color:#545e67;margin-top:8px">Tu código QR de embarque está en el PDF adjunto. Llega ${BOARDING_MINUTES} minutos antes.</div></td></tr>
+<tr><td style="padding:0 22px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+${
+  l.totalCents !== undefined
+    ? `<td valign="top" width="50%" style="padding-right:6px"><div style="background:#f3f6fa;border-radius:14px;padding:12px 14px">
+<div style="font-size:11px;font-weight:bold;letter-spacing:.8px;color:#545e67;text-transform:uppercase">Precio total</div>
+<div style="font-size:19px;font-weight:bold;color:#0f1720">${formatPrice(l.totalCents)}</div>
+<div style="font-size:12px;font-weight:bold;color:#008234">IVA incluido</div></div></td>`
+    : ""
+}
+<td valign="top" style="padding-left:${l.totalCents !== undefined ? 6 : 0}px"><a href="${esc(site.whatsappHref)}" style="display:block;background:#e8faef;border-radius:14px;padding:12px 14px;text-decoration:none;border:1px solid #bfeed1">
+<div style="font-size:11px;font-weight:bold;letter-spacing:.8px;color:#545e67;text-transform:uppercase">&iquest;Dudas? WhatsApp</div>
+<div style="font-size:17px;font-weight:bold;color:#0f1720;white-space:nowrap">${esc(site.phoneDisplay)}</div>
+<div style="font-size:12px;color:#128c4a">Solo mensajes</div></a></td>
+</tr></table></td></tr>
 <tr><td style="padding:0 22px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3fa;border-radius:16px"><tr><td style="padding:16px 18px">
 <div style="font-size:11px;font-weight:bold;letter-spacing:.8px;color:#003882;text-transform:uppercase">&#128205; Punto de encuentro</div>
 <div style="font-size:15px;font-weight:bold;color:#0f1720;margin:6px 0 14px;line-height:1.4">${esc(meeting)}</div>
@@ -402,6 +455,10 @@ export function ticketText(l: TicketEmailLine, wallet?: EmailWallet): string[] {
     `${l.title} · ${formatDateLong(l.startsAt)}`,
     `Embarque ${formatTime(boarding)} · Salida ${formatTime(l.startsAt)}${l.endsAt ? ` · Regreso aprox. ${formatTime(l.endsAt)}` : ""}`,
     `Referencia: ${l.reference}`,
+    ...(l.totalCents !== undefined
+      ? [`Precio total: ${formatPrice(l.totalCents)} (IVA incluido)`]
+      : []),
+    `WhatsApp: ${site.phoneDisplay} (solo mensajes)`,
     `Punto de encuentro: ${meeting}`,
     `Cómo llegar (Google Maps): ${maps}`,
     `Pasajeros: ${l.passengers.map((p) => p.name).join(", ")}`,
