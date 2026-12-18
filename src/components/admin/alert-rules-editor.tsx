@@ -6,6 +6,7 @@
  * have fired, then the selected rule as an editable sentence with a live
  * preview chart against today's data. Saves all four rules at once.
  */
+import { switchClass } from "@/components/shadcn/form";
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
@@ -30,7 +31,7 @@ const TITLES: Record<AlertRule["id"], string> = {
 };
 
 const inline =
-  "mx-1 inline-block rounded-md bg-primary px-2 py-0.5 align-baseline text-sm font-semibold text-brand-secondary shadow-xs ring-1 ring-primary ring-inset outline-none focus:ring-2 focus:ring-brand";
+  "mx-1 inline-block rounded-md border border-sc-input bg-sc-background px-2 py-0.5 align-baseline text-sm font-medium shadow-xs outline-none focus-visible:border-sc-ring focus-visible:ring-[3px] focus-visible:ring-sc-ring/50";
 
 function NumberField({
   value,
@@ -187,7 +188,7 @@ export function AlertRulesEditor({
 
       <section
         aria-label="Avisos"
-        className="overflow-hidden rounded-xl bg-primary ring-1 ring-secondary"
+        className="overflow-hidden rounded-xl border border-sc-border bg-sc-card shadow-sm"
       >
         <div className="border-b border-secondary px-4 py-4 md:px-5">
           <h2 className="text-md font-semibold tracking-tight text-primary">Tus avisos</h2>
@@ -207,20 +208,14 @@ export function AlertRulesEditor({
                   active && "bg-secondary",
                 )}
               >
-                <span className="relative mt-0.5 inline-flex h-5 w-9 shrink-0 md:mt-0">
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    aria-label={`Activar: ${TITLES[r.id]}`}
-                    checked={r.enabled}
-                    onChange={() => toggle(i)}
-                    className="peer h-5 w-9 cursor-pointer appearance-none rounded-full bg-tertiary transition-colors duration-150 checked:bg-brand-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                  />
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-sm transition-transform duration-150 peer-checked:translate-x-4"
-                  />
-                </span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label={`Activar: ${TITLES[r.id]}`}
+                  checked={r.enabled}
+                  onChange={() => toggle(i)}
+                  className={cx(switchClass, "mt-0.5 md:mt-0")}
+                />
                 <button
                   type="button"
                   aria-pressed={active}
@@ -252,7 +247,7 @@ export function AlertRulesEditor({
 
       <section
         aria-label="Editar este aviso"
-        className="overflow-hidden rounded-xl bg-primary ring-1 ring-secondary"
+        className="overflow-hidden rounded-xl border border-sc-border bg-sc-card shadow-sm"
       >
         <div className="border-b border-secondary px-4 py-4 md:px-5">
           <h2 className="text-md font-semibold tracking-tight text-primary">Editar este aviso</h2>

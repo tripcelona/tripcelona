@@ -6,6 +6,8 @@
  * section groups with their pages underneath, and the signed-in account menu
  * at the bottom. Below lg it becomes a sheet opened from the top bar.
  */
+import { buttonVariants } from "@/components/shadcn/button";
+import { inputClass } from "@/components/shadcn/form";
 import {
   ActivityIcon,
   BellIcon,
@@ -167,7 +169,7 @@ export function SidebarBrand() {
   return (
     <Link href="/admin" className="flex items-center gap-2 rounded-md">
       <Logo className="h-10" />
-      <span className="rounded-md bg-tertiary px-1.5 py-0.5 text-[11px] font-medium text-tertiary">
+      <span className="rounded-md bg-sc-muted px-1.5 py-0.5 text-xs font-medium text-sc-muted-foreground">
         Admin
       </span>
     </Link>
@@ -185,8 +187,10 @@ function BrandMenu() {
               <Logo className="h-auto w-7" />
             </span>
             <span className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-semibold text-primary">Tripcelona</span>
-              <span className="truncate text-xs text-tertiary">Panel de administración</span>
+              <span className="truncate font-medium">Tripcelona</span>
+              <span className="truncate text-xs text-sc-muted-foreground">
+                Panel de administración
+              </span>
             </span>
             <ChevronsUpDownIcon aria-hidden className="ml-auto" />
           </SidebarMenuButton>
@@ -326,8 +330,8 @@ function NavUser({ staff }: { staff: Staff }) {
         <AvatarFallback className="rounded-lg">{initials(staff)}</AvatarFallback>
       </Avatar>
       <span className="grid flex-1 text-left text-sm leading-tight">
-        <span className="truncate font-semibold text-primary">{name}</span>
-        <span className="truncate text-xs text-tertiary">{staff.email}</span>
+        <span className="truncate font-medium">{name}</span>
+        <span className="truncate text-xs text-sc-muted-foreground">{staff.email}</span>
       </span>
     </>
   );
@@ -346,7 +350,7 @@ function NavUser({ staff }: { staff: Staff }) {
           >
             <DropdownMenuLabel className="flex items-center gap-2 px-2.5">
               {card}
-              <span className="rounded-md bg-tertiary px-1.5 py-0.5 text-[11px] font-medium text-tertiary">
+              <span className="rounded-md bg-sc-muted px-1.5 py-0.5 text-xs font-medium text-sc-muted-foreground">
                 {role}
               </span>
             </DropdownMenuLabel>
@@ -394,11 +398,11 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
   const iconLink =
     "relative inline-flex size-9 items-center justify-center rounded-full text-fg-secondary outline-focus-ring transition-colors hover:bg-tertiary focus-visible:outline-2";
   return (
-    <header className="sticky top-0 z-30 flex h-15 shrink-0 items-center gap-3 border-b border-secondary bg-primary px-4 md:px-6 print:hidden">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-sc-border bg-sc-background px-4 md:px-6 print:hidden">
       <SidebarTrigger className="-ml-1 lg:hidden" />
       <nav aria-label="Ruta" className="min-w-0 text-sm md:hidden">
         <ol className="flex items-center gap-1.5 truncate">
-          <li className="truncate font-medium text-primary">{page ?? section}</li>
+          <li className="truncate font-medium">{page ?? section}</li>
         </ol>
       </nav>
       {staff.role === "owner" && (
@@ -409,7 +413,7 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
         >
           <SearchIcon
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-quaternary"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-sc-muted-foreground"
           />
           <input
             ref={searchRef}
@@ -417,9 +421,9 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
             name="q"
             aria-label="Buscar reservas"
             placeholder="Buscar reservas (nombre, email, referencia)"
-            className="h-9.5 w-full rounded-lg bg-primary py-2 pr-14 pl-9 text-sm text-primary ring-1 ring-secondary outline-none ring-inset placeholder:text-quaternary focus:ring-2 focus:ring-brand"
+            className={cn(inputClass, "h-9 bg-sc-background pr-14 pl-9")}
           />
-          <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-secondary px-1.5 font-sans text-[11px] text-quaternary lg:block">
+          <kbd className="pointer-events-none absolute top-1/2 right-2 hidden h-5 -translate-y-1/2 items-center rounded-sm bg-sc-muted px-1.5 font-sans text-xs font-medium text-sc-muted-foreground lg:inline-flex">
             ⌘ K
           </kbd>
         </form>
@@ -442,13 +446,16 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
           href="/"
           target="_blank"
           rel="noreferrer"
-          className="ml-1 hidden h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary shadow-xs ring-1 ring-secondary outline-focus-ring ring-inset transition-colors hover:bg-secondary focus-visible:outline-2 md:inline-flex"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "ml-1 hidden md:inline-flex",
+          )}
         >
-          <ExternalLinkIcon aria-hidden className="size-4 text-fg-quaternary" />
+          <ExternalLinkIcon aria-hidden className="size-4 text-sc-muted-foreground" />
           Ver la web
         </a>
         <AdminLanguageSwitch />
-        <span aria-hidden className="mx-1 hidden h-6 w-px bg-border-secondary md:block" />
+        <span aria-hidden className="mx-1 hidden h-4 w-px bg-sc-border md:block" />
         <Link
           href="/admin/cuenta"
           title="Mi cuenta"
@@ -458,7 +465,7 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
           <span aria-hidden>
             <Avatar className="size-9 rounded-full">
               <AvatarImage src={staff.avatar} alt="" />
-              <AvatarFallback className="rounded-full bg-brand-solid text-xs font-semibold text-white">
+              <AvatarFallback className="rounded-lg bg-sc-muted text-xs font-medium text-sc-foreground">
                 {initials(staff)}
               </AvatarFallback>
             </Avatar>
