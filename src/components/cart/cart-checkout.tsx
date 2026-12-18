@@ -13,9 +13,9 @@ import { useCart } from "@/lib/cart/store";
 import { formatDateLong, formatPrice } from "@/lib/tours/format";
 import { cartTotal, useCartLines } from "./use-cart-lines";
 import { FormCard, PaymentMethodCard } from "@/components/booking/checkout-ui";
-import type { PaymentProvider } from "@/lib/payments/config";
+import type { CheckoutGateway } from "@/lib/payments/config";
 
-export function CartCheckout({ provider }: { provider: PaymentProvider | "choice" | null }) {
+export function CartCheckout({ provider }: { provider: CheckoutGateway }) {
   const items = useCart();
   const { lines, loading, empty } = useCartLines();
   const locale = useLocale();
@@ -154,7 +154,7 @@ export function CartCheckout({ provider }: { provider: PaymentProvider | "choice
             </span>
           </p>
 
-          <PaymentMethodCard provider={provider} />
+          <PaymentMethodCard gateway={provider} />
 
           <div className="mt-5">
             <Checkbox

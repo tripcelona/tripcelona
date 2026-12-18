@@ -409,8 +409,8 @@ export const en: Dictionary = {
   "No hay otras fechas con plazas ahora mismo.": "There are no other dates with seats right now.",
   "Hola, me interesa «{title}» pero la fecha está completa.":
     "Hello, I am interested in «{title}» but the date is full.",
-  "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra tarjeta.":
-    "The payment was not completed. You can try again, with the same or another card.",
+  "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra forma de pago.":
+    "The payment was not completed. You can try again, with the same or another payment method.",
   "Lo sentimos: mientras tanto se han agotado las plazas de esta salida.":
     "Sorry: in the meantime the seats on this departure have sold out.",
   "El pago con tarjeta no está disponible ahora mismo.": "Card payment is not available right now.",
@@ -779,4 +779,11 @@ export const en: Dictionary = {
     "Hi, I have a question about this trip: {title}.",
   "Hola, tengo una pregunta sobre la excursión: {title} ({detail}).":
     "Hi, I have a question about this trip: {title} ({detail}).",
+  "Elige cómo pagar": "Choose how to pay",
+  "Pagar con PayPal": "Pay with PayPal",
+  "Pago seguro: con 3D Secure en la pasarela del banco o en PayPal.":
+    "Secure payment: with 3D Secure on the bank's gateway, or on PayPal.",
+  "Te llevamos a PayPal para completar el pago de forma segura.":
+    "We'll take you to PayPal to complete the payment securely.",
+  "Pago seguro con tu cuenta PayPal": "Secure payment with your PayPal account",
 };

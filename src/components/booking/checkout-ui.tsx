@@ -2,11 +2,11 @@
 
 import { Check, Lock } from "lucide-react";
 import Image from "next/image";
-import type { ReactNode } from "react";
-import { PAYMENT_METHODS } from "@/lib/brand-assets";
+import { useState, type ReactNode } from "react";
+import { PAYMENT_METHODS, PAYPAL_LOGO } from "@/lib/brand-assets";
 import { cn } from "@/lib/cn";
 import { useT } from "@/components/i18n/provider";
-import type { PaymentProvider } from "@/lib/payments/config";
+import type { CardProvider, CheckoutGateway } from "@/lib/payments/config";
 
 const STEPS = ["Carrito", "Datos y pago", "Confirmación"];
 
@@ -73,51 +73,141 @@ export function FormCard({ title, children }: { title: string; children: ReactNo
   );
 }
 
-const GATEWAY: Record<PaymentProvider | "choice", string> = {
+const GATEWAY: Record<CardProvider | "choice", string> = {
   choice: "Pago seguro con tarjeta",
   stripe: "Pago seguro con Stripe",
   redsys: "Pago seguro con Redsys",
   paycomet: "Pago seguro con PAYCOMET",
 };
 
-/**
- * The payment method card. The site takes card payments through one gateway
- * at a time (PAYMENT_PROVIDER), so this shows that single option as selected.
- */
-export function PaymentMethodCard({ provider }: { provider: PaymentProvider | "choice" | null }) {
+function Radio({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "mt-1 flex size-4 shrink-0 items-center justify-center rounded-full ring-1 ring-inset",
+        checked ? "ring-brand" : "ring-primary",
+      )}
+    >
+      {checked && <span className="size-2 rounded-full bg-brand-solid" />}
+    </span>
+  );
+}
+
+function CardLogos() {
   const t = useT();
+  return (
+    <ul className="mt-3 flex flex-wrap gap-2" aria-label={t("Tarjetas aceptadas")}>
+      {PAYMENT_METHODS.map((m) => (
+        <li key={m.name}>
+          <Image
+            src={m.src}
+            alt={m.name}
+            width={72}
+            height={45}
+            className="h-6 w-auto rounded ring-1 ring-secondary ring-inset"
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The payment method card. Card payments go through one gateway
+ * (PAYMENT_PROVIDER); when PayPal keys are saved the customer can pick PayPal
+ * instead, and that choice is carried to the pay step as `metodo`.
+ */
+export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
+  const t = useT();
+  const [method, setMethod] = useState<"card" | "paypal">(gateway.card ? "card" : "paypal");
+  const cardText = gateway.card
+    ? t(GATEWAY[gateway.card])
+    : t("Pago con tarjeta no disponible ahora mismo");
+
+  if (!gateway.paypal)
+    return (
+      <fieldset className="mt-6">
+        <legend className="mb-3 text-sm font-semibold text-primary">{t("Método de pago")}</legend>
+        <div className="rounded-2xl bg-primary p-4 ring-2 ring-brand">
+          <div className="flex items-start gap-3">
+            <Radio checked />
+            <div>
+              <p className="font-semibold text-primary">{t("Tarjeta de crédito o débito")}</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
+                <Lock aria-hidden className="size-3.5" />
+                {cardText}
+              </p>
+            </div>
+          </div>
+          <CardLogos />
+        </div>
+      </fieldset>
+    );
+
+  const option = (checked: boolean) =>
+    cn(
+      "block cursor-pointer rounded-2xl bg-primary p-4 transition-shadow",
+      checked ? "ring-2 ring-brand" : "ring-1 ring-secondary ring-inset hover:ring-primary",
+    );
   return (
     <fieldset className="mt-6">
       <legend className="mb-3 text-sm font-semibold text-primary">{t("Método de pago")}</legend>
-      <div className="rounded-2xl bg-primary p-4 ring-2 ring-brand">
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden
-            className="mt-1 flex size-4 shrink-0 items-center justify-center rounded-full ring-1 ring-brand ring-inset"
-          >
-            <span className="size-2 rounded-full bg-brand-solid" />
+      <div className="space-y-3">
+        {gateway.card && (
+          <label className={option(method === "card")}>
+            <input
+              type="radio"
+              name="metodo"
+              value="card"
+              checked={method === "card"}
+              onChange={() => setMethod("card")}
+              className="sr-only"
+            />
+            <span className="flex items-start gap-3">
+              <Radio checked={method === "card"} />
+              <span>
+                <span className="block font-semibold text-primary">
+                  {t("Tarjeta de crédito o débito")}
+                </span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
+                  <Lock aria-hidden className="size-3.5" />
+                  {cardText}
+                </span>
+              </span>
+            </span>
+            <CardLogos />
+          </label>
+        )}
+        <label className={option(method === "paypal")}>
+          <input
+            type="radio"
+            name="metodo"
+            value="paypal"
+            checked={method === "paypal"}
+            onChange={() => setMethod("paypal")}
+            className="sr-only"
+          />
+          <span className="flex items-start justify-between gap-3">
+            <span className="flex items-start gap-3">
+              <Radio checked={method === "paypal"} />
+              <span>
+                <span className="block font-semibold text-primary">PayPal</span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
+                  <Lock aria-hidden className="size-3.5" />
+                  {t("Pago seguro con tu cuenta PayPal")}
+                </span>
+              </span>
+            </span>
+            <Image
+              src={PAYPAL_LOGO}
+              alt="PayPal"
+              width={72}
+              height={45}
+              className="h-7 w-auto shrink-0 rounded ring-1 ring-secondary ring-inset"
+            />
           </span>
-          <div>
-            <p className="font-semibold text-primary">{t("Tarjeta de crédito o débito")}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
-              <Lock aria-hidden className="size-3.5" />
-              {provider ? t(GATEWAY[provider]) : t("Pago con tarjeta no disponible ahora mismo")}
-            </p>
-          </div>
-        </div>
-        <ul className="mt-3 flex flex-wrap gap-2" aria-label={t("Tarjetas aceptadas")}>
-          {PAYMENT_METHODS.map((m) => (
-            <li key={m.name}>
-              <Image
-                src={m.src}
-                alt={m.name}
-                width={72}
-                height={45}
-                className="h-6 w-auto rounded ring-1 ring-secondary ring-inset"
-              />
-            </li>
-          ))}
-        </ul>
+        </label>
       </div>
     </fieldset>
   );

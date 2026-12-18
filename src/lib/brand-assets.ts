@@ -8,6 +8,9 @@ export const PAYMENT_METHODS = [
   { name: "Discover", src: "/brand/payments/discover.png" },
 ] as const;
 
+/** PayPal mark for the payment method choice (only shown when PayPal is configured). */
+export const PAYPAL_LOGO = "/brand/payments/paypal.png";
+
 /** Award badges, shown exactly as supplied by the owner. */
 export const BADGES = [
   { name: "Tripadvisor", src: "/brand/badges/tripadvisor.png", width: 86, height: 86 },
