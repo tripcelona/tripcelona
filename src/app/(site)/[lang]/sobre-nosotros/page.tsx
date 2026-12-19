@@ -115,7 +115,7 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
     t("Eliges tu excursión y reservas online."),
     t("Recibes tu billete por email al momento."),
     t("El día antes te enviamos el horario, el programa y el punto de encuentro."),
-    t("Nos vemos junto a la Estació del Nord, ¡y a disfrutar!"),
+    t("Nos vemos junto a las Torres Venecianas, ¡y a disfrutar!"),
   ];
 
   return (
