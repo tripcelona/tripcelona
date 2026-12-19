@@ -5,13 +5,17 @@ import { ClearCart } from "@/components/cart/clear-cart";
 import { FormAlert } from "@/components/forms/form-bits";
 import { BookingSummary } from "@/components/booking/booking-summary";
 import { WhatsAppCta } from "@/components/tours/empty-state";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getBookingDetails } from "@/lib/booking/details";
-import { availableProviders } from "@/lib/payments/config";
+import { payStepProviders } from "@/lib/payments/config";
+import { PayForm } from "@/components/booking/pay-form";
 import { createT } from "@/lib/i18n/translate";
-import { isLocale, type Locale } from "@/lib/i18n/config";
+import { isLocale } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
+import { PaymentTrust } from "@/components/booking/payment-trust";
+import { getGoogleRating } from "@/lib/content/queries";
+import Link from "@/components/i18n/link";
 import { Illustration } from "@/components/illustrations/illustration";
 
 export async function generateMetadata({
@@ -22,10 +26,9 @@ export async function generateMetadata({
   return { title: isLocale(lang) ? createT(lang)(title) : title, robots: { index: false } };
 }
 
-const GATEWAY_NAME = { stripe: "Stripe", paycomet: "Banco Sabadell", redsys: "Redsys" } as const;
-
 const NOTICES: Record<string, string> = {
-  error: "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra tarjeta.",
+  error:
+    "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra forma de pago.",
   no_seats: "Lo sentimos: mientras tanto se han agotado las plazas de esta salida.",
   not_configured: "El pago con tarjeta no está disponible ahora mismo.",
   not_pending: "Esta reserva ya no está pendiente de pago.",
@@ -114,8 +117,13 @@ async function Pending({
     );
   }
 
-  const providers = await availableProviders();
-  const provider = providers[0];
+  // After a refused card (or from the failed-payment email) Stripe is offered
+  // as a second gateway when its keys are saved (owner, 2026-12-18).
+  const method = first(params.metodo);
+  const failed = first(params.pago) === "error";
+  const providers = await payStepProviders(failed || method === "stripe");
+  const wanted = method === "paypal" || method === "stripe" ? method : failed ? "stripe" : "";
+  const preselected = providers.find((p) => p === wanted) ?? providers[0];
   const canPay = providers.length > 0;
   return (
     <>
@@ -135,39 +143,15 @@ async function Pending({
       )}
       <BookingSummary booking={booking} locale={locale} />
       {canPay ? (
-        <form method="post" action="/api/pagos/iniciar" className="mt-6">
-          <input type="hidden" name="bookingId" value={booking.id} />
-          <input type="hidden" name="locale" value={locale} />
-          {providers.length > 1 && (
-            <fieldset className="mb-4 space-y-2">
-              <legend className="mb-2 text-sm font-semibold text-primary">
-                {t("Elige la pasarela de pago")}
-              </legend>
-              {providers.map((p, i) => (
-                <label
-                  key={p}
-                  className="flex cursor-pointer items-center gap-3 rounded-xl bg-primary p-3 ring-1 ring-secondary ring-inset has-[:checked]:ring-2 has-[:checked]:ring-brand"
-                >
-                  <input type="radio" name="provider" value={p} defaultChecked={i === 0} />
-                  <span className="font-medium text-primary">{GATEWAY_NAME[p]}</span>
-                </label>
-              ))}
-            </fieldset>
-          )}
-          <Button type="submit" size="lg" className="w-full sm:w-auto">
-            {t("Pagar con tarjeta")}
-          </Button>
-          <p className="mt-2 text-sm text-tertiary">
-            {providers.length > 1
-              ? t("Pago seguro con 3D Secure en la pasarela que elijas.")
-              : t(
-                  "Pago seguro en la pasarela del banco ({provider}), con verificación 3D Secure.",
-                  {
-                    provider: GATEWAY_NAME[provider],
-                  },
-                )}
-          </p>
-        </form>
+        <PayForm
+          bookingId={booking.id}
+          locale={locale}
+          providers={providers}
+          preselected={preselected}
+        />
+      ) : null}
+      {canPay ? (
+        <PaymentTrust rating={await getGoogleRating()} className="mt-6" />
       ) : (
         <p className="mt-6">
           {t(
@@ -175,13 +159,30 @@ async function Pending({
           )}
         </p>
       )}
-      <div className="mt-6">
-        <WhatsAppCta
-          label="¿Dudas? Escríbenos"
-          locale={locale}
-          message={t("Hola, tengo la reserva {ref} pendiente de pago.", { ref: booking.reference })}
-        />
+      <div className="mt-8 rounded-2xl bg-[#e8faef] p-5 ring-1 ring-[#25d366]/30 ring-inset">
+        <p className="text-sm text-primary">
+          {t(
+            "¿Tienes algún problema con tu tarjeta? Escríbenos por WhatsApp y lo solucionamos contigo para que completes la reserva fácilmente.",
+          )}
+        </p>
+        <div className="mt-4">
+          <WhatsAppCta
+            label="Escríbenos por WhatsApp"
+            locale={locale}
+            message={t("Hola, tengo un problema con el pago de mi reserva {ref}.", {
+              ref: booking.reference,
+            })}
+          />
+        </div>
       </div>
+      <p className="mt-4 text-sm">
+        <Link
+          href={`/excursiones/${booking.tour.slug}`}
+          className="font-semibold text-brand-secondary underline-offset-4 hover:underline"
+        >
+          {t("Ver la excursión")} →
+        </Link>
+      </p>
     </>
   );
 }

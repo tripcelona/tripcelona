@@ -26,7 +26,12 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const [staff, jar] = await Promise.all([requireStaff(), cookies()]);
   return (
     <AdminShell
-      staff={{ role: staff.role, email: staff.email, name: staff.name ?? null }}
+      staff={{
+        role: staff.role,
+        email: staff.email,
+        name: staff.name ?? null,
+        avatar: staff.avatar,
+      }}
       defaultOpen={jar.get(SIDEBAR_COOKIE)?.value !== "false"}
     >
       <main id="contenido" tabIndex={-1} className="px-4 pt-6 pb-12 outline-none md:px-8 md:pt-8">

@@ -1,16 +1,24 @@
 /**
- * Admin building blocks in the Untitled UI style. Badges and featured icons
- * are the Untitled UI React components (MIT, © 2025 Untitled UI,
- * https://github.com/untitleduico/react, vendored in src/components/uui).
- * Page headers, breadcrumbs, section headers/footers, cards, tables and
- * metrics are recreated after the Untitled UI patterns with native markup,
- * so they render on the server. See THIRD_PARTY_NOTICES.md.
+ * Admin building blocks on the shadcn-solid components (MIT, © hngngn,
+ * https://github.com/hngngn/shadcn-solid; React ports in
+ * src/components/shadcn): Breadcrumb, Card, Badge, Table and Progress.
+ * Server-rendered, same API as before so every admin page keeps working.
  */
-import { ArrowUpRight, ChevronRight, HomeLine } from "@untitledui/icons";
+import { ArrowUpRight, HomeLine } from "@untitledui/icons";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
-import { BadgeWithDot } from "@/components/uui/base/badges/badges";
+import { Badge } from "@/components/shadcn/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  Progress,
+} from "@/components/shadcn/misc";
+import { tableCellClass, tableHeadClass } from "@/components/shadcn/table";
 import { cn } from "@/lib/cn";
 export { EmptyState } from "./empty-state";
 
@@ -19,42 +27,29 @@ export type Crumb = { href?: string; label: string };
 /** Breadcrumbs: home icon, chevrons, current page last (not a link). */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
-    <nav aria-label="Migas de pan" className="mb-4">
-      <ol className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
-        <li className="flex items-center">
-          <Link
-            href="/admin"
-            className="flex rounded-md p-1 text-fg-quaternary hover:bg-primary_hover hover:text-fg-quaternary_hover"
-          >
-            <HomeLine aria-hidden className="size-5" />
+    <Breadcrumb className="mb-4">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/admin" className="flex">
+            <HomeLine aria-hidden className="size-4" />
             <span className="sr-only">Panel</span>
-          </Link>
-        </li>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
         {items.map((c, i) => {
           const last = i === items.length - 1;
-          return (
-            <li key={`${c.label}-${i}`} className="flex items-center gap-1.5">
-              <ChevronRight aria-hidden className="size-4 text-fg-quaternary" />
+          return [
+            <BreadcrumbSeparator key={`s-${i}`} />,
+            <BreadcrumbItem key={`${c.label}-${i}`}>
               {c.href && !last ? (
-                <Link
-                  href={c.href}
-                  className="rounded-md px-1 py-0.5 text-tertiary hover:bg-primary_hover hover:text-tertiary_hover"
-                >
-                  {c.label}
-                </Link>
+                <BreadcrumbLink href={c.href}>{c.label}</BreadcrumbLink>
               ) : (
-                <span
-                  aria-current={last ? "page" : undefined}
-                  className="rounded-md bg-primary_hover px-2 py-1 font-semibold text-fg-secondary"
-                >
-                  {c.label}
-                </span>
+                <BreadcrumbPage>{c.label}</BreadcrumbPage>
               )}
-            </li>
-          );
+            </BreadcrumbItem>,
+          ];
         })}
-      </ol>
-    </nav>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 
@@ -94,12 +89,12 @@ export function PageTitle({
   return (
     <header className="mb-8">
       {trail && <Breadcrumbs items={trail} />}
-      <div className="flex flex-col gap-4 border-b border-secondary pb-5 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl leading-8 font-semibold tracking-[-0.025em] text-primary md:text-3xl md:leading-9">
-            {children}
-          </h1>
-          {description && <div className="mt-1.5 text-sm text-tertiary">{description}</div>}
+          <h1 className="text-2xl font-semibold tracking-tight text-sc-foreground">{children}</h1>
+          {description && (
+            <div className="mt-1 text-sm text-sc-muted-foreground">{description}</div>
+          )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
       </div>
@@ -124,16 +119,16 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 border-b border-secondary pb-5 md:flex-row md:items-start md:justify-between",
+        "flex flex-col gap-4 border-b border-sc-border pb-4 md:flex-row md:items-start md:justify-between",
         className,
       )}
     >
       <div className="min-w-0">
-        <h2 className="flex items-center gap-2 text-lg font-semibold tracking-normal text-primary">
+        <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-sc-foreground">
           {title}
           {badge}
         </h2>
-        {description && <p className="mt-1 text-sm text-tertiary">{description}</p>}
+        {description && <p className="mt-1 text-sm text-sc-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </div>
@@ -149,8 +144,8 @@ export function SectionFooter({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 border-t border-secondary pt-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="text-sm text-tertiary">{children}</div>
+    <div className="flex flex-col gap-4 border-t border-sc-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="text-sm text-sc-muted-foreground">{children}</div>
       {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </div>
   );
@@ -185,29 +180,31 @@ export function Panel({
     <section
       id={id}
       className={cn(
-        "mb-6 flex flex-col overflow-hidden rounded-xl bg-primary ring-1 ring-secondary",
+        "mb-6 flex flex-col overflow-hidden rounded-xl border border-sc-border bg-sc-card text-sc-card-foreground shadow-sm",
         className,
       )}
     >
       {hasHeader && (
-        <div className="flex flex-col gap-3 border-b border-secondary px-4 py-4 md:flex-row md:items-center md:justify-between md:px-5">
+        <div className="flex flex-col gap-3 border-b border-sc-border px-4 py-4 md:flex-row md:items-center md:justify-between md:px-6">
           <div className="min-w-0">
             {title && (
-              <h2 className="flex items-center gap-2 text-md font-semibold tracking-tight text-primary">
+              <h2 className="flex items-center gap-2 leading-none font-semibold">
                 {title}
                 {badge}
               </h2>
             )}
-            {description && <p className="mt-0.5 text-sm text-tertiary">{description}</p>}
+            {description && (
+              <p className="mt-1.5 text-sm text-sc-muted-foreground">{description}</p>
+            )}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
-      <div className="px-4 py-5 md:px-5 [&>div[data-table]:first-child]:-mt-5 [&>div[data-table]:last-child]:-mb-5">
+      <div className="px-4 py-5 md:px-6 [&>div[data-table]:first-child]:-mt-5 [&>div[data-table]:last-child]:-mb-5">
         {children}
       </div>
       {footer && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-secondary bg-secondary px-4 py-3 text-sm text-tertiary md:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sc-border px-4 py-3 text-sm text-sc-muted-foreground md:px-6">
           {footer}
         </div>
       )}
@@ -218,9 +215,9 @@ export function Panel({
 /** Count badge for card headers ("12 reservas"). */
 export function CountBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-full bg-brand-primary px-2 py-0.5 text-xs font-medium text-brand-secondary ring-1 ring-brand-200 ring-inset">
+    <Badge variant="secondary" className="rounded-full">
       {children}
-    </span>
+    </Badge>
   );
 }
 
@@ -233,11 +230,11 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
       tabIndex={0}
       role="region"
       aria-label={props["aria-label"] ?? "Tabla"}
-      className="-mx-4 overflow-x-auto outline-focus-ring focus-visible:outline-2 md:-mx-5"
+      className="-mx-4 overflow-x-auto outline-none focus-visible:ring-[3px] focus-visible:ring-sc-ring/50 md:-mx-6"
     >
       <table
         className={cn(
-          "w-full min-w-[560px] border-collapse text-left text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-secondary [&_tbody_tr:last-child>td]:border-b-0",
+          "w-full min-w-[560px] caption-bottom border-collapse text-left text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-sc-muted/50 [&_tbody_tr:last-child>td]:border-b-0",
           className,
         )}
         {...props}
@@ -246,15 +243,20 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
   );
 }
 
-export const th =
-  "h-9 border-b border-secondary bg-secondary px-4 py-2 text-xs font-medium whitespace-nowrap text-quaternary first:pl-4 md:px-5";
-export const td = "border-b border-secondary px-4 py-3 align-middle text-sm text-tertiary md:px-5";
+export const th = cn(
+  tableHeadClass,
+  "border-b border-sc-border px-4 text-sc-muted-foreground md:px-6",
+);
+export const td = cn(
+  tableCellClass,
+  "border-b border-sc-border px-4 py-3 whitespace-normal md:px-6",
+);
 
 /** Footer line under a list: "12 reservas". */
 export function ResultCount({ count, one, many }: { count: number; one: string; many: string }) {
   return (
-    <p role="status" className="text-sm text-tertiary">
-      <span className="font-semibold text-secondary">{count}</span> {count === 1 ? one : many}
+    <p role="status" className="text-sm text-sc-muted-foreground">
+      <span className="font-medium text-sc-foreground">{count}</span> {count === 1 ? one : many}
     </p>
   );
 }
@@ -278,45 +280,43 @@ export function StatCard({
   const body = (
     <>
       <div className="flex items-start gap-2.5 sm:items-center sm:gap-3">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-fg-brand-primary ring-1 ring-brand ring-inset sm:size-8">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-sc-border text-sc-muted-foreground sm:size-8">
           <Icon aria-hidden className="size-4" />
         </span>
-        <span className="text-xs leading-5 font-medium text-tertiary sm:text-sm">{label}</span>
+        <span className="text-xs leading-5 text-sc-muted-foreground sm:text-sm">{label}</span>
         {href && (
           <ArrowUpRight
             aria-hidden
-            className="ml-auto hidden size-4 shrink-0 text-fg-quaternary transition-colors group-hover:text-fg-brand-primary sm:block"
+            className="ml-auto hidden size-4 shrink-0 text-sc-muted-foreground transition-colors group-hover:text-sc-foreground sm:block"
           />
         )}
       </div>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-2 sm:mt-5">
-        <span className="text-2xl leading-8 font-semibold tracking-[-0.03em] text-primary tabular-nums sm:text-3xl sm:leading-9">
+        <span className="text-2xl font-semibold tracking-tight text-sc-foreground tabular-nums @[250px]/card:text-3xl sm:text-3xl">
           {value}
         </span>
         {trend && (
           <span
             className={cn(
-              "inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset",
-              trend.up
-                ? "bg-utility-success-50 text-utility-success-700 ring-utility-success-200"
-                : "bg-utility-error-50 text-utility-error-700 ring-utility-error-200",
+              "inline-flex items-center gap-1 rounded-md border border-sc-border px-2 py-0.5 text-xs font-medium",
+              trend.up ? "text-sc-success" : "text-sc-destructive",
             )}
           >
             {trend.up ? "↑" : "↓"} {trend.value}
           </span>
         )}
       </div>
-      {hint && <p className="mt-1 text-xs text-tertiary sm:mt-2 sm:text-sm">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-sc-muted-foreground sm:mt-2 sm:text-sm">{hint}</p>}
     </>
   );
   const cls =
-    "group flex flex-col rounded-xl bg-primary p-4 shadow-xs ring-1 ring-secondary sm:p-5";
+    "group @container/card flex flex-col rounded-xl border border-sc-border bg-sc-card p-4 text-sc-card-foreground shadow-sm sm:p-6";
   return href ? (
     <Link
       href={href}
       className={cn(
         cls,
-        "transition-[background-color,box-shadow] outline-focus-ring hover:bg-primary_hover hover:shadow-sm focus-visible:outline-2",
+        "transition-[background-color,box-shadow] outline-none hover:bg-sc-accent/50 focus-visible:ring-[3px] focus-visible:ring-sc-ring/50",
       )}
     >
       {body}
@@ -331,20 +331,21 @@ export function StatGrid({ children }: { children: ReactNode }) {
 }
 
 type Tone = "neutral" | "brand" | "accent" | "success" | "danger";
-const BADGE_COLOR = {
-  neutral: "gray",
-  brand: "brand",
-  accent: "warning",
-  success: "success",
-  danger: "error",
+const DOT = {
+  neutral: "bg-sc-muted-foreground",
+  brand: "bg-sc-info",
+  accent: "bg-sc-warning",
+  success: "bg-sc-success",
+  danger: "bg-sc-destructive",
 } as const;
 
-/** Untitled UI pill badge with a status dot. */
+/** shadcn-solid outline Badge with a status dot. */
 export function StatusBadge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <BadgeWithDot type="pill-color" size="sm" color={BADGE_COLOR[tone]}>
+    <Badge variant="outline" className="gap-1.5 text-sc-foreground">
+      <span aria-hidden className={cn("size-1.5 rounded-full", DOT[tone])} />
       {children}
-    </BadgeWithDot>
+    </Badge>
   );
 }
 
@@ -392,17 +393,8 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   return (
     <div className="flex items-center gap-3">
-      <div
-        role="progressbar"
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={label ?? "Ocupación"}
-        className="h-2 w-full min-w-16 overflow-hidden rounded-md bg-quaternary"
-      >
-        <div className="h-full rounded-md bg-fg-brand-primary" style={{ width: `${pct}%` }} />
-      </div>
-      <span className="shrink-0 text-sm font-medium text-secondary tabular-nums">{pct}%</span>
+      <Progress value={pct} label={label ?? "Ocupación"} className="min-w-16" />
+      <span className="shrink-0 text-sm font-medium text-sc-foreground tabular-nums">{pct}%</span>
     </div>
   );
 }
@@ -422,20 +414,17 @@ export function ProgressSteps({
       {steps.map((s, i) => (
         <li key={s.id} className="relative flex gap-3 pb-6 last:pb-0">
           {i < steps.length - 1 && (
-            <span
-              aria-hidden
-              className="absolute top-9 bottom-1 left-4 w-0.5 rounded-full bg-quaternary"
-            />
+            <span aria-hidden className="absolute top-9 bottom-1 left-4 w-px bg-sc-border" />
           )}
           <a
             href={`#${s.id}`}
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-solid text-sm font-semibold text-white ring-4 ring-brand-100"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sc-primary text-sm font-medium text-sc-primary-foreground"
           >
             {i + 1}
           </a>
           <div className="pt-1">
-            <p className="text-sm font-semibold text-secondary">{s.title}</p>
-            <p className="text-sm text-tertiary">{s.description}</p>
+            <p className="text-sm font-medium text-sc-foreground">{s.title}</p>
+            <p className="text-sm text-sc-muted-foreground">{s.description}</p>
           </div>
         </li>
       ))}

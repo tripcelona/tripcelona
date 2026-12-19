@@ -422,8 +422,8 @@ export const fr: Dictionary = {
     "Il n'y a pas d'autres dates avec des places pour le moment.",
   "Hola, me interesa «{title}» pero la fecha está completa.":
     "Bonjour, «{title}» m'intéresse mais la date est complète.",
-  "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra tarjeta.":
-    "Le paiement n'a pas abouti. Vous pouvez réessayer, avec la même carte ou une autre.",
+  "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra forma de pago.":
+    "Le paiement n'a pas abouti. Vous pouvez réessayer, avec le même moyen de paiement ou un autre.",
   "Lo sentimos: mientras tanto se han agotado las plazas de esta salida.":
     "Désolé : entre-temps, les places de ce départ sont épuisées.",
   "El pago con tarjeta no está disponible ahora mismo.":
@@ -799,4 +799,34 @@ export const fr: Dictionary = {
     "Bonjour, j'ai une question sur l'excursion : {title}.",
   "Hola, tengo una pregunta sobre la excursión: {title} ({detail}).":
     "Bonjour, j'ai une question sur l'excursion : {title} ({detail}).",
+  "Elige cómo pagar": "Choisissez comment payer",
+  "Pagar con PayPal": "Payer avec PayPal",
+  "Pago seguro: con 3D Secure en la pasarela del banco o en PayPal.":
+    "Paiement sécurisé : avec 3D Secure sur la passerelle de la banque ou sur PayPal.",
+  "Te llevamos a PayPal para completar el pago de forma segura.":
+    "Nous vous redirigeons vers PayPal pour finaliser le paiement en toute sécurité.",
+  "Pago seguro con tu cuenta PayPal": "Paiement sécurisé avec votre compte PayPal",
+  "Precio total": "Prix total",
+  "IVA incluido": "TVA incluse",
+  "¿Dudas? WhatsApp": "Des questions ? WhatsApp",
+  "Pago 100 % seguro con apps bancarias verificadas":
+    "Paiement 100 % sécurisé avec des applis bancaires vérifiées",
+  "Formas de pago": "Moyens de paiement",
+  Transferencia: "Virement",
+  "en Google Maps · {n} reseñas": "sur Google Maps · {n} avis",
+  "¿Tienes algún problema con tu tarjeta? Escríbenos por WhatsApp y lo solucionamos contigo para que completes la reserva fácilmente.":
+    "Un problème avec votre carte ? Écrivez-nous sur WhatsApp et nous le réglons avec vous pour finaliser votre réservation facilement.",
+  "Hola, tengo un problema con el pago de mi reserva {ref}.":
+    "Bonjour, j'ai un problème pour payer ma réservation {ref}.",
+  "Ver la excursión": "Voir l'excursion",
+  "Hola, quiero organizar un team building con Tripcelona.":
+    "Bonjour, je voudrais organiser un team building avec Tripcelona.",
+  "Excursiones a medida para tu empresa o equipo":
+    "Excursions sur mesure pour votre entreprise ou équipe",
+  "Autocar privado desde Barcelona": "Autocar privé depuis Barcelone",
+  "Te preparamos el plan y el presupuesto por WhatsApp":
+    "Nous préparons le programme et le devis sur WhatsApp",
+  "¿Organizas un team building?": "Vous organisez un team building ?",
+  "Escríbenos por WhatsApp, cuéntanos qué quieres y nosotros nos encargamos del resto.":
+    "Écrivez-nous sur WhatsApp, dites-nous ce que vous voulez et on s'occupe du reste.",
 };

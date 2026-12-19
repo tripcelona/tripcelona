@@ -3,6 +3,7 @@ import "server-only";
 import { siteUrl } from "@/lib/seo/site-url";
 import { PAYCOMET_BASE_URL, type PaycometCredentials } from "./paycomet";
 import { STRIPE_BASE_URL, type StripeCredentials } from "./stripe";
+import { PAYPAL_URLS, type PaypalCredentials } from "./paypal";
 import { paymentEnv, type PaymentEnv } from "./secrets";
 import { REDSYS_URLS, type RedsysCredentials } from "./redsys";
 
@@ -82,7 +83,33 @@ export async function stripeConfig(env?: PaymentEnv): Promise<StripeConfig | nul
   return { secretKey, webhookSecret, baseUrl: override || STRIPE_BASE_URL };
 }
 
-export type PaymentProvider = "redsys" | "paycomet" | "stripe";
+export type PaypalConfig = PaypalCredentials & { baseUrl: string; live: boolean };
+
+/**
+ * PayPal settings (saved in the admin or Vercel env). Null when the client ID
+ * or secret is missing. PAYPAL_ENV picks live (default) or sandbox.
+ * PAYPAL_BASE_URL only exists to point local end-to-end checks at a fake
+ * gateway; it is ignored in production builds.
+ */
+export async function paypalConfig(env?: PaymentEnv): Promise<PaypalConfig | null> {
+  const e = env ?? (await paymentEnv());
+  const clientId = e.PAYPAL_CLIENT_ID;
+  const clientSecret = e.PAYPAL_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return null;
+  const live = e.PAYPAL_ENV !== "sandbox";
+  const override =
+    process.env.VERCEL_ENV !== "production" ? process.env.PAYPAL_BASE_URL?.replace(/\/$/, "") : "";
+  return {
+    clientId,
+    clientSecret,
+    live,
+    baseUrl: override || (live ? PAYPAL_URLS.live : PAYPAL_URLS.sandbox),
+  };
+}
+
+/** Card gateways take card payments; PayPal is offered next to them when its keys are saved. */
+export type CardProvider = "redsys" | "paycomet" | "stripe";
+export type PaymentProvider = CardProvider | "paypal";
 
 /**
  * Which gateway takes new card payments. The payment provider setting picks it (default
@@ -90,9 +117,9 @@ export type PaymentProvider = "redsys" | "paycomet" | "stripe";
  * chosen one is not configured. Refunds always go to the gateway that took
  * the payment, whatever this says.
  */
-export async function activeProvider(env?: PaymentEnv): Promise<PaymentProvider | null> {
+export async function activeProvider(env?: PaymentEnv): Promise<CardProvider | null> {
   const e = env ?? (await paymentEnv());
-  if (e.PAYMENT_PROVIDER === "both") return (await availableProviders(e))[0] ?? null;
+  if (e.PAYMENT_PROVIDER === "both") return (await cardProviders(e))[0] ?? null;
   const wanted = ["paycomet", "stripe"].includes(e.PAYMENT_PROVIDER ?? "")
     ? e.PAYMENT_PROVIDER
     : "redsys";
@@ -102,14 +129,13 @@ export async function activeProvider(env?: PaymentEnv): Promise<PaymentProvider 
 }
 
 /**
- * Gateways the customer may pick from. With PAYMENT_PROVIDER=both that is every
- * configured one of Stripe and PAYCOMET (Stripe first); otherwise just the
- * single active gateway.
+ * Card gateways the customer may pick from. With PAYMENT_PROVIDER=both that is
+ * every configured one of Stripe and PAYCOMET (Stripe first); otherwise just
+ * the single active gateway.
  */
-export async function availableProviders(env?: PaymentEnv): Promise<PaymentProvider[]> {
-  const e = env ?? (await paymentEnv());
+async function cardProviders(e: PaymentEnv): Promise<CardProvider[]> {
   if (e.PAYMENT_PROVIDER === "both") {
-    const list: PaymentProvider[] = [];
+    const list: CardProvider[] = [];
     if (await stripeConfig(e)) list.push("stripe");
     if (await paycometConfig(e)) list.push("paycomet");
     return list;
@@ -118,12 +144,50 @@ export async function availableProviders(env?: PaymentEnv): Promise<PaymentProvi
   return one ? [one] : [];
 }
 
-/** What the checkout shows: one gateway, "choice" when the customer picks, or null. */
-export async function checkoutGateway(
+/** Every way the customer may pay: the card gateway(s), then PayPal when configured. */
+export async function availableProviders(env?: PaymentEnv): Promise<PaymentProvider[]> {
+  const e = env ?? (await paymentEnv());
+  const list: PaymentProvider[] = await cardProviders(e);
+  if (await paypalConfig(e)) list.push("paypal");
+  return list;
+}
+
+/**
+ * Stripe as the second chance after a refused card (owner, 2026-12-18): true
+ * when Stripe keys are saved but Stripe is not already one of the normal ways
+ * to pay. The failed-payment email and page then offer "Pagar con Stripe".
+ */
+export async function stripeBackupAvailable(env?: PaymentEnv): Promise<boolean> {
+  const e = env ?? (await paymentEnv());
+  if (!(await stripeConfig(e))) return false;
+  return !(await availableProviders(e)).includes("stripe");
+}
+
+/** The ways to pay on the pay step; Stripe is added as the backup when asked for. */
+export async function payStepProviders(
+  withStripeBackup: boolean,
   env?: PaymentEnv,
-): Promise<PaymentProvider | "choice" | null> {
-  const list = await availableProviders(env);
-  return list.length > 1 ? "choice" : (list[0] ?? null);
+): Promise<PaymentProvider[]> {
+  const e = env ?? (await paymentEnv());
+  const list = await availableProviders(e);
+  if (withStripeBackup && (await stripeBackupAvailable(e))) list.push("stripe");
+  return list;
+}
+
+export type CheckoutGateway = {
+  /** The card gateway, "choice" when the customer picks between two, or null. */
+  card: CardProvider | "choice" | null;
+  paypal: boolean;
+};
+
+/** What the checkout's payment method card shows. */
+export async function checkoutGateway(env?: PaymentEnv): Promise<CheckoutGateway> {
+  const e = env ?? (await paymentEnv());
+  const cards = await cardProviders(e);
+  return {
+    card: cards.length > 1 ? "choice" : (cards[0] ?? null),
+    paypal: !!(await paypalConfig(e)),
+  };
 }
 
 /** Return pages keep the customer in the language they paid in. */
@@ -132,3 +196,7 @@ export const paymentUrls = (bookingId: string, locale: Locale = "es") => ({
   okUrl: `${siteUrl()}${localizePath("/reservar/confirmada", locale)}?id=${bookingId}`,
   koUrl: `${siteUrl()}${localizePath("/reservar/pendiente", locale)}?id=${bookingId}&pago=error`,
 });
+
+/** Where PayPal sends the buyer back after approving: we capture there. */
+export const paypalReturnUrl = (bookingId: string, locale: Locale = "es") =>
+  `${siteUrl()}/api/pagos/paypal/retorno?id=${bookingId}&locale=${locale}`;

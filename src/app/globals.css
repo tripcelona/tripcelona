@@ -1,6 +1,7 @@
 @import "tailwindcss";
 /* Untitled UI tokens and plugins for the admin (src/components/uui). */
 @import "../styles/untitled-theme.css";
+@import "../styles/shadcn-theme.css";
 @plugin "tailwindcss-react-aria-components";
 @plugin "tailwindcss-animate";
 @custom-variant label (& [data-label]);

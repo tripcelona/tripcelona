@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getTicketBundle } from "@/lib/booking/passengers";
 import { buildTicketPdf } from "@/lib/tickets/pdf";
 import { walletAvailability } from "@/lib/wallet/config";
+import { stripeBackupAvailable } from "@/lib/payments/config";
 import { sendEmail, type OutgoingEmail } from "./send";
 import {
   cancellationEmail,
@@ -136,7 +137,13 @@ export async function sendBookingEmail(
       content = ownerAlertEmail(booking, options.note);
       break;
     case "payment_failed":
-      content = paymentFailedEmail(booking, `${base}/reservar/pendiente?id=${booking.id}`);
+      content = paymentFailedEmail(booking, {
+        retry: `${base}/reservar/pendiente?id=${booking.id}`,
+        stripe: (await stripeBackupAvailable())
+          ? `${base}/reservar/pendiente?id=${booking.id}&metodo=stripe`
+          : null,
+        tour: `${base}/excursiones/${booking.tour.slug}`,
+      });
       break;
     case "payment_request":
       content = paymentRequestEmail(booking, `${base}/reservar/pendiente?id=${booking.id}`);

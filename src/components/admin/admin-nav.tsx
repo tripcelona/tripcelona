@@ -6,8 +6,13 @@
  * section groups with their pages underneath, and the signed-in account menu
  * at the bottom. Below lg it becomes a sheet opened from the top bar.
  */
+import { buttonVariants } from "@/components/shadcn/button";
+import { inputClass } from "@/components/shadcn/form";
 import {
-  ChevronRightIcon,
+  ActivityIcon,
+  BellIcon,
+  ChevronDownIcon,
+  SearchIcon,
   ChevronsUpDownIcon,
   ExternalLinkIcon,
   FileTextIcon,
@@ -23,10 +28,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useTransition, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import { staffInitials } from "@/lib/admin/initials";
 import { RouterProvider } from "react-aria-components";
 import { Logo } from "@/components/brand/logo";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import {
   DropdownMenu,
@@ -41,7 +48,6 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -71,6 +77,7 @@ const NAV: Section[] = [
       { href: "/admin/excursiones", label: "Excursiones" },
       { href: "/admin/reservas", label: "Reservas", ownerOnly: true },
       { href: "/admin/solicitudes", label: "Solicitudes", ownerOnly: true },
+      { href: "/admin/analitica", label: "Analítica", ownerOnly: true },
     ],
   },
   {
@@ -125,7 +132,12 @@ const DETAIL_PARENTS: Record<string, string> = {
 const isActive = (path: string, href: string) =>
   href === "/admin" ? path === "/admin" : path === href || path.startsWith(`${href}/`);
 
-type Staff = { role: "owner" | "editor"; email: string; name: string | null };
+type Staff = {
+  role: "owner" | "editor";
+  email: string;
+  name: string | null;
+  avatar: string | null;
+};
 
 function visibleNav(role: Staff["role"]) {
   return NAV.map((s) => ({
@@ -157,7 +169,7 @@ export function SidebarBrand() {
   return (
     <Link href="/admin" className="flex items-center gap-2 rounded-md">
       <Logo className="h-10" />
-      <span className="rounded-md bg-tertiary px-1.5 py-0.5 text-[11px] font-medium text-tertiary">
+      <span className="rounded-md bg-sc-muted px-1.5 py-0.5 text-xs font-medium text-sc-muted-foreground">
         Admin
       </span>
     </Link>
@@ -175,8 +187,10 @@ function BrandMenu() {
               <Logo className="h-auto w-7" />
             </span>
             <span className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-semibold text-primary">Tripcelona</span>
-              <span className="truncate text-xs text-tertiary">Panel de administración</span>
+              <span className="truncate font-medium">Tripcelona</span>
+              <span className="truncate text-xs text-sc-muted-foreground">
+                Panel de administración
+              </span>
             </span>
             <ChevronsUpDownIcon aria-hidden className="ml-auto" />
           </SidebarMenuButton>
@@ -204,7 +218,6 @@ function NavMain({ nav }: { nav: Section[] }) {
   const { collapsed } = useSidebar();
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Gestión</SidebarGroupLabel>
       <SidebarMenu>
         {nav.map((section) => {
           const Icon = section.icon;
@@ -263,9 +276,9 @@ function NavMain({ nav }: { nav: Section[] }) {
                 <SidebarMenuButton slot="trigger" tooltip={section.label}>
                   <Icon aria-hidden className={open ? "text-fg-brand-primary!" : undefined} />
                   <span className={open ? "text-primary" : undefined}>{section.label}</span>
-                  <ChevronRightIcon
+                  <ChevronDownIcon
                     aria-hidden
-                    className="ml-auto transition-transform duration-200 group-data-expanded/collapsible:rotate-90"
+                    className="ml-auto transition-transform duration-200 group-data-expanded/collapsible:rotate-180"
                   />
                 </SidebarMenuButton>
                 <CollapsibleContent>
@@ -303,11 +316,7 @@ function NavShortcuts() {
   );
 }
 
-function initials(staff: Staff) {
-  const base = staff.name?.trim() || staff.email;
-  const parts = base.split(/[\s@._-]+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (staff.name ? (parts[1]?.[0] ?? "") : "")).toUpperCase() || "A";
-}
+const initials = staffInitials;
 
 function NavUser({ staff }: { staff: Staff }) {
   const { isMobile } = useSidebar();
@@ -317,11 +326,12 @@ function NavUser({ staff }: { staff: Staff }) {
   const card = (
     <>
       <Avatar className="size-8 rounded-lg">
+        <AvatarImage src={staff.avatar} alt="" className="rounded-lg" />
         <AvatarFallback className="rounded-lg">{initials(staff)}</AvatarFallback>
       </Avatar>
       <span className="grid flex-1 text-left text-sm leading-tight">
-        <span className="truncate font-semibold text-primary">{name}</span>
-        <span className="truncate text-xs text-tertiary">{staff.email}</span>
+        <span className="truncate font-medium">{name}</span>
+        <span className="truncate text-xs text-sc-muted-foreground">{staff.email}</span>
       </span>
     </>
   );
@@ -340,7 +350,7 @@ function NavUser({ staff }: { staff: Staff }) {
           >
             <DropdownMenuLabel className="flex items-center gap-2 px-2.5">
               {card}
-              <span className="rounded-md bg-tertiary px-1.5 py-0.5 text-[11px] font-medium text-tertiary">
+              <span className="rounded-md bg-sc-muted px-1.5 py-0.5 text-xs font-medium text-sc-muted-foreground">
                 {role}
               </span>
             </DropdownMenuLabel>
@@ -371,41 +381,95 @@ function NavUser({ staff }: { staff: Staff }) {
   );
 }
 
-function TopBar({ nav }: { nav: Section[] }) {
+function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
   const path = usePathname();
   const [section, page] = crumbs(path, nav);
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const iconLink =
+    "relative inline-flex size-9 items-center justify-center rounded-full text-fg-secondary outline-focus-ring transition-colors hover:bg-tertiary focus-visible:outline-2";
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-secondary bg-primary/90 px-4 backdrop-blur transition-[height] duration-200 ease-linear md:px-6 lg:group-data-[state=collapsed]/sidebar-wrapper:h-12 print:hidden">
-      <SidebarTrigger className="-ml-1" />
-      <span aria-hidden className="mx-1 h-4 w-px bg-border-secondary" />
-      <nav aria-label="Ruta" className="min-w-0 text-sm">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-sc-border bg-white px-4 md:px-6 print:hidden">
+      <SidebarTrigger className="-ml-1 lg:hidden" />
+      <nav aria-label="Ruta" className="min-w-0 text-sm md:hidden">
         <ol className="flex items-center gap-1.5 truncate">
-          <li className={page ? "hidden text-tertiary sm:block" : "font-medium text-primary"}>
-            {section}
-          </li>
-          {page ? (
-            <>
-              <li aria-hidden className="hidden text-quaternary sm:block">
-                /
-              </li>
-              <li className="truncate font-medium text-primary">{page}</li>
-            </>
-          ) : null}
+          <li className="truncate font-medium">{page ?? section}</li>
         </ol>
       </nav>
-      <div className="ml-auto flex items-center gap-2">
+      {staff.role === "owner" && (
+        <form
+          action="/admin/reservas"
+          role="search"
+          className="relative hidden w-full max-w-md md:block"
+        >
+          <SearchIcon
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-sc-muted-foreground"
+          />
+          <input
+            ref={searchRef}
+            type="search"
+            name="q"
+            aria-label="Buscar reservas"
+            placeholder="Buscar reservas (nombre, email, referencia)"
+            className={cn(inputClass, "h-9 bg-sc-background pr-14 pl-9")}
+          />
+          <kbd className="pointer-events-none absolute top-1/2 right-2 hidden h-5 -translate-y-1/2 items-center rounded-sm bg-sc-muted px-1.5 font-sans text-xs font-medium text-sc-muted-foreground lg:inline-flex">
+            ⌘ K
+          </kbd>
+        </form>
+      )}
+      <div className="ml-auto flex items-center gap-1.5">
+        {staff.role === "owner" && (
+          <Link href="/admin/avisos" className={iconLink} aria-label="Avisos" title="Avisos">
+            <BellIcon aria-hidden className="size-4" />
+          </Link>
+        )}
+        <Link
+          href="/admin/actividad"
+          className={cn(iconLink, staff.role !== "owner" && "hidden")}
+          aria-label="Actividad"
+          title="Actividad"
+        >
+          <ActivityIcon aria-hidden className="size-4" />
+        </Link>
         <a
           href="/"
           target="_blank"
           rel="noreferrer"
-          className="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-tertiary transition-colors outline-focus-ring hover:bg-primary_hover hover:text-secondary focus-visible:outline-2 md:inline-flex"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "ml-1 hidden md:inline-flex",
+          )}
         >
-          <ExternalLinkIcon aria-hidden className="size-4" />
+          <ExternalLinkIcon aria-hidden className="size-4 text-sc-muted-foreground" />
           Ver la web
         </a>
         <AdminLanguageSwitch />
-        <Link href="/admin" className="rounded-md lg:hidden" aria-label="Tripcelona, panel">
-          <Logo className="h-8" />
+        <span aria-hidden className="mx-1 hidden h-4 w-px bg-sc-border md:block" />
+        <Link
+          href="/admin/cuenta"
+          title="Mi cuenta"
+          className="rounded-full outline-focus-ring focus-visible:outline-2"
+        >
+          <span className="sr-only">Mi cuenta</span>
+          <span aria-hidden>
+            <Avatar className="size-9 rounded-full">
+              <AvatarImage src={staff.avatar} alt="" />
+              <AvatarFallback className="rounded-lg bg-sc-muted text-xs font-medium text-sc-foreground">
+                {initials(staff)}
+              </AvatarFallback>
+            </Avatar>
+          </span>
         </Link>
       </div>
     </header>
@@ -440,7 +504,7 @@ export function AdminShell({
           <SidebarRail />
         </Sidebar>
         <SidebarInset>
-          <TopBar nav={nav} />
+          <TopBar nav={nav} staff={staff} />
           {children}
         </SidebarInset>
       </SidebarProvider>

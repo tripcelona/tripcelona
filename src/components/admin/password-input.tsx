@@ -31,7 +31,7 @@ export function PasswordInput({
           id={fieldId}
           type={shown ? "text" : "password"}
           required={required}
-          className={cn(adminControl, "h-11 pr-12", className)}
+          className={cn(adminControl, "pr-12", className)}
           {...props}
         />
         <button

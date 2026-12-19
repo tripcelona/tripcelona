@@ -8,6 +8,7 @@ import {
   HomeFaq,
   LandingHero,
   minPriceCents,
+  TeamBuildingBanner,
   WhyTripcelona,
 } from "@/components/home/landing";
 import { ContactSection } from "@/components/home/sections";
@@ -133,6 +134,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <DeparturesTable tours={tours} locale={locale} />
       <DestinationStrip photos={areaPhotos} locale={locale} />
       <HomeFaq faqs={faqs.slice(0, 6)} whatsappHref={site.whatsappHref} locale={locale} />
+      <TeamBuildingBanner
+        photo={slotPhoto("home-groups")}
+        whatsappHref={site.whatsappHref}
+        locale={locale}
+      />
       <ContactSection
         phoneHref={site.phoneHref}
         phoneDisplay={site.phoneDisplay}

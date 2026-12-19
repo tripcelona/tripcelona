@@ -409,8 +409,8 @@ export const en: Dictionary = {
   "No hay otras fechas con plazas ahora mismo.": "There are no other dates with seats right now.",
   "Hola, me interesa «{title}» pero la fecha está completa.":
     "Hello, I am interested in «{title}» but the date is full.",
-  "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra tarjeta.":
-    "The payment was not completed. You can try again, with the same or another card.",
+  "El pago no se ha completado. Puedes intentarlo de nuevo, con la misma u otra forma de pago.":
+    "The payment was not completed. You can try again, with the same or another payment method.",
   "Lo sentimos: mientras tanto se han agotado las plazas de esta salida.":
     "Sorry: in the meantime the seats on this departure have sold out.",
   "El pago con tarjeta no está disponible ahora mismo.": "Card payment is not available right now.",
@@ -779,4 +779,33 @@ export const en: Dictionary = {
     "Hi, I have a question about this trip: {title}.",
   "Hola, tengo una pregunta sobre la excursión: {title} ({detail}).":
     "Hi, I have a question about this trip: {title} ({detail}).",
+  "Elige cómo pagar": "Choose how to pay",
+  "Pagar con PayPal": "Pay with PayPal",
+  "Pago seguro: con 3D Secure en la pasarela del banco o en PayPal.":
+    "Secure payment: with 3D Secure on the bank's gateway, or on PayPal.",
+  "Te llevamos a PayPal para completar el pago de forma segura.":
+    "We'll take you to PayPal to complete the payment securely.",
+  "Pago seguro con tu cuenta PayPal": "Secure payment with your PayPal account",
+  "Precio total": "Total price",
+  "IVA incluido": "VAT included",
+  "¿Dudas? WhatsApp": "Questions? WhatsApp",
+  "Pago 100 % seguro con apps bancarias verificadas":
+    "100% secure payment with verified banking apps",
+  "Formas de pago": "Payment methods",
+  Transferencia: "Bank transfer",
+  "en Google Maps · {n} reseñas": "on Google Maps · {n} reviews",
+  "¿Tienes algún problema con tu tarjeta? Escríbenos por WhatsApp y lo solucionamos contigo para que completes la reserva fácilmente.":
+    "Having trouble with your card? Message us on WhatsApp and we'll sort it out with you so you can finish your booking easily.",
+  "Hola, tengo un problema con el pago de mi reserva {ref}.":
+    "Hi, I have a problem paying for my booking {ref}.",
+  "Ver la excursión": "See the trip",
+  "Hola, quiero organizar un team building con Tripcelona.":
+    "Hi, I'd like to organise a team building with Tripcelona.",
+  "Excursiones a medida para tu empresa o equipo": "Tailor-made trips for your company or team",
+  "Autocar privado desde Barcelona": "Private coach from Barcelona",
+  "Te preparamos el plan y el presupuesto por WhatsApp":
+    "We prepare the plan and the quote with you on WhatsApp",
+  "¿Organizas un team building?": "Planning a team building?",
+  "Escríbenos por WhatsApp, cuéntanos qué quieres y nosotros nos encargamos del resto.":
+    "Message us on WhatsApp, tell us what you want and we'll take care of the rest.",
 };

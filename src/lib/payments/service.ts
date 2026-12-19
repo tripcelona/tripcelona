@@ -4,12 +4,23 @@ import { sendServerPurchase } from "@/lib/tracking/conversions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Locale } from "@/lib/i18n/config";
 import {
-  availableProviders,
+  payStepProviders,
   paycometConfig,
   paymentUrls,
+  paypalConfig,
+  paypalReturnUrl,
   redsysConfig,
   stripeConfig,
+  type PaypalConfig,
 } from "./config";
+import {
+  approveUrl,
+  buildOrderRequest as buildPaypalOrder,
+  interpretOrder as interpretPaypalOrder,
+  orderIdFromEvent as paypalOrderIdFromEvent,
+  toPaypalAmount,
+  type PaypalOrder,
+} from "./paypal";
 import {
   buildCheckoutSession,
   interpretEvent as interpretStripeEvent,
@@ -49,7 +60,8 @@ export async function startPayment(
   locale: Locale = "es",
   chosen?: string,
 ): Promise<StartPaymentResult> {
-  const available = await availableProviders();
+  // Stripe is accepted as the backup gateway only when the customer picked it.
+  const available = await payStepProviders(chosen === "stripe");
   const provider = available.find((p) => p === chosen) ?? available[0];
   if (!provider) return { ok: false, reason: "not_configured" };
   const db = createAdminClient();
@@ -119,6 +131,26 @@ export async function startPayment(
     return { ok: true, kind: "redirect", url };
   }
 
+  if (provider === "paypal") {
+    const url = await createPaypalOrder((await paypalConfig())!, {
+      order,
+      amountCents: totalCents,
+      description,
+      locale,
+      returnUrl: paypalReturnUrl(booking.id, locale),
+      cancelUrl: urls.koUrl,
+    });
+    if (!url) {
+      await db
+        .from("payments")
+        .update({ status: "failed" })
+        .eq("provider", "paypal")
+        .eq("provider_ref", order);
+      return { ok: false, reason: "not_configured" };
+    }
+    return { ok: true, kind: "redirect", url };
+  }
+
   if (provider === "paycomet") {
     const paycomet = (await paycometConfig())!;
     const url = await createPaycometForm(
@@ -180,6 +212,81 @@ async function createStripeSession(
   } catch (error) {
     console.error(`[stripe] checkout request failed: ${String(error)}`);
   }
+  return null;
+}
+
+/** OAuth access tokens, kept until shortly before they expire. */
+const paypalTokens = new Map<string, { token: string; until: number }>();
+
+async function paypalToken(config: PaypalConfig): Promise<string | null> {
+  const key = `${config.baseUrl}|${config.clientId}`;
+  const cached = paypalTokens.get(key);
+  if (cached && cached.until > Date.now()) return cached.token;
+  try {
+    const res = await fetch(`${config.baseUrl}/v1/oauth2/token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Basic ${Buffer.from(`${config.clientId}:${config.clientSecret}`).toString("base64")}`,
+      },
+      body: "grant_type=client_credentials",
+    });
+    const json = (await res.json()) as { access_token?: string; expires_in?: number };
+    if (!res.ok || !json.access_token) {
+      console.error(`[paypal] token refused: HTTP ${res.status}`);
+      return null;
+    }
+    paypalTokens.set(key, {
+      token: json.access_token,
+      until: Date.now() + Math.max(60, (json.expires_in ?? 600) - 120) * 1000,
+    });
+    return json.access_token;
+  } catch (error) {
+    console.error(`[paypal] token request failed: ${String(error)}`);
+    return null;
+  }
+}
+
+/** One authenticated PayPal REST call; null body when PayPal is unreachable. */
+export async function paypalFetch<T>(
+  config: PaypalConfig,
+  path: string,
+  init: { method?: string; body?: unknown; requestId?: string } = {},
+): Promise<{ status: number; body: T | null }> {
+  const token = await paypalToken(config);
+  if (!token) return { status: 401, body: null };
+  try {
+    const res = await fetch(`${config.baseUrl}${path}`, {
+      method: init.method ?? "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+        ...(init.requestId ? { "PayPal-Request-Id": init.requestId } : {}),
+      },
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    });
+    const text = await res.text();
+    return { status: res.status, body: text ? (JSON.parse(text) as T) : null };
+  } catch (error) {
+    console.error(`[paypal] ${path} failed: ${String(error)}`);
+    return { status: 0, body: null };
+  }
+}
+
+/** POST /v2/checkout/orders: PayPal answers with the page where the buyer approves. */
+async function createPaypalOrder(
+  config: PaypalConfig,
+  payment: Parameters<typeof buildPaypalOrder>[0],
+): Promise<string | null> {
+  const { status, body } = await paypalFetch<PaypalOrder & { message?: string }>(
+    config,
+    "/v2/checkout/orders",
+    { method: "POST", body: buildPaypalOrder(payment), requestId: `order-${payment.order}` },
+  );
+  const url = body && approveUrl(body);
+  if (status >= 200 && status < 300 && url) return url;
+  console.error(`[paypal] order refused: HTTP ${status} ${body?.message ?? ""}`);
   return null;
 }
 
@@ -260,7 +367,7 @@ export type NotificationOutcome =
 
 /** What a verified gateway notification says, whatever the gateway. */
 type VerifiedResult = {
-  provider: "redsys" | "paycomet" | "stripe";
+  provider: "redsys" | "paycomet" | "stripe" | "paypal";
   order: string;
   eventKey: string;
   authorized: boolean;
@@ -311,6 +418,49 @@ export async function handleStripeWebhook(
   const result = interpretStripeEvent(event);
   if (!result) return "ignored";
   return applyVerifiedResult({ provider: "stripe", ...result });
+}
+
+/**
+ * Settle a PayPal order the buyer approved: read it from PayPal, capture it if
+ * it is not captured yet, and apply the capture. Used by the return page and
+ * the webhook, so whichever comes first confirms and the other is a duplicate.
+ * Only orders on our own PayPal account can be read, so a forged id is harmless.
+ */
+export async function settlePaypalOrder(paypalOrderId: string): Promise<NotificationOutcome> {
+  const config = await paypalConfig();
+  if (!config) return "not_configured";
+  if (!/^[A-Z0-9-]{6,40}$/i.test(paypalOrderId)) return "invalid_signature";
+  const path = `/v2/checkout/orders/${encodeURIComponent(paypalOrderId)}`;
+  let { body: order } = await paypalFetch<PaypalOrder>(config, path);
+  if (!order?.id) return "unknown_order";
+  if (order.status === "APPROVED") {
+    const captured = await paypalFetch<PaypalOrder>(config, `${path}/capture`, {
+      method: "POST",
+      body: {},
+      requestId: `capture-${paypalOrderId}`,
+    });
+    // Already captured (e.g. by the webhook a moment ago): read it again.
+    order = captured.body?.id ? captured.body : (await paypalFetch<PaypalOrder>(config, path)).body;
+    if (!order?.id) return "unknown_order";
+  }
+  const result = interpretPaypalOrder(order);
+  if (!result) return "ignored";
+  return applyVerifiedResult({ provider: "paypal", ...result });
+}
+
+/**
+ * Handle a PayPal webhook. The event is only a hint: the order it names is
+ * read back from PayPal with our own keys before anything changes.
+ */
+export async function handlePaypalWebhook(rawBody: string): Promise<NotificationOutcome> {
+  let event: Parameters<typeof paypalOrderIdFromEvent>[0];
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return "ignored";
+  }
+  const id = paypalOrderIdFromEvent(event);
+  return id ? settlePaypalOrder(id) : "ignored";
 }
 
 /**
@@ -400,7 +550,12 @@ async function applyVerifiedResult(result: VerifiedResult): Promise<Notification
   } else {
     // Money was taken but the booking cannot use it: give it back.
     const refund = await refundPayment(payment.id);
-    const portal = { paycomet: "PAYCOMET", stripe: "Stripe", redsys: "Redsys" }[result.provider];
+    const portal = {
+      paycomet: "PAYCOMET",
+      stripe: "Stripe",
+      redsys: "Redsys",
+      paypal: "PayPal",
+    }[result.provider];
     await sendBookingEmail(payment.booking_id, "owner_alert", {
       force: true,
       note: `Cobro devuelto automáticamente (${typed}${refund.ok ? "" : `, DEVOLUCIÓN FALLIDA: revisar en ${portal}`})`,
@@ -474,6 +629,7 @@ export async function refundPayment(
 
   if (payment.provider === "paycomet") return refundPaycomet(payment, partialCents);
   if (payment.provider === "stripe") return refundStripe(payment, partialCents);
+  if (payment.provider === "paypal") return refundPaypal(payment, partialCents);
 
   const config = await redsysConfig();
   if (!config) return { ok: false, error: "Redsys is not configured" };
@@ -539,6 +695,33 @@ async function refundStripe(payment: PaymentRow, partialCents?: number): Promise
   if (body.status === "failed" || body.status === "canceled")
     return { ok: false, error: `Stripe refund ${body.status}` };
 
+  await recordRefund(payment, partialCents, body);
+  return { ok: true };
+}
+
+/** Refund through PayPal (POST /v2/payments/captures/{id}/refund on the capture kept in raw_event). */
+async function refundPaypal(payment: PaymentRow, partialCents?: number): Promise<RefundResult> {
+  const config = await paypalConfig();
+  if (!config) return { ok: false, error: "PayPal is not configured" };
+  const event = (payment.raw_event ?? {}) as Record<string, string>;
+  if (!event.capture_id) return { ok: false, error: "PayPal capture not recorded" };
+  const charged = Math.round(Number(event.amount) * 100);
+  const amountCents =
+    partialCents ?? (Number.isInteger(charged) && charged > 0 ? charged : payment.amount_cents);
+  const { status, body } = await paypalFetch<{ id?: string; status?: string; message?: string }>(
+    config,
+    `/v2/payments/captures/${encodeURIComponent(event.capture_id)}/refund`,
+    {
+      method: "POST",
+      body: { amount: { currency_code: "EUR", value: toPaypalAmount(amountCents) } },
+      requestId: `refund-${payment.id}-${payment.refunded_cents}-${amountCents}`,
+    },
+  );
+  if (status === 0) return { ok: false, error: "PayPal unreachable" };
+  if (status < 200 || status >= 300 || !body?.id)
+    return { ok: false, error: `PayPal ${body?.message ?? status}` };
+  if (body.status === "FAILED" || body.status === "CANCELLED")
+    return { ok: false, error: `PayPal refund ${body.status}` };
   await recordRefund(payment, partialCents, body);
   return { ok: true };
 }

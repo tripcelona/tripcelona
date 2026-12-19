@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { SkipLink } from "@/components/layout/skip-link";
-import { ogLocales, type Locale } from "@/lib/i18n/config";
+import { localeDir, ogLocales, type Locale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/translate";
 import { siteUrl } from "@/lib/seo/site-url";
 import "./globals.css";
@@ -47,8 +47,11 @@ export function RootDocument({
   locale,
   children,
   head,
+  className,
 }: {
   locale: Locale;
+  /** Extra classes on <html> (the admin's shadcn theme and fonts). */
+  className?: string;
   children: ReactNode;
   /** Extra tags run before the page paints (the admin's language switch). */
   head?: ReactNode;
@@ -56,7 +59,8 @@ export function RootDocument({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${mono.variable} h-full antialiased`}
+      dir={localeDir(locale)}
+      className={`${inter.variable} ${mono.variable} h-full antialiased${className ? ` ${className}` : ""}`}
       // The admin language script may set lang/data attributes before hydration.
       suppressHydrationWarning={!!head}
     >

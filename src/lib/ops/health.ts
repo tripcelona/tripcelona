@@ -195,7 +195,7 @@ export async function loadHealthInput(
     db
       .from("payments")
       .select("bookings(reference, booking_emails(kind, status))")
-      .in("provider", ["redsys", "paycomet", "stripe"])
+      .in("provider", ["redsys", "paycomet", "stripe", "paypal"])
       .eq("status", "succeeded")
       .gte("updated_at", since)
       .lte("updated_at", staleBefore),

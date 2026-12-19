@@ -1,5 +1,6 @@
 "use client";
 
+import { PaymentTrust } from "@/components/booking/payment-trust";
 import { useLocale, useT } from "@/components/i18n/provider";
 import Link from "@/components/i18n/link";
 import { useActionState, useEffect, useRef } from "react";
@@ -13,9 +14,15 @@ import { useCart } from "@/lib/cart/store";
 import { formatDateLong, formatPrice } from "@/lib/tours/format";
 import { cartTotal, useCartLines } from "./use-cart-lines";
 import { FormCard, PaymentMethodCard } from "@/components/booking/checkout-ui";
-import type { PaymentProvider } from "@/lib/payments/config";
+import type { CheckoutGateway } from "@/lib/payments/config";
 
-export function CartCheckout({ provider }: { provider: PaymentProvider | "choice" | null }) {
+export function CartCheckout({
+  provider,
+  rating,
+}: {
+  provider: CheckoutGateway;
+  rating?: { rating: number; count: number } | null;
+}) {
   const items = useCart();
   const { lines, loading, empty } = useCartLines();
   const locale = useLocale();
@@ -154,7 +161,8 @@ export function CartCheckout({ provider }: { provider: PaymentProvider | "choice
             </span>
           </p>
 
-          <PaymentMethodCard provider={provider} />
+          <PaymentMethodCard gateway={provider} />
+          <PaymentTrust rating={rating} className="mt-4" />
 
           <div className="mt-5">
             <Checkbox

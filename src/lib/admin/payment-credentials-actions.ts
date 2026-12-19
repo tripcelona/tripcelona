@@ -6,6 +6,7 @@ import { stripeKeyProblem } from "@/lib/payments/config";
 import { encryptValue, PAYMENT_FIELDS, type PaymentField } from "@/lib/payments/secrets";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { backWith } from "./redirect";
+import { connectPaypal } from "@/lib/payments/paypal-setup";
 
 const BACK = "/admin/pagos";
 
@@ -19,6 +20,7 @@ const GROUPS: Record<string, PaymentField[]> = {
     "PAYCOMET_PASSWORD",
   ],
   redsys: ["REDSYS_MERCHANT_CODE", "REDSYS_TERMINAL", "REDSYS_SECRET_KEY", "REDSYS_ENV"],
+  paypal: ["PAYPAL_CLIENT_ID", "PAYPAL_CLIENT_SECRET", "PAYPAL_ENV"],
 };
 
 /** Per field: how it is checked. Anything not listed only needs to be non-empty text. */
@@ -31,6 +33,9 @@ const CHECKS: Partial<Record<PaymentField, (v: string) => string | null>> = {
   STRIPE_WEBHOOK_SECRET: (v) =>
     v.startsWith("whsec_") ? null : "El secreto del webhook de Stripe empieza por whsec_.",
   REDSYS_ENV: (v) => (["live", "test"].includes(v) ? null : "Redsys: elige real o pruebas."),
+  PAYPAL_ENV: (v) => (["live", "sandbox"].includes(v) ? null : "PayPal: elige real o pruebas."),
+  PAYPAL_CLIENT_ID: (v) =>
+    /^[A-Za-z0-9_-]{20,}$/.test(v) ? null : "El Client ID de PayPal no parece correcto.",
   PAYCOMET_TERMINAL: (v) =>
     /^\d{3,12}$/.test(v) ? null : "El terminal PAYCOMET son solo números.",
 };
@@ -79,10 +84,18 @@ export async function savePaymentCredentials(form: FormData) {
     const { error } = await db.from("payment_credentials").delete().in("name", removals);
     if (error) backWith(BACK, { error: `No se pudo quitar: ${error.message}` });
   }
+  // New PayPal keys: check them and register our webhook on that PayPal app.
+  let paypalNote = "";
+  if (changes.some((c) => c.name.startsWith("PAYPAL_"))) {
+    const result = await connectPaypal();
+    if (!result.ok) paypalNote = result.error;
+  }
   // Names only, never values.
   await audit(staff.id, "payments.credentials", "payment_credentials", null, {
     saved: changes.map((c) => c.name),
     removed: removals,
   });
+  if (paypalNote)
+    backWith(BACK, { error: `Claves guardadas, pero PayPal respondió: ${paypalNote}` });
   backWith(BACK, { ok: "claves" });
 }

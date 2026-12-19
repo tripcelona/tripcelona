@@ -73,7 +73,18 @@ describe("booking emails", () => {
   });
 
   it("payment failed links to retry, cancellation states refund", () => {
-    expect(paymentFailedEmail(booking, "https://retry").text).toContain("https://retry");
+    const failed = paymentFailedEmail(booking, {
+      retry: "https://retry",
+      stripe: "https://retry?metodo=stripe",
+      tour: "https://trip",
+    });
+    expect(failed.text).toContain("https://retry");
+    expect(failed.text).toContain("Pagar con Stripe: https://retry?metodo=stripe");
+    expect(failed.text).toContain("Ver la excursión: https://trip");
+    expect(failed.html).toContain("wa.me");
+    expect(
+      paymentFailedEmail(booking, { retry: "https://retry", tour: "https://trip" }).text,
+    ).not.toContain("Stripe");
     expect(cancellationEmail(booking, true).text).toContain("devuelto");
     expect(cancellationEmail(booking, false).text).not.toContain("Importe devuelto");
     expect(cancellationEmail(booking, true, "booking").subject).toMatch(/^Reserva cancelada/);

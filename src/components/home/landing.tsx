@@ -7,15 +7,12 @@
 import {
   ArrowRight,
   Bus,
-  CalendarCheck,
   Check,
   ChevronDown,
-  CreditCard,
   MailCheck,
   MapPin,
   ShieldCheck,
   UserCheck,
-  Users,
 } from "lucide-react";
 import Image from "next/image";
 import { PhotoCredit } from "@/components/ui/photo-credit";
@@ -33,6 +30,8 @@ import { dateParts, formatDateLong, formatPrice, formatTime } from "@/lib/tours/
 import type { Departure, TourSummary } from "@/lib/tours/types";
 import { SectionHeader } from "./sections";
 import { ReasonsMotion } from "./reasons-motion";
+import { REASON_ICONS, reasonIconKey } from "@/lib/home-icons";
+import type { Pair } from "@/lib/site-content-shared";
 import { TicketMotion } from "./ticket-motion";
 
 export type NextTrip = { tour: TourSummary; departure: Departure } | null;
@@ -187,7 +186,9 @@ export function LandingHero({
           </ul>
         </div>
         {next && (
-          <div className="lg:justify-self-end">
+          // Pulled in from the right edge on PC (owner, 2026-12-18) so the
+          // floating WhatsApp button never sits on the ticket.
+          <div className="lg:mr-12 lg:justify-self-end xl:mr-20">
             <NextTripCard next={next} locale={locale} />
           </div>
         )}
@@ -327,8 +328,6 @@ export function DestinationStrip({
   );
 }
 
-const reasonIcons = [Bus, UserCheck, MapPin, CalendarCheck, CreditCard, Users];
-
 /** Content section (image + feature list). */
 /** Brand palette cycled over the reason cards: navy, cyan, yellow. */
 const reasonTones = [
@@ -345,7 +344,7 @@ export function WhyTripcelona({
 }: {
   photo: TourImage | null;
   title: string;
-  reasons: { title: string; body: string }[];
+  reasons: Pair[];
   locale: Locale;
 }) {
   const t = createT(locale);
@@ -367,8 +366,8 @@ export function WhyTripcelona({
         <div>
           <SectionHeader id="por-que-heading" eyebrow={t("Por qué Tripcelona")} title={t(title)} />
           <ReasonsMotion className="mt-10 grid gap-4 sm:grid-cols-2">
-            {reasons.map(({ title, body }, i) => {
-              const Icon = reasonIcons[i % reasonIcons.length];
+            {reasons.map(({ title, body, icon }, i) => {
+              const { Icon } = REASON_ICONS[reasonIconKey(icon, i)];
               const tone = reasonTones[i % reasonTones.length];
               return (
                 <li
@@ -535,6 +534,84 @@ export function GroupsBanner({
               {t("Escríbenos por WhatsApp")}
             </a>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Team building (owner, 2026-12-18): a block near the bottom of the home page
+ * whose only action is WhatsApp: "tell us what you want and we prepare it".
+ */
+export function TeamBuildingBanner({
+  photo,
+  whatsappHref,
+  locale,
+}: {
+  photo: TourImage | null;
+  whatsappHref: string;
+  locale: Locale;
+}) {
+  const t = createT(locale);
+  const href = `${whatsappHref}?text=${encodeURIComponent(
+    t("Hola, quiero organizar un team building con Tripcelona."),
+  )}`;
+  const points = [
+    "Excursiones a medida para tu empresa o equipo",
+    "Autocar privado desde Barcelona",
+    "Te preparamos el plan y el presupuesto por WhatsApp",
+  ];
+  return (
+    <section aria-labelledby="team-building-heading" className="container-site py-16 md:py-24">
+      <div className="relative isolate overflow-hidden rounded-3xl bg-ink text-white">
+        {photo && (
+          <Image
+            src={photo.url}
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 1200px, 100vw"
+            className="-z-20 object-cover"
+          />
+        )}
+        <PhotoCredit credit={photo?.credit} />
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/90 via-ink/70 to-ink/30"
+        />
+        <div className="max-w-2xl px-6 py-14 md:px-12 md:py-20">
+          <p className="text-sm font-bold tracking-[0.2em] text-brand-300 uppercase">
+            Team building
+          </p>
+          <h2
+            id="team-building-heading"
+            className="mt-3 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] md:text-[2.5rem]"
+          >
+            {t("¿Organizas un team building?")}
+          </h2>
+          <p className="mt-4 text-lg text-white/90">
+            {t(
+              "Escríbenos por WhatsApp, cuéntanos qué quieres y nosotros nos encargamos del resto.",
+            )}
+          </p>
+          <ul className="mt-6 space-y-2.5 text-md text-white/90">
+            {points.map((p) => (
+              <li key={p} className="flex items-center gap-2.5">
+                <Check aria-hidden className="size-4 shrink-0 text-brand-300" />
+                {t(p)}
+              </li>
+            ))}
+          </ul>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-analytics="whatsapp_click"
+            className={buttonClasses({ variant: "whatsapp", size: "lg" }, "mt-8")}
+          >
+            <WhatsAppIcon />
+            {t("Escríbenos por WhatsApp")}
+          </a>
         </div>
       </div>
     </section>

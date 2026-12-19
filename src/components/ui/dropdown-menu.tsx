@@ -46,7 +46,7 @@ export function DropdownMenuContent({
       offset={offset}
       className={({ isEntering, isExiting }) =>
         cx(
-          "z-50 min-w-56 origin-(--trigger-anchor-point) overflow-auto rounded-lg bg-primary py-1 shadow-lg ring-1 ring-secondary outline-hidden will-change-transform",
+          "z-50 min-w-56 origin-(--trigger-anchor-point) overflow-auto rounded-md border border-sc-border bg-sc-popover p-1 text-sc-popover-foreground shadow-md outline-hidden will-change-transform",
           isEntering && "duration-150 ease-out animate-in fade-in zoom-in-95",
           isExiting && "duration-100 ease-in animate-out fade-out zoom-out-95",
           className,
@@ -72,9 +72,7 @@ export function DropdownMenuGroup({
 }) {
   return (
     <MenuSection className={className}>
-      {label ? (
-        <Header className="px-3 py-1.5 text-xs font-medium text-quaternary">{label}</Header>
-      ) : null}
+      {label ? <Header className="px-2 py-1.5 text-sm font-medium">{label}</Header> : null}
       {children}
     </MenuSection>
   );
@@ -89,7 +87,7 @@ export function DropdownMenuLabel({
 }) {
   return (
     <MenuSection>
-      <Header className={cx("px-3 py-1.5 text-sm", className)}>{children}</Header>
+      <Header className={cx("px-2 py-1.5 text-sm", className)}>{children}</Header>
     </MenuSection>
   );
 }
@@ -112,11 +110,11 @@ export function DropdownMenuItem({
       {...props}
       className={({ isFocused, isFocusVisible, isDisabled }) =>
         cx(
-          "mx-1.5 my-px flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-secondary outline-hidden select-none",
-          isFocused && "bg-primary_hover text-primary",
+          "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none [&_svg]:size-4",
+          isFocused && "bg-sc-accent text-sc-accent-foreground",
           isFocusVisible && "outline-2 -outline-offset-2 outline-focus-ring",
           isDisabled && "cursor-not-allowed opacity-50",
-          variant === "destructive" && "text-error-primary",
+          variant === "destructive" && "text-sc-destructive",
           className,
         )
       }
@@ -126,7 +124,7 @@ export function DropdownMenuItem({
           aria-hidden
           className={cx(
             "size-4 shrink-0",
-            variant === "destructive" ? "text-fg-error-secondary" : "text-fg-quaternary",
+            variant === "destructive" ? "text-sc-destructive" : "text-sc-muted-foreground",
           )}
         />
       ) : null}
@@ -136,9 +134,11 @@ export function DropdownMenuItem({
 }
 
 export function DropdownMenuSeparator({ className, ...props }: SeparatorProps) {
-  return <Separator {...props} className={cx("my-1 h-px w-full bg-border-secondary", className)} />;
+  return <Separator {...props} className={cx("-mx-1 my-1 h-px bg-sc-border", className)} />;
 }
 
 export function DropdownMenuShortcut({ children }: { children: ReactNode }) {
-  return <span className="ml-auto text-xs tracking-widest text-quaternary">{children}</span>;
+  return (
+    <span className="ml-auto text-xs tracking-widest text-sc-muted-foreground">{children}</span>
+  );
 }

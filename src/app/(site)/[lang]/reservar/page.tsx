@@ -12,6 +12,7 @@ import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getCheckoutDeparture, getLiveDepartures } from "@/lib/booking/queries";
 import { QUOTE_ERRORS, quoteDeparture } from "@/lib/booking/quote";
 import { checkoutGateway } from "@/lib/payments/config";
+import { getGoogleRating } from "@/lib/content/queries";
 import { site } from "@/lib/site";
 import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
 import { createT } from "@/lib/i18n/translate";
@@ -56,7 +57,8 @@ async function Checkout({
   if (!isLocale(locale)) notFound();
   const t = createT(locale);
   const params = await searchParams;
-  if (first(params.carrito) === "1") return <CartCheckout provider={await checkoutGateway()} />;
+  if (first(params.carrito) === "1")
+    return <CartCheckout provider={await checkoutGateway()} rating={await getGoogleRating()} />;
   const departureId = first(params.salida) ?? "";
   const travellers = Number.parseInt(first(params.personas) ?? "1", 10) || 1;
   const departure = departureId ? await getCheckoutDeparture(departureId) : null;
@@ -97,6 +99,7 @@ async function Checkout({
         seatsLeft={quote.seatsLeft}
         initialTravellers={travellers}
         provider={await checkoutGateway()}
+        rating={await getGoogleRating()}
         summary={
           <div className="mt-4">
             <p className="text-sm text-tertiary">
