@@ -10,6 +10,10 @@ import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getBookingDetails } from "@/lib/booking/details";
 import { payStepProviders } from "@/lib/payments/config";
 import { PayForm } from "@/components/booking/pay-form";
+import { TransferInstructions } from "@/components/booking/transfer-instructions";
+import { transferConfig } from "@/lib/payments/bank-link";
+import { formatIban, transferAllowed } from "@/lib/payments/transfer";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createT } from "@/lib/i18n/translate";
 import { isLocale } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
@@ -33,6 +37,8 @@ const NOTICES: Record<string, string> = {
   not_configured: "El pago con tarjeta no está disponible ahora mismo.",
   not_pending: "Esta reserva ya no está pendiente de pago.",
   not_found: "No encontramos esta reserva.",
+  transfer_too_late:
+    "La excursión es muy pronto para pagar por transferencia. Paga con tarjeta para asegurar tus plazas.",
 };
 
 /** Step 2 of checkout: review and pay (US-19). */
@@ -121,32 +127,58 @@ async function Pending({
   // as a second gateway when its keys are saved (owner, 2026-12-18).
   const method = first(params.metodo);
   const failed = first(params.pago) === "error";
-  const providers = await payStepProviders(failed || method === "stripe");
-  const wanted = method === "paypal" || method === "stripe" ? method : failed ? "stripe" : "";
+  const starts = booking.cart?.lines.map((l) => l.startsAt) ?? [booking.departure.startsAt];
+  const providers = (await payStepProviders(failed || method === "stripe")).filter(
+    (p) => p !== "transfer" || transferAllowed(starts),
+  );
+  const wanted =
+    method === "paypal" || method === "stripe" || method === "transfer"
+      ? method
+      : failed
+        ? "stripe"
+        : "";
   const preselected = providers.find((p) => p === wanted) ?? providers[0];
   const canPay = providers.length > 0;
+  const transfer = await pendingTransfer(booking.id, booking.reference);
   return (
     <>
       <ClearCart />
       <h1 className="text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:text-[2.5rem]">
-        {t("Revisa y paga tu reserva")}
+        {transfer ? t("Reserva pendiente de transferencia") : t("Revisa y paga tu reserva")}
       </h1>
       <p className="mt-2 text-tertiary">
-        {t(
-          "Guardamos tus plazas durante 15 minutos. La reserva se confirma en cuanto el banco autoriza el pago.",
-        )}
+        {transfer
+          ? t("Tus plazas están guardadas. Solo falta que llegue tu transferencia.")
+          : t(
+              "Guardamos tus plazas durante 15 minutos. La reserva se confirma en cuanto el banco autoriza el pago.",
+            )}
       </p>
       {notice && (
         <div className="mt-4">
           <FormAlert message={notice} />
         </div>
       )}
+      {transfer && (
+        <TransferInstructions
+          locale={locale}
+          iban={formatIban(transfer.iban)}
+          holder={transfer.holder}
+          amountCents={transfer.amountCents}
+          reference={booking.reference}
+          deadline={transfer.deadline}
+        />
+      )}
       <BookingSummary booking={booking} locale={locale} />
+      {transfer && canPay && (
+        <p className="mt-6 text-sm text-tertiary">
+          {t("¿Prefieres pagar ahora de otra forma? También puedes:")}
+        </p>
+      )}
       {canPay ? (
         <PayForm
           bookingId={booking.id}
           locale={locale}
-          providers={providers}
+          providers={transfer ? providers.filter((p) => p !== "transfer") : providers}
           preselected={preselected}
         />
       ) : null}
@@ -185,4 +217,28 @@ async function Pending({
       </p>
     </>
   );
+}
+
+/** The transfer this booking is waiting for, with the account to pay into. */
+async function pendingTransfer(bookingId: string, reference: string) {
+  const [{ data: payment }, bank] = await Promise.all([
+    createAdminClient()
+      .from("payments")
+      .select("amount_cents")
+      .eq("provider", "transfer")
+      .eq("provider_ref", reference)
+      .eq("status", "pending")
+      .maybeSingle(),
+    transferConfig(),
+  ]);
+  if (!payment || !bank) return null;
+  const { data: hold } = await createAdminClient()
+    .from("seat_holds")
+    .select("expires_at")
+    .eq("booking_id", bookingId)
+    .eq("status", "held")
+    .order("expires_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return { ...bank, amountCents: payment.amount_cents, deadline: hold?.expires_at ?? null };
 }

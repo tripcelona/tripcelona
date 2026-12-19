@@ -57,15 +57,22 @@ test.describe("booking", () => {
     const open = page.locator("label:has(input[name=salida]:not([disabled]))");
     test.skip((await open.count()) < 2, "needs two open departures");
 
-    await open.first().click();
-    await page.getByRole("button", { name: "Añadir al carrito" }).click();
-    await expect(page.getByRole("link", { name: "Ver carrito" })).toBeVisible();
-    await open.last().click();
-    await page.getByRole("button", { name: "Añadir al carrito" }).click();
-    await expect(page.getByRole("link", { name: /Carrito, 2 excursiones/ })).toBeVisible();
+    // The trip page no longer has an "Añadir al carrito" button (owner's
+    // request, Dec 2026), so the cart is filled the way that button did:
+    // departure ids in localStorage. The cart page and checkout are unchanged.
+    const radios = page.locator("input[name=salida]:not([disabled])");
+    const ids = [
+      await radios.first().getAttribute("value"),
+      await radios.last().getAttribute("value"),
+    ];
+    await page.evaluate((departureIds) => {
+      localStorage.setItem(
+        "tc_cart",
+        JSON.stringify(departureIds.map((departureId) => ({ departureId, travellers: 1 }))),
+      );
+    }, ids);
 
-    await page.getByRole("link", { name: "Ver carrito" }).click();
-    await page.waitForURL("**/carrito");
+    await page.goto("/carrito");
     await expect(page.getByRole("heading", { name: "Tu carrito" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Continuar al pago" })).toBeVisible();
     await page.getByRole("link", { name: "Continuar al pago" }).click();

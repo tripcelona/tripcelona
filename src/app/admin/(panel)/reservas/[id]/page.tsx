@@ -8,6 +8,7 @@ import { Button } from "@/components/admin/button";
 import { Checkbox, Select } from "@/components/admin/fields";
 import {
   cancelPendingBooking,
+  markTransferReceived,
   refundBookingAction,
   resendBookingEmail,
 } from "@/lib/admin/booking-actions";
@@ -176,7 +177,9 @@ export default async function BookingDetail({
                           ? "Tarjeta (Stripe)"
                           : p.provider === "paypal"
                             ? "PayPal"
-                            : "Manual"}
+                            : p.provider === "transfer"
+                              ? "Transferencia"
+                              : "Manual"}
                   </td>
                   <td className={td}>{p.provider_ref}</td>
                   <td className={td}>{formatPrice(p.amount_cents)}</td>
@@ -247,6 +250,16 @@ export default async function BookingDetail({
               </Button>
             </form>
           )}
+          {b.status === "pending" &&
+            payments?.some((p) => p.provider === "transfer" && p.status === "pending") && (
+              <form action={markTransferReceived.bind(null, b.id)} className="mb-4">
+                <p className="mb-2 text-sm">
+                  Espera una transferencia. Si ya ves el dinero en el banco y la web no la ha
+                  reconocido (por ejemplo, sin referencia), confírmala aquí: se envía el billete.
+                </p>
+                <Button type="submit">Transferencia recibida</Button>
+              </form>
+            )}
           {b.status === "pending" && (
             <form action={cancelPendingBooking.bind(null, b.id)}>
               <p className="mb-2 text-sm">Pendiente de pago. Cancelarla libera sus plazas.</p>

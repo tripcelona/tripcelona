@@ -806,6 +806,31 @@ export const fr: Dictionary = {
   "Te llevamos a PayPal para completar el pago de forma segura.":
     "Nous vous redirigeons vers PayPal pour finaliser le paiement en toute sécurité.",
   "Pago seguro con tu cuenta PayPal": "Paiement sécurisé avec votre compte PayPal",
+  "Transferencia bancaria": "Virement bancaire",
+  "Te damos el IBAN y tu referencia. Guardamos tus plazas 48 h y confirmamos la reserva en cuanto llega el dinero.":
+    "Nous vous donnons l'IBAN et votre référence. Nous gardons vos places 48 h et confirmons la réservation dès réception de l'argent.",
+  "Confirmación automática al recibirla": "Confirmation automatique à réception",
+  "Ver datos para la transferencia": "Voir les données du virement",
+  "Te damos el IBAN y tu referencia; confirmamos la reserva en cuanto llega el dinero.":
+    "Nous vous donnons l'IBAN et votre référence ; nous confirmons la réservation dès réception de l'argent.",
+  Beneficiario: "Bénéficiaire",
+  Importe: "Montant",
+  Concepto: "Libellé",
+  "Paga por transferencia": "Payer par virement",
+  "Haz la transferencia con estos datos y escribe {ref} en el concepto.":
+    "Faites le virement avec ces données et indiquez {ref} dans le libellé.",
+  "Sin la referencia en el concepto no sabremos que es tu pago y la confirmación puede tardar.":
+    "Sans la référence dans le libellé, nous ne saurons pas que c'est votre paiement et la confirmation peut prendre plus de temps.",
+  "Te guardamos las plazas hasta el {date}.": "Nous gardons vos places jusqu'au {date}.",
+  "Confirmamos la reserva automáticamente en cuanto llega el dinero (normalmente en unas horas) y te enviamos el billete por email.":
+    "Nous confirmons la réservation automatiquement dès réception de l'argent (en général en quelques heures) et vous envoyons le billet par e-mail.",
+  "¿Prefieres pagar ahora de otra forma? También puedes:":
+    "Vous préférez payer autrement maintenant ? Vous pouvez aussi :",
+  "La excursión es muy pronto para pagar por transferencia. Paga con tarjeta para asegurar tus plazas.":
+    "L'excursion est trop proche pour payer par virement. Payez par carte pour garantir vos places.",
+  "Reserva pendiente de transferencia": "Réservation en attente de virement",
+  "Tus plazas están guardadas. Solo falta que llegue tu transferencia.":
+    "Vos places sont gardées. Il ne manque plus que votre virement.",
   "Precio total": "Prix total",
   "IVA incluido": "TVA incluse",
   "¿Dudas? WhatsApp": "Des questions ? WhatsApp",
