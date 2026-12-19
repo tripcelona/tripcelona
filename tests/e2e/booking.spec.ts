@@ -57,15 +57,19 @@ test.describe("booking", () => {
     const open = page.locator("label:has(input[name=salida]:not([disabled]))");
     test.skip((await open.count()) < 2, "needs two open departures");
 
-    await open.first().click();
-    await page.getByRole("button", { name: "Añadir al carrito" }).click();
-    await expect(page.getByRole("link", { name: "Ver carrito" })).toBeVisible();
-    await open.last().click();
-    await page.getByRole("button", { name: "Añadir al carrito" }).click();
-    await expect(page.getByRole("link", { name: /Carrito, 2 excursiones/ })).toBeVisible();
+    // The tour page has no "Añadir al carrito" button any more (owner's
+    // choice: "Reservar" goes straight to checkout), but the cart and its
+    // single payment still work, so fill the cart the way the store does.
+    const ids = await page
+      .locator("input[name=salida]:not([disabled])")
+      .evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
+    const cart = [ids[0], ids[ids.length - 1]].map((departureId) => ({
+      departureId,
+      travellers: 1,
+    }));
+    await page.evaluate((c) => window.localStorage.setItem("tc_cart", JSON.stringify(c)), cart);
 
-    await page.getByRole("link", { name: "Ver carrito" }).click();
-    await page.waitForURL("**/carrito");
+    await page.goto("/carrito");
     await expect(page.getByRole("heading", { name: "Tu carrito" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Continuar al pago" })).toBeVisible();
     await page.getByRole("link", { name: "Continuar al pago" }).click();

@@ -134,7 +134,7 @@ async function TourPageBody({
       <TourHero tour={tour} locale={locale} />
 
       <div className={`${loraVariable} container-detail`}>
-        <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 lg:grid-cols-[minmax(0,1fr)_380px]">
           {photos.length > 0 && (
             <section
               aria-labelledby="vivir-heading"
