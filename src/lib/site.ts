@@ -24,8 +24,7 @@ export const site = {
   email: null as string | null,
   // Owner 2026-12-19: every trip after 27 Dec 2026 leaves from Plaça d'Espanya,
   // next to the Torres Venecianas.
-  meetingPoint:
-    "Plaça d'Espanya, al lado de las Torres Venecianas, metro L1/L3 Espanya",
+  meetingPoint: "Plaça d'Espanya, al lado de las Torres Venecianas, metro L1/L3 Espanya",
   meetingPointMapHref: "https://www.google.com/maps/search/?api=1&query=41.37356,2.14950",
 } as const;
 
