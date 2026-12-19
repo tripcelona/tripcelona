@@ -150,7 +150,12 @@ async function TourPageBody({
                 {tour.area ? t("Así es {area}", { area: tour.area }) : t("Lo más destacado")}
               </h2>
               <div className="mt-7">
-                <PhotoCards images={photos} captions={tour.highlights} title={tour.title} />
+                <PhotoCards
+                  images={photos}
+                  allImages={tour.images}
+                  captions={tour.highlights}
+                  title={tour.title}
+                />
               </div>
             </section>
           )}

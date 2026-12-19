@@ -3,39 +3,46 @@
 /*
  * "Qué vas a vivir" from the owner's v2 mock: photo cards with a short
  * caption (the tour's highlights, in order): the first four photos only,
- * swipeable on a phone and a 2×2 grid from md up. "Mostrar las N fotos"
- * opens all of them. Every photo opens the full-screen viewer (a native
- * <dialog>: focus trap, Escape and inert page for free), which replaces the
- * old wide gallery on the product page.
+ * swipeable on a phone and a 2×2 grid from md up. Under them, one row of small
+ * square thumbnails with every photo of the trip (swipe sideways when they
+ * don't fit). Any card or thumbnail opens that exact photo in the full-screen
+ * viewer (photo-viewer.tsx).
  */
-import { Grid3x3, X } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
 import { useT } from "@/components/i18n/provider";
-import { iconButtonClasses } from "@/components/ui/icon-button";
 import { PhotoCredit } from "@/components/ui/photo-credit";
 import type { TourImage } from "@/lib/tours/types";
+import { PhotoViewer, type PhotoViewerHandle } from "./photo-viewer";
 
 const CARDS = 4;
 
 export function PhotoCards({
   images,
+  allImages,
   captions,
   title,
 }: {
+  /** Photos for the cards (the cover is left out: it is already the hero). */
   images: TourImage[];
+  /** Every photo of the trip, cover included, for the thumbnails and the viewer. */
+  allImages?: TourImage[];
   captions: string[];
   title: string;
 }) {
   const t = useT();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const total = images.length;
-  if (total === 0) return null;
+  const viewer = useRef<PhotoViewerHandle>(null);
+  const all = allImages && allImages.length > 0 ? allImages : images;
+  if (images.length === 0) return null;
 
-  const open = (index = 0) => {
-    dialog.current?.showModal();
-    document.getElementById(`foto-${index}`)?.scrollIntoView({ block: "start" });
-  };
+  const open = (index: number) => viewer.current?.open(index);
+  const openCard = (img: TourImage) =>
+    open(
+      Math.max(
+        0,
+        all.findIndex((x) => x.url === img.url),
+      ),
+    );
 
   return (
     <>
@@ -52,8 +59,11 @@ export function PhotoCards({
             >
               <button
                 type="button"
-                onClick={() => open(i)}
-                aria-label={t("Foto {n} de {total}", { n: i + 1, total })}
+                onClick={() => openCard(img)}
+                aria-label={t("Foto {n} de {total}", {
+                  n: all.findIndex((x) => x.url === img.url) + 1,
+                  total: all.length,
+                })}
                 className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden bg-[#E3EDF8] md:aspect-[16/10]"
               >
                 <Image
@@ -80,70 +90,35 @@ export function PhotoCards({
         })}
       </ul>
 
-      {total > 1 && (
-        <button
-          type="button"
-          onClick={() => open(0)}
-          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-[#BEC8D2] bg-white px-5 text-sm font-bold text-blue transition hover:border-blue md:mt-6"
+      {all.length > 1 && (
+        <ul
+          aria-label={t("Fotos: {title}", { title })}
+          className="mt-4 -mx-4 flex touch-pan-x gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] md:mx-0 md:mt-6 md:px-0 [&::-webkit-scrollbar]:hidden"
         >
-          <Grid3x3 aria-hidden size={16} />
-          {t("Mostrar las {n} fotos", { n: total })}
-        </button>
-      )}
-
-      <dialog
-        ref={dialog}
-        aria-label={t("Fotos: {title}", { title })}
-        className="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0 backdrop:bg-ink/60"
-      >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-secondary bg-white px-4 py-3">
-          <p className="truncate text-sm font-semibold">{title}</p>
-          <button
-            type="button"
-            onClick={() => dialog.current?.close()}
-            aria-label={t("Cerrar fotos")}
-            className={iconButtonClasses("soft", "md")}
-          >
-            <X aria-hidden size={18} />
-          </button>
-        </div>
-        <ul className="mx-auto grid max-w-3xl gap-4 p-4">
-          {images.map((img, i) => (
-            <li key={img.url} id={`foto-${i}`} className="scroll-mt-20">
-              <figure>
-                <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-secondary">
-                  <Image
-                    src={img.url}
-                    alt={img.alt}
-                    fill
-                    sizes="(min-width: 768px) 736px, 100vw"
-                    className="object-cover"
-                    loading="lazy"
-                  />
-                </div>
-                {(img.alt || img.credit) && (
-                  <figcaption className="mt-2 text-caption text-tertiary">
-                    {img.alt}
-                    {img.credit && (
-                      <>
-                        {img.alt ? " · " : ""}
-                        <a
-                          href={img.credit.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline-offset-2 hover:underline"
-                        >
-                          © {img.credit.author} · {img.credit.license} · {img.credit.source}
-                        </a>
-                      </>
-                    )}
-                  </figcaption>
-                )}
-              </figure>
+          {all.map((img, i) => (
+            <li key={img.url} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => open(i)}
+                aria-label={t("Foto {n} de {total}", { n: i + 1, total: all.length })}
+                className="relative block size-16 overflow-hidden rounded-lg bg-[#E3EDF8] ring-1 ring-black/5 transition hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue md:size-[72px]"
+              >
+                <Image
+                  src={img.url}
+                  alt=""
+                  fill
+                  loading="lazy"
+                  quality={50}
+                  sizes="72px"
+                  className="object-cover"
+                />
+              </button>
             </li>
           ))}
         </ul>
-      </dialog>
+      )}
+
+      <PhotoViewer ref={viewer} images={all} title={title} />
     </>
   );
 }
