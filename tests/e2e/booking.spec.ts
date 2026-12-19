@@ -57,17 +57,20 @@ test.describe("booking", () => {
     const open = page.locator("label:has(input[name=salida]:not([disabled]))");
     test.skip((await open.count()) < 2, "needs two open departures");
 
-    // The tour page has no "Añadir al carrito" button any more (owner's
-    // choice: "Reservar" goes straight to checkout), but the cart and its
-    // single payment still work, so fill the cart the way the store does.
-    const ids = await page
-      .locator("input[name=salida]:not([disabled])")
-      .evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
-    const cart = [ids[0], ids[ids.length - 1]].map((departureId) => ({
-      departureId,
-      travellers: 1,
-    }));
-    await page.evaluate((c) => window.localStorage.setItem("tc_cart", JSON.stringify(c)), cart);
+    // The trip page no longer has an "Añadir al carrito" button (owner's
+    // request, Dec 2026), so the cart is filled the way that button did:
+    // departure ids in localStorage. The cart page and checkout are unchanged.
+    const radios = page.locator("input[name=salida]:not([disabled])");
+    const ids = [
+      await radios.first().getAttribute("value"),
+      await radios.last().getAttribute("value"),
+    ];
+    await page.evaluate((departureIds) => {
+      localStorage.setItem(
+        "tc_cart",
+        JSON.stringify(departureIds.map((departureId) => ({ departureId, travellers: 1 }))),
+      );
+    }, ids);
 
     await page.goto("/carrito");
     await expect(page.getByRole("heading", { name: "Tu carrito" })).toBeVisible();

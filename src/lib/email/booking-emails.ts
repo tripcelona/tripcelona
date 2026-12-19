@@ -9,6 +9,8 @@ import { buildTicketPdf } from "@/lib/tickets/pdf";
 import { walletAvailability } from "@/lib/wallet/config";
 import { stripeBackupAvailable } from "@/lib/payments/config";
 import { sendEmail, type OutgoingEmail } from "./send";
+import { transferConfig } from "@/lib/payments/bank-link";
+import { formatIban } from "@/lib/payments/transfer";
 import {
   cancellationEmail,
   confirmationEmail,
@@ -17,6 +19,7 @@ import {
   paymentFailedEmail,
   paymentRequestEmail,
   reviewRequestEmail,
+  transferInstructionsEmail,
   type EmailContent,
   type EmailKind,
   type EmailWallet,
@@ -151,6 +154,24 @@ export async function sendBookingEmail(
     case "cancellation":
       content = cancellationEmail(booking, options.refunded ?? false, options.scope);
       break;
+    case "transfer_instructions": {
+      const bank = await transferConfig();
+      if (!bank) throw new Error("transfer_instructions without a bank account set up");
+      const { data: hold } = await db
+        .from("seat_holds")
+        .select("expires_at")
+        .eq("booking_id", booking.id)
+        .eq("status", "held")
+        .order("expires_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      content = transferInstructionsEmail(
+        booking,
+        { iban: formatIban(bank.iban), holder: bank.holder, deadline: hold?.expires_at ?? null },
+        `${base}/reservar/pendiente?id=${booking.id}`,
+      );
+      break;
+    }
     case "review_request":
       if (!options.reviewUrl) throw new Error("review_request needs options.reviewUrl");
       content = reviewRequestEmail(booking, options.reviewUrl);

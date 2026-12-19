@@ -7,6 +7,10 @@ import { encryptValue, PAYMENT_FIELDS, type PaymentField } from "@/lib/payments/
 import { createAdminClient } from "@/lib/supabase/admin";
 import { backWith } from "./redirect";
 import { connectPaypal } from "@/lib/payments/paypal-setup";
+import { startBankLink } from "@/lib/payments/bank-link";
+import { syncBankTransfers } from "@/lib/payments/bank-sync";
+import { isIban } from "@/lib/payments/transfer";
+import { redirect } from "next/navigation";
 
 const BACK = "/admin/pagos";
 
@@ -21,7 +25,16 @@ const GROUPS: Record<string, PaymentField[]> = {
   ],
   redsys: ["REDSYS_MERCHANT_CODE", "REDSYS_TERMINAL", "REDSYS_SECRET_KEY", "REDSYS_ENV"],
   paypal: ["PAYPAL_CLIENT_ID", "PAYPAL_CLIENT_SECRET", "PAYPAL_ENV"],
+  transfer: [
+    "TRANSFER_IBAN",
+    "TRANSFER_HOLDER",
+    "ENABLE_BANKING_APP_ID",
+    "ENABLE_BANKING_PRIVATE_KEY",
+  ],
 };
+
+/** Fields that may be long (a PEM private key). */
+const LONG: PaymentField[] = ["ENABLE_BANKING_PRIVATE_KEY"];
 
 /** Per field: how it is checked. Anything not listed only needs to be non-empty text. */
 const CHECKS: Partial<Record<PaymentField, (v: string) => string | null>> = {
@@ -36,6 +49,11 @@ const CHECKS: Partial<Record<PaymentField, (v: string) => string | null>> = {
   PAYPAL_ENV: (v) => (["live", "sandbox"].includes(v) ? null : "PayPal: elige real o pruebas."),
   PAYPAL_CLIENT_ID: (v) =>
     /^[A-Za-z0-9_-]{20,}$/.test(v) ? null : "El Client ID de PayPal no parece correcto.",
+  TRANSFER_IBAN: (v) => (isIban(v) ? null : "El IBAN no es válido (revisa los números)."),
+  ENABLE_BANKING_PRIVATE_KEY: (v) =>
+    /-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(v.replace(/\\n/g, "\n"))
+      ? null
+      : "La clave privada de Enable Banking es el contenido del archivo .pem (empieza por -----BEGIN PRIVATE KEY-----).",
   PAYCOMET_TERMINAL: (v) =>
     /^\d{3,12}$/.test(v) ? null : "El terminal PAYCOMET son solo números.",
 };
@@ -59,7 +77,8 @@ export async function savePaymentCredentials(form: FormData) {
     const raw = form.get(name);
     const value = typeof raw === "string" ? raw.trim() : "";
     if (!value) continue;
-    if (value.length > 500) backWith(BACK, { error: `${name}: valor demasiado largo.` });
+    if (value.length > (LONG.includes(name) ? 8000 : 500))
+      backWith(BACK, { error: `${name}: valor demasiado largo.` });
     const problem = CHECKS[name]?.(value);
     if (problem) backWith(BACK, { error: problem });
     changes.push({ name, value });
@@ -98,4 +117,22 @@ export async function savePaymentCredentials(form: FormData) {
   if (paypalNote)
     backWith(BACK, { error: `Claves guardadas, pero PayPal respondió: ${paypalNote}` });
   backWith(BACK, { ok: "claves" });
+}
+
+/** "Conectar banco": send the owner to Sabadell (via Enable Banking) to allow read access. */
+export async function connectBank() {
+  const staff = await assertStaff("owner");
+  const result = await startBankLink(staff.id);
+  if (!result.ok) backWith(BACK, { error: result.error });
+  await audit(staff.id, "payments.bank_link_started", "payment_credentials", null, {});
+  redirect(result.url);
+}
+
+/** "Comprobar ahora": read the account right away. */
+export async function syncBankNow() {
+  await assertStaff("owner");
+  const report = await syncBankTransfers({ force: true });
+  if (!report.ran) backWith(BACK, { error: "El banco no está conectado." });
+  if (report.reason) backWith(BACK, { error: `El banco respondió: ${report.reason}` });
+  backWith(BACK, { ok: "banco-sync" });
 }

@@ -5,6 +5,7 @@ import { PAYCOMET_BASE_URL, type PaycometCredentials } from "./paycomet";
 import { STRIPE_BASE_URL, type StripeCredentials } from "./stripe";
 import { PAYPAL_URLS, type PaypalCredentials } from "./paypal";
 import { paymentEnv, type PaymentEnv } from "./secrets";
+import { transferConfig } from "./bank-link";
 import { REDSYS_URLS, type RedsysCredentials } from "./redsys";
 
 export type RedsysConfig = RedsysCredentials & {
@@ -109,7 +110,7 @@ export async function paypalConfig(env?: PaymentEnv): Promise<PaypalConfig | nul
 
 /** Card gateways take card payments; PayPal is offered next to them when its keys are saved. */
 export type CardProvider = "redsys" | "paycomet" | "stripe";
-export type PaymentProvider = CardProvider | "paypal";
+export type PaymentProvider = CardProvider | "paypal" | "transfer";
 
 /**
  * Which gateway takes new card payments. The payment provider setting picks it (default
@@ -144,11 +145,12 @@ async function cardProviders(e: PaymentEnv): Promise<CardProvider[]> {
   return one ? [one] : [];
 }
 
-/** Every way the customer may pay: the card gateway(s), then PayPal when configured. */
+/** Every way the customer may pay: the card gateway(s), then PayPal and bank transfer when configured. */
 export async function availableProviders(env?: PaymentEnv): Promise<PaymentProvider[]> {
   const e = env ?? (await paymentEnv());
   const list: PaymentProvider[] = await cardProviders(e);
   if (await paypalConfig(e)) list.push("paypal");
+  if (await transferConfig(e)) list.push("transfer");
   return list;
 }
 
@@ -178,6 +180,8 @@ export type CheckoutGateway = {
   /** The card gateway, "choice" when the customer picks between two, or null. */
   card: CardProvider | "choice" | null;
   paypal: boolean;
+  /** Bank transfer to the company account (only offered for trips 3+ days away). */
+  transfer: boolean;
 };
 
 /** What the checkout's payment method card shows. */
@@ -187,6 +191,7 @@ export async function checkoutGateway(env?: PaymentEnv): Promise<CheckoutGateway
   return {
     card: cards.length > 1 ? "choice" : (cards[0] ?? null),
     paypal: !!(await paypalConfig(e)),
+    transfer: !!(await transferConfig(e)),
   };
 }
 

@@ -793,6 +793,31 @@ export const ca: Dictionary = {
   "Te llevamos a PayPal para completar el pago de forma segura.":
     "Et portem a PayPal per completar el pagament de forma segura.",
   "Pago seguro con tu cuenta PayPal": "Pagament segur amb el teu compte PayPal",
+  "Transferencia bancaria": "Transferència bancària",
+  "Te damos el IBAN y tu referencia. Guardamos tus plazas 48 h y confirmamos la reserva en cuanto llega el dinero.":
+    "Et donem l'IBAN i la teva referència. Et guardem les places 48 h i confirmem la reserva quan arriben els diners.",
+  "Confirmación automática al recibirla": "Confirmació automàtica en rebre-la",
+  "Ver datos para la transferencia": "Veure les dades per a la transferència",
+  "Te damos el IBAN y tu referencia; confirmamos la reserva en cuanto llega el dinero.":
+    "Et donem l'IBAN i la teva referència; confirmem la reserva quan arriben els diners.",
+  Beneficiario: "Beneficiari",
+  Importe: "Import",
+  Concepto: "Concepte",
+  "Paga por transferencia": "Paga per transferència",
+  "Haz la transferencia con estos datos y escribe {ref} en el concepto.":
+    "Fes la transferència amb aquestes dades i escriu {ref} al concepte.",
+  "Sin la referencia en el concepto no sabremos que es tu pago y la confirmación puede tardar.":
+    "Sense la referència al concepte no sabrem que és el teu pagament i la confirmació pot trigar.",
+  "Te guardamos las plazas hasta el {date}.": "Et guardem les places fins al {date}.",
+  "Confirmamos la reserva automáticamente en cuanto llega el dinero (normalmente en unas horas) y te enviamos el billete por email.":
+    "Confirmem la reserva automàticament quan arriben els diners (normalment en unes hores) i t'enviem el bitllet per correu.",
+  "¿Prefieres pagar ahora de otra forma? También puedes:":
+    "Prefereixes pagar ara d'una altra manera? També pots:",
+  "La excursión es muy pronto para pagar por transferencia. Paga con tarjeta para asegurar tus plazas.":
+    "L'excursió és massa aviat per pagar per transferència. Paga amb targeta per assegurar les places.",
+  "Reserva pendiente de transferencia": "Reserva pendent de transferència",
+  "Tus plazas están guardadas. Solo falta que llegue tu transferencia.":
+    "Les teves places estan guardades. Només falta que arribi la transferència.",
   "Precio total": "Preu total",
   "IVA incluido": "IVA inclòs",
   "¿Dudas? WhatsApp": "Dubtes? WhatsApp",

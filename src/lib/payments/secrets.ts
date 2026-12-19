@@ -22,6 +22,10 @@ export const PAYMENT_FIELDS = [
   "PAYPAL_CLIENT_ID",
   "PAYPAL_CLIENT_SECRET",
   "PAYPAL_ENV",
+  "TRANSFER_IBAN",
+  "TRANSFER_HOLDER",
+  "ENABLE_BANKING_APP_ID",
+  "ENABLE_BANKING_PRIVATE_KEY",
 ] as const;
 export type PaymentField = (typeof PAYMENT_FIELDS)[number];
 
