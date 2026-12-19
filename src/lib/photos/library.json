@@ -813,6 +813,19 @@
         "license": "CC BY 2.0",
         "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
       }
+    },
+    "como-ir-a-carcassonne-desde-barcelona": {
+      "url": "/photos/blog/carcassonne-vue-cite.jpg",
+      "alt": "La Cité de Carcassonne con sus murallas y torres",
+      "width": 1920,
+      "height": 1045,
+      "credit": {
+        "author": "Velvet",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carcassonne_vue_cit%C3%A9.jpg",
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     }
   },
   "heroVideo": {
