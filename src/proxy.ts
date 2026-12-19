@@ -24,23 +24,6 @@ export async function proxy(request: NextRequest) {
     const bare = rawPath.slice(3) || "/";
     return NextResponse.redirect(new URL(bare + request.nextUrl.search, request.url), 308);
   }
-  // Automatic language: an unprefixed (Spanish) address opens in the language
-  // the visitor picked last time in the switcher (tc_locale), otherwise in the
-  // phone's/browser's language (Accept-Language), and in English when that
-  // language isn't on the site. Search engines and link previews are never
-  // redirected, so the Spanish pages stay indexable.
-  if (!UNLOCALIZED.test(rawPath)) {
-    const preferred = preferredLocale(request);
-    if (preferred && preferred !== defaultLocale && splitLocale(rawPath).locale === defaultLocale) {
-      const to = new URL(`/${preferred}${rawPath === "/" ? "" : rawPath}`, request.url);
-      to.search = request.nextUrl.search;
-      const res = NextResponse.redirect(to, 307);
-      res.headers.set("Vary", "Accept-Language, Cookie");
-      res.headers.set("Cache-Control", "private, no-store");
-      return res;
-    }
-  }
-
   const { locale, path } = splitLocale(rawPath);
   const localized = !UNLOCALIZED.test(rawPath);
 
@@ -75,6 +58,24 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // Automatic language: an unprefixed (Spanish) address opens in the language
+  // the visitor picked last time in the switcher (tc_locale), otherwise in the
+  // phone's/browser's language (Accept-Language), and in English when that
+  // language isn't on the site. Search engines and link previews are never
+  // redirected, so the Spanish pages stay indexable.
+  // Runs after the legacy/owner redirects above, so those keep their single 301 hop.
+  if (localized && locale === defaultLocale) {
+    const preferred = preferredLocale(request);
+    if (preferred && preferred !== defaultLocale) {
+      const to = new URL(`/${preferred}${rawPath === "/" ? "" : rawPath}`, request.url);
+      to.search = request.nextUrl.search;
+      const res = NextResponse.redirect(to, 307);
+      res.headers.set("Vary", "Accept-Language, Cookie");
+      res.headers.set("Cache-Control", "private, no-store");
+      return res;
+    }
+  }
+
   // Unknown slugs get a real 404 status instead of a streamed not-found page.
   const lookup = slugLookup(path);
   if (lookup && !(await slugExists(lookup.kind, lookup.slug))) {
@@ -89,7 +90,7 @@ export async function proxy(request: NextRequest) {
 
 /** Crawlers, link previews and test tools: always served the URL's own language. */
 const BOT =
-  /bot|crawl|spider|slurp|mediapartners|inspectiontool|googleother|apis-google|facebookexternalhit|whatsapp|telegram|preview|lighthouse|headless|pagespeed|curl|wget|python|node-fetch|axios/i;
+  /bot|crawl|spider|slurp|mediapartners|inspectiontool|googleother|apis-google|facebookexternalhit|whatsapp|telegram|preview|lighthouse|headless|pagespeed|curl|wget|python|node-fetch|undici|axios|^node$/i;
 
 /**
  * The language a real visitor should see on an unprefixed URL, or null to
