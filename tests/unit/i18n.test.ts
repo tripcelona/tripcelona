@@ -70,3 +70,15 @@ describe("translations", () => {
     expect(createT("fr")("Texto sin traducir")).toBe("Texto sin traducir");
   });
 });
+
+describe("matchLocale (automatic language)", () => {
+  it("uses the visitor's main language when the site has it", async () => {
+    const { matchLocale } = await import("@/lib/i18n/config");
+    expect(matchLocale("es-ES,es;q=0.9,en;q=0.8")).toBe("es");
+    expect(matchLocale("fr-FR,fr;q=0.9")).toBe("fr");
+    expect(matchLocale("ca")).toBe("ca");
+    expect(matchLocale("en-US,en;q=0.9,es;q=0.8")).toBe("en");
+    expect(matchLocale("zh-CN,zh;q=0.9,es;q=0.8")).toBeNull();
+    expect(matchLocale("*")).toBeNull();
+  });
+});

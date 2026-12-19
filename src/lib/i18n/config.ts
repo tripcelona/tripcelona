@@ -21,6 +21,29 @@ export const localeNames: Record<Locale, string> = {
   it: "Italiano",
 };
 
+/** Right-to-left languages: the page gets dir="rtl" if one of them is ever added. */
+const RTL = new Set(["ar", "he", "fa", "ur"]);
+export const localeDir = (locale: string): "rtl" | "ltr" =>
+  RTL.has(locale.slice(0, 2).toLowerCase()) ? "rtl" : "ltr";
+
+/**
+ * The site language for the visitor's main language in an Accept-Language
+ * header ("fr-FR,fr;q=0.9,en;q=0.8" -> "fr", like navigator.language), or
+ * null when that language isn't on the site.
+ */
+export function matchLocale(header: string): Locale | null {
+  const top = header
+    .split(",")
+    .map((part, i) => {
+      const [tag, ...params] = part.trim().split(";");
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      return { lang: tag.trim().slice(0, 2).toLowerCase(), q: q ? Number(q.slice(2)) || 0 : 1, i };
+    })
+    .filter((x) => x.lang && x.lang !== "*" && x.q > 0)
+    .sort((a, b) => b.q - a.q || a.i - b.i)[0];
+  return top && isLocale(top.lang) ? top.lang : null;
+}
+
 /** BCP 47 / OpenGraph locale codes. */
 export const ogLocales: Record<Locale, string> = {
   es: "es_ES",

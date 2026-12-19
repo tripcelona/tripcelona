@@ -154,6 +154,28 @@ export async function availableProviders(env?: PaymentEnv): Promise<PaymentProvi
   return list;
 }
 
+/**
+ * Stripe as the second chance after a refused card (owner, 2026-12-18): true
+ * when Stripe keys are saved but Stripe is not already one of the normal ways
+ * to pay. The failed-payment email and page then offer "Pagar con Stripe".
+ */
+export async function stripeBackupAvailable(env?: PaymentEnv): Promise<boolean> {
+  const e = env ?? (await paymentEnv());
+  if (!(await stripeConfig(e))) return false;
+  return !(await availableProviders(e)).includes("stripe");
+}
+
+/** The ways to pay on the pay step; Stripe is added as the backup when asked for. */
+export async function payStepProviders(
+  withStripeBackup: boolean,
+  env?: PaymentEnv,
+): Promise<PaymentProvider[]> {
+  const e = env ?? (await paymentEnv());
+  const list = await availableProviders(e);
+  if (withStripeBackup && (await stripeBackupAvailable(e))) list.push("stripe");
+  return list;
+}
+
 export type CheckoutGateway = {
   /** The card gateway, "choice" when the customer picks between two, or null. */
   card: CardProvider | "choice" | null;

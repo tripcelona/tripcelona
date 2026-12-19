@@ -13,6 +13,7 @@ import { getCheckoutDeparture, getLiveDepartures } from "@/lib/booking/queries";
 import { QUOTE_ERRORS, quoteDeparture } from "@/lib/booking/quote";
 import { checkoutGateway } from "@/lib/payments/config";
 import { transferAllowed } from "@/lib/payments/transfer";
+import { getGoogleRating } from "@/lib/content/queries";
 import { site } from "@/lib/site";
 import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
 import { createT } from "@/lib/i18n/translate";
@@ -59,7 +60,12 @@ async function Checkout({
   const params = await searchParams;
   if (first(params.carrito) === "1")
     // Cart dates are only known on the pay step, which offers the transfer when they allow it.
-    return <CartCheckout provider={{ ...(await checkoutGateway()), transfer: false }} />;
+    return (
+      <CartCheckout
+        provider={{ ...(await checkoutGateway()), transfer: false }}
+        rating={await getGoogleRating()}
+      />
+    );
   const departureId = first(params.salida) ?? "";
   const travellers = Number.parseInt(first(params.personas) ?? "1", 10) || 1;
   const departure = departureId ? await getCheckoutDeparture(departureId) : null;
@@ -103,6 +109,7 @@ async function Checkout({
           ...g,
           transfer: g.transfer && transferAllowed([departure.startsAt]),
         }))}
+        rating={await getGoogleRating()}
         summary={
           <div className="mt-4">
             <p className="text-sm text-tertiary">

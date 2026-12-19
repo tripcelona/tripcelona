@@ -19,6 +19,7 @@ import { Testimonials } from "@/components/home/testimonials";
 import { isGoogleReview, ratingSummary, uniqueReviews } from "@/lib/content/reviews";
 import { getSiteSettings } from "@/lib/settings";
 import { BADGES, PAYMENT_METHODS } from "@/lib/brand-assets";
+import { PaymentTrust } from "@/components/booking/payment-trust";
 import { Reveal } from "@/components/motion/reveal";
 import { getApprovedReviews } from "@/lib/content/queries";
 import { TourCard } from "@/components/tours/tour-card";
@@ -149,7 +150,12 @@ async function TourPageBody({
                 {tour.area ? t("Así es {area}", { area: tour.area }) : t("Lo más destacado")}
               </h2>
               <div className="mt-7">
-                <PhotoCards images={photos} captions={tour.highlights} title={tour.title} />
+                <PhotoCards
+                  images={photos}
+                  allImages={tour.images}
+                  captions={tour.highlights}
+                  title={tour.title}
+                />
               </div>
             </section>
           )}
@@ -159,7 +165,7 @@ async function TourPageBody({
             aria-label={t("Reserva")}
             className="mt-10 scroll-mt-24 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-[72px] lg:self-start"
           >
-            <BookingPanel tour={tour} locale={locale} />
+            <BookingPanel tour={tour} locale={locale} rating={ratingSummary(googleReviews)} />
           </aside>
 
           <div className="min-w-0 divide-y divide-secondary pt-4 lg:col-start-1 lg:row-start-2">
@@ -438,7 +444,15 @@ function PriceNote({ text, className = "" }: { text: string; className?: string 
   );
 }
 
-function BookingPanel({ tour, locale }: { tour: TourDetail; locale: Locale }) {
+function BookingPanel({
+  tour,
+  locale,
+  rating,
+}: {
+  tour: TourDetail;
+  locale: Locale;
+  rating?: { rating: number; count: number } | null;
+}) {
   const t = createT(locale);
   const price = tour.departures.find((d) => d.status === "open")?.priceCents ?? tour.priceFromCents;
   return (
@@ -480,6 +494,7 @@ function BookingPanel({ tour, locale }: { tour: TourDetail; locale: Locale }) {
             </li>
           ))}
         </ul>
+        <PaymentTrust rating={rating} className="mt-5 border-t border-secondary pt-5" />
         <div className="mt-4 flex items-center gap-3">
           <Image
             src={BADGES[0].src}

@@ -12,6 +12,7 @@ import { MAX_TRAVELLERS, type CheckoutState } from "@/lib/booking/schema";
 import { formatPrice } from "@/lib/tours/format";
 import type { CheckoutGateway } from "@/lib/payments/config";
 import { FormCard, PaymentMethodCard } from "./checkout-ui";
+import { PaymentTrust } from "./payment-trust";
 
 export function CheckoutForm({
   departureId,
@@ -20,6 +21,7 @@ export function CheckoutForm({
   initialTravellers,
   summary,
   provider,
+  rating,
 }: {
   departureId: string;
   unitCents: number;
@@ -27,6 +29,8 @@ export function CheckoutForm({
   initialTravellers: number;
   summary: ReactNode;
   provider: CheckoutGateway;
+  /** Google Maps rating shown under the payment logos. */
+  rating?: { rating: number; count: number } | null;
 }) {
   const locale = useLocale();
   const t = useT();
@@ -138,6 +142,7 @@ export function CheckoutForm({
           </p>
 
           <PaymentMethodCard gateway={provider} />
+          <PaymentTrust rating={rating} className="mt-4" />
 
           <div className="mt-5">
             <Checkbox

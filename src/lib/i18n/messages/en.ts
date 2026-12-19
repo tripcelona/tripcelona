@@ -811,4 +811,26 @@ export const en: Dictionary = {
   "Reserva pendiente de transferencia": "Booking awaiting bank transfer",
   "Tus plazas están guardadas. Solo falta que llegue tu transferencia.":
     "Your seats are held. We're just waiting for your transfer.",
+  "Precio total": "Total price",
+  "IVA incluido": "VAT included",
+  "¿Dudas? WhatsApp": "Questions? WhatsApp",
+  "Pago 100 % seguro con apps bancarias verificadas":
+    "100% secure payment with verified banking apps",
+  "Formas de pago": "Payment methods",
+  Transferencia: "Bank transfer",
+  "en Google Maps · {n} reseñas": "on Google Maps · {n} reviews",
+  "¿Tienes algún problema con tu tarjeta? Escríbenos por WhatsApp y lo solucionamos contigo para que completes la reserva fácilmente.":
+    "Having trouble with your card? Message us on WhatsApp and we'll sort it out with you so you can finish your booking easily.",
+  "Hola, tengo un problema con el pago de mi reserva {ref}.":
+    "Hi, I have a problem paying for my booking {ref}.",
+  "Ver la excursión": "See the trip",
+  "Hola, quiero organizar un team building con Tripcelona.":
+    "Hi, I'd like to organise a team building with Tripcelona.",
+  "Excursiones a medida para tu empresa o equipo": "Tailor-made trips for your company or team",
+  "Autocar privado desde Barcelona": "Private coach from Barcelona",
+  "Te preparamos el plan y el presupuesto por WhatsApp":
+    "We prepare the plan and the quote with you on WhatsApp",
+  "¿Organizas un team building?": "Planning a team building?",
+  "Escríbenos por WhatsApp, cuéntanos qué quieres y nosotros nos encargamos del resto.":
+    "Message us on WhatsApp, tell us what you want and we'll take care of the rest.",
 };

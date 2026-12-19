@@ -25,7 +25,7 @@ import { site } from "@/lib/site";
 import { siteUrl } from "@/lib/seo/site-url";
 import { checkinUrl } from "./codes";
 import { meetingMapHref, meetingText } from "./maps";
-import { formatTime } from "@/lib/tours/format";
+import { formatPrice, formatTime } from "@/lib/tours/format";
 
 /*
  * The e-ticket as a PDF (2026-12-07 redesign): the trip's photo under a navy
@@ -48,6 +48,7 @@ const MAP_BG = rgb(0xe7 / 255, 0xed / 255, 0xf5 / 255);
 const PARK = rgb(0xcf / 255, 0xe6 / 255, 0xcf / 255);
 const WHITE = rgb(1, 1, 1);
 const BLACK = rgb(0, 0, 0);
+const GREEN = rgb(0, 0x82 / 255, 0x34 / 255);
 
 const W = 595.28;
 const H = 841.89;
@@ -539,7 +540,23 @@ async function drawTicket(
     color: INK,
   });
   label(page, fonts, "Email", sx, Y(qrTop + 86));
-  const em = fit(bundle.booking.email, fonts.regular, 10.5, sw);
+  const em = fit(bundle.booking.email, fonts.regular, 10.5, sw * 0.68);
+  // Price with "IVA incluido" (owner, 2026-12-18).
+  label(page, fonts, "Total", sx + sw * 0.72, Y(qrTop + 86));
+  page.drawText(pdfSafe(formatPrice(line.totalCents)), {
+    x: sx + sw * 0.72,
+    y: Y(qrTop + 101),
+    size: 11.5,
+    font: fonts.bold,
+    color: INK,
+  });
+  page.drawText("IVA incluido", {
+    x: sx + sw * 0.72,
+    y: Y(qrTop + 112),
+    size: 7.5,
+    font: fonts.bold,
+    color: GREEN,
+  });
   page.drawText(em.text, {
     x: sx,
     y: Y(qrTop + 101),
@@ -597,6 +614,7 @@ async function drawTicket(
     `Llega al punto de encuentro ${BOARDING_MINUTES} minutos antes de la salida.`,
     "Muestra el QR al guía o al conductor al subir.",
     "Lleva tu documento de identidad (DNI, NIE o pasaporte).",
+    `¿Dudas o algún problema? WhatsApp ${site.phoneDisplay} (solo mensajes).`,
   ];
   const walletRow = wallet.apple || wallet.google;
   const paxH = 30 + rowsN * rowH;

@@ -40,6 +40,7 @@ const bundle: TicketBundle = {
     {
       bookingId: "00000000-0000-4000-8000-000000000001",
       reference: "TC-2026-0042",
+      totalCents: 7000,
       slug: "andorra",
       title: "Andorra la Vella + Grandvalira",
       startsAt: "2026-12-27T07:00:00Z",

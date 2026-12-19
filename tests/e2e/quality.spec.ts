@@ -103,12 +103,17 @@ test("no Content-Security-Policy violations on public pages", async ({ page }) =
 
 test("keyboard: the photo viewer opens, traps focus and closes with Escape", async ({ page }) => {
   await page.goto(`/excursiones/${E2E.tourSlug}`);
-  const opener = page.getByRole("button", { name: /Mostrar las \d+ fotos/ });
+  // The thumbnail strip under the photo cards: each one opens that photo.
+  const opener = page
+    .getByRole("list", { name: /Fotos:/ })
+    .last()
+    .getByRole("button", { name: /Foto 2 de \d+/ });
   await opener.focus();
   await page.keyboard.press("Enter");
   const viewer = page.getByRole("dialog", { name: /Fotos:/ });
   await expect(viewer).toBeVisible();
   await expect(viewer.getByRole("button", { name: "Cerrar fotos" })).toBeFocused();
+  await expect(viewer.getByText(/^2\/\d+$/)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(viewer).toBeHidden();
   await expect(opener).toBeFocused();

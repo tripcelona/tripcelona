@@ -8,7 +8,7 @@ import { WhatsAppCta } from "@/components/tours/empty-state";
 import { ButtonLink } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getBookingDetails } from "@/lib/booking/details";
-import { availableProviders } from "@/lib/payments/config";
+import { payStepProviders } from "@/lib/payments/config";
 import { PayForm } from "@/components/booking/pay-form";
 import { TransferInstructions } from "@/components/booking/transfer-instructions";
 import { transferConfig } from "@/lib/payments/bank-link";
@@ -17,6 +17,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createT } from "@/lib/i18n/translate";
 import { isLocale } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
+import { PaymentTrust } from "@/components/booking/payment-trust";
+import { getGoogleRating } from "@/lib/content/queries";
+import Link from "@/components/i18n/link";
 import { Illustration } from "@/components/illustrations/illustration";
 
 export async function generateMetadata({
@@ -120,11 +123,20 @@ async function Pending({
     );
   }
 
+  // After a refused card (or from the failed-payment email) Stripe is offered
+  // as a second gateway when its keys are saved (owner, 2026-12-18).
+  const method = first(params.metodo);
+  const failed = first(params.pago) === "error";
   const starts = booking.cart?.lines.map((l) => l.startsAt) ?? [booking.departure.startsAt];
-  const providers = (await availableProviders()).filter(
+  const providers = (await payStepProviders(failed || method === "stripe")).filter(
     (p) => p !== "transfer" || transferAllowed(starts),
   );
-  const wanted = first(params.metodo);
+  const wanted =
+    method === "paypal" || method === "stripe" || method === "transfer"
+      ? method
+      : failed
+        ? "stripe"
+        : "";
   const preselected = providers.find((p) => p === wanted) ?? providers[0];
   const canPay = providers.length > 0;
   const transfer = await pendingTransfer(booking.id, booking.reference);
@@ -169,6 +181,9 @@ async function Pending({
           providers={transfer ? providers.filter((p) => p !== "transfer") : providers}
           preselected={preselected}
         />
+      ) : null}
+      {canPay ? (
+        <PaymentTrust rating={await getGoogleRating()} className="mt-6" />
       ) : (
         <p className="mt-6">
           {t(
@@ -176,13 +191,30 @@ async function Pending({
           )}
         </p>
       )}
-      <div className="mt-6">
-        <WhatsAppCta
-          label="¿Dudas? Escríbenos"
-          locale={locale}
-          message={t("Hola, tengo la reserva {ref} pendiente de pago.", { ref: booking.reference })}
-        />
+      <div className="mt-8 rounded-2xl bg-[#e8faef] p-5 ring-1 ring-[#25d366]/30 ring-inset">
+        <p className="text-sm text-primary">
+          {t(
+            "¿Tienes algún problema con tu tarjeta? Escríbenos por WhatsApp y lo solucionamos contigo para que completes la reserva fácilmente.",
+          )}
+        </p>
+        <div className="mt-4">
+          <WhatsAppCta
+            label="Escríbenos por WhatsApp"
+            locale={locale}
+            message={t("Hola, tengo un problema con el pago de mi reserva {ref}.", {
+              ref: booking.reference,
+            })}
+          />
+        </div>
       </div>
+      <p className="mt-4 text-sm">
+        <Link
+          href={`/excursiones/${booking.tour.slug}`}
+          className="font-semibold text-brand-secondary underline-offset-4 hover:underline"
+        >
+          {t("Ver la excursión")} →
+        </Link>
+      </p>
     </>
   );
 }

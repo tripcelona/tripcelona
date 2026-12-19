@@ -398,7 +398,7 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
   const iconLink =
     "relative inline-flex size-9 items-center justify-center rounded-full text-fg-secondary outline-focus-ring transition-colors hover:bg-tertiary focus-visible:outline-2";
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-sc-border bg-sc-background px-4 md:px-6 print:hidden">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-sc-border bg-white px-4 md:px-6 print:hidden">
       <SidebarTrigger className="-ml-1 lg:hidden" />
       <nav aria-label="Ruta" className="min-w-0 text-sm md:hidden">
         <ol className="flex items-center gap-1.5 truncate">

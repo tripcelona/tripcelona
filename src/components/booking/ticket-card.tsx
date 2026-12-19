@@ -9,7 +9,9 @@ import { shownPassengers } from "@/lib/tickets/display";
 import { meetingMapHref, meetingText } from "@/lib/tickets/maps";
 import type { Locale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/translate";
-import { formatDateLong, formatTime } from "@/lib/tours/format";
+import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
+import { site } from "@/lib/site";
+import { WhatsAppIcon } from "@/components/ui/icons";
 
 const BOARDING_MINUTES = 15;
 /** Where the tear line sits: photo (13rem) + times strip (7rem). */
@@ -260,6 +262,35 @@ export async function TicketCard({
               n: BOARDING_MINUTES,
             })}
           </p>
+
+          {/* Price (IVA incluido) + support on WhatsApp (owner, 2026-12-18) */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl bg-secondary px-4 py-3">
+              <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">
+                {t("Precio total")}
+              </p>
+              <p className="mt-0.5 text-lg font-bold tabular-nums">
+                {formatPrice(line.totalCents, locale)}
+              </p>
+              <p className="text-xs font-semibold text-success-primary">{t("IVA incluido")}</p>
+            </div>
+            <a
+              href={site.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 rounded-2xl bg-[#e8faef] px-4 py-3 ring-1 ring-[#25d366]/30 transition hover:bg-[#dcf7e6]"
+            >
+              <WhatsAppIcon className="size-7 shrink-0 text-[#25d366]" />
+              <span className="min-w-0">
+                <span className="block text-xs font-semibold tracking-wide text-quaternary uppercase">
+                  {t("¿Dudas? WhatsApp")}
+                </span>
+                <span className="block font-bold whitespace-nowrap tabular-nums">
+                  {site.phoneDisplay}
+                </span>
+              </span>
+            </a>
+          </div>
 
           {/* Meeting point + Google Maps */}
           <section className="overflow-hidden rounded-2xl ring-1 ring-secondary">
