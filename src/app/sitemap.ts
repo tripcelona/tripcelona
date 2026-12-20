@@ -11,10 +11,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const tours = await getPublishedTours();
   const db = createPublicClient();
-  const [{ data: posts }, { data: pages }] = await Promise.all([
+  const [{ data: posts }, { data: pages }, { data: redirects }] = await Promise.all([
     db.from("posts").select("slug, published_at, updated_at").eq("status", "published"),
     db.from("pages").select("slug, updated_at").eq("status", "published"),
+    db.from("redirects").select("from_path"),
   ]);
+  // A path the owner redirects (e.g. a tour with no dates) must not be listed.
+  const redirected = new Set((redirects ?? []).map((r) => r.from_path.replace(/\/+$/, "") || "/"));
 
   const entries: { path: string; lastModified?: string; changeFrequency?: "weekly" }[] = [
     ...STATIC_PATHS.map((path) => ({ path, changeFrequency: "weekly" as const })),
@@ -24,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path: `/blog/${p.slug}`,
       lastModified: p.updated_at ?? p.published_at ?? undefined,
     })),
-  ];
+  ].filter((e) => !redirected.has(e.path));
   const abs = (path: string, locale: (typeof locales)[number]) => {
     const href = localizePath(path, locale);
     return `${base}${href === "/" ? "" : href}`;
