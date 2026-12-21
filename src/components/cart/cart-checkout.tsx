@@ -1,6 +1,6 @@
 "use client";
 
-import { PaymentTrust } from "@/components/booking/payment-trust";
+import { PaymentTrust, gatewayMethods } from "@/components/booking/payment-trust";
 import { useLocale, useT } from "@/components/i18n/provider";
 import Link from "@/components/i18n/link";
 import { useActionState, useEffect, useRef } from "react";
@@ -162,7 +162,7 @@ export function CartCheckout({
           </p>
 
           <PaymentMethodCard gateway={provider} />
-          <PaymentTrust rating={rating} className="mt-4" />
+          <PaymentTrust rating={rating} methods={gatewayMethods(provider)} className="mt-4" />
 
           <div className="mt-5">
             <Checkbox

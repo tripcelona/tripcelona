@@ -20,6 +20,7 @@ import { isGoogleReview, ratingSummary, uniqueReviews } from "@/lib/content/revi
 import { getSiteSettings } from "@/lib/settings";
 import { BADGES, PAYMENT_METHODS } from "@/lib/brand-assets";
 import { PaymentTrust } from "@/components/booking/payment-trust";
+import { availableProviders, type PaymentProvider } from "@/lib/payments/config";
 import { Reveal } from "@/components/motion/reveal";
 import { getApprovedReviews } from "@/lib/content/queries";
 import { TourCard } from "@/components/tours/tour-card";
@@ -89,10 +90,11 @@ async function TourPageBody({
   const t = createT(locale);
   const tour = await getTourBySlug(slug, locale);
   if (!tour) notFound();
-  const [published, reviews, settings] = await Promise.all([
+  const [published, reviews, settings, payMethods] = await Promise.all([
     getPublishedTours(locale),
     getApprovedReviews().catch(() => []),
     getSiteSettings(),
+    availableProviders().catch((): PaymentProvider[] => []),
   ]);
   const googleReviews = reviews.filter(isGoogleReview);
   const related = relatedTours(published, tour);
@@ -165,7 +167,12 @@ async function TourPageBody({
             aria-label={t("Reserva")}
             className="mt-10 scroll-mt-24 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-[72px] lg:self-start"
           >
-            <BookingPanel tour={tour} locale={locale} rating={ratingSummary(googleReviews)} />
+            <BookingPanel
+              tour={tour}
+              locale={locale}
+              rating={ratingSummary(googleReviews)}
+              payMethods={payMethods}
+            />
           </aside>
 
           <div className="min-w-0 divide-y divide-secondary pt-4 lg:col-start-1 lg:row-start-2">
@@ -229,9 +236,11 @@ async function TourPageBody({
                   <InfoCard title={t("Antes de reservar")}>
                     <p className="mb-3 text-sm text-secondary">
                       <strong className="font-semibold text-primary">
-                        {t("Cancelación gratuita hasta 14 días antes de la excursión.")}
+                        {t("Cancelación gratuita con más de 15 días de antelación.")}
                       </strong>{" "}
-                      {t("A partir de entonces, no hay reembolso.")}
+                      {t(
+                        "Las reservas hechas a 15 días o menos de la excursión no son reembolsables.",
+                      )}
                     </p>
                     <ul className="space-y-2 text-sm font-medium text-primary">
                       {[
@@ -448,10 +457,12 @@ function BookingPanel({
   tour,
   locale,
   rating,
+  payMethods,
 }: {
   tour: TourDetail;
   locale: Locale;
   rating?: { rating: number; count: number } | null;
+  payMethods: PaymentProvider[];
 }) {
   const t = createT(locale);
   const price = tour.departures.find((d) => d.status === "open")?.priceCents ?? tour.priceFromCents;
@@ -494,7 +505,11 @@ function BookingPanel({
             </li>
           ))}
         </ul>
-        <PaymentTrust rating={rating} className="mt-5 border-t border-secondary pt-5" />
+        <PaymentTrust
+          rating={rating}
+          methods={payMethods}
+          className="mt-5 border-t border-secondary pt-5"
+        />
         <div className="mt-4 flex items-center gap-3">
           <Image
             src={BADGES[0].src}

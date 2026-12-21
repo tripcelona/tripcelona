@@ -30,7 +30,7 @@ export function baseMetadata(locale: Locale): Metadata {
       template: "%s | Tripcelona",
     },
     description: t(
-      "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.",
+      "Excursiones de un día los sábados y domingos desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.",
     ),
     // Admin and driver app are never indexed; the public layout overrides this.
     robots: { index: false, follow: false },

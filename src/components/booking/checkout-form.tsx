@@ -12,7 +12,7 @@ import { MAX_TRAVELLERS, type CheckoutState } from "@/lib/booking/schema";
 import { formatPrice } from "@/lib/tours/format";
 import type { CheckoutGateway } from "@/lib/payments/config";
 import { FormCard, PaymentMethodCard } from "./checkout-ui";
-import { PaymentTrust } from "./payment-trust";
+import { PaymentTrust, gatewayMethods } from "./payment-trust";
 
 export function CheckoutForm({
   departureId,
@@ -142,7 +142,7 @@ export function CheckoutForm({
           </p>
 
           <PaymentMethodCard gateway={provider} />
-          <PaymentTrust rating={rating} className="mt-4" />
+          <PaymentTrust rating={rating} methods={gatewayMethods(provider)} className="mt-4" />
 
           <div className="mt-5">
             <Checkbox

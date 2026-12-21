@@ -22,9 +22,10 @@ export const en: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Email or call us and we will help you choose a trip, a date and a departure point.",
   España: "Spain",
-  "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
-    "Day trips every Sunday from Barcelona: Andorra, snow in the Pyrenees, Carcassonne, Vall de Núria and Alquézar, by coach with a guide.",
-  "Excursiones de un día desde Barcelona, cada domingo.": "Day trips from Barcelona, every Sunday.",
+  "Excursiones de un día los sábados y domingos desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
+    "Day trips on Saturdays and Sundays from Barcelona: Andorra, snow in the Pyrenees, Carcassonne, Vall de Núria and Alquézar, by coach with a guide.",
+  "Excursiones de un día desde Barcelona, los sábados y domingos.":
+    "Day trips from Barcelona, on Saturdays and Sundays.",
   "Excursiones destacadas": "Featured trips",
   "Excursiones en grupo por Cataluña": "Group trips across Catalonia",
   "Mostrar {n} más": "Show {n} more",
@@ -244,11 +245,11 @@ export const en: Dictionary = {
   "Aplicar filtros": "Apply filters",
   Limpiar: "Clear",
   "Ofertas de viajes: excursiones de un día desde Barcelona": "Trips: day trips from Barcelona",
-  "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
-    "Group trips every Sunday from Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria and Alquézar. Filter by destination, month, length and price.",
+  "Excursiones en grupo los sábados y domingos desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
+    "Group trips on Saturdays and Sundays from Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria and Alquézar. Filter by destination, month, length and price.",
   Excursiones: "Trips",
-  "Excursiones de un día cada domingo desde Plaça de Catalunya, Barcelona.":
-    "Day trips every Sunday from Plaça de Catalunya, Barcelona.",
+  "Excursiones de un día los sábados y domingos desde Plaça de Catalunya, Barcelona.":
+    "Day trips on Saturdays and Sundays from Plaça de Catalunya, Barcelona.",
   Todos: "All",
   "1 excursión": "1 trip",
   "{n} excursiones": "{n} trips",
@@ -708,9 +709,10 @@ export const en: Dictionary = {
   "{n} reseñas en Google": "{n} reviews on Google",
   "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.":
     "Double-check your email: we'll send your ticket there, and you'll need to show it on the day of the trip.",
-  "Cancelación gratuita hasta 14 días antes de la excursión.":
-    "Free cancellation up to 14 days before the trip.",
-  "A partir de entonces, no hay reembolso.": "After that, there are no refunds.",
+  "Cancelación gratuita con más de 15 días de antelación.":
+    "Free cancellation more than 15 days before the trip.",
+  "Las reservas hechas a 15 días o menos de la excursión no son reembolsables.":
+    "Bookings made 15 days or less before the trip are non-refundable.",
   EXCELENTE: "EXCELLENT",
   "MUY BUENO": "VERY GOOD",
   BUENO: "GOOD",

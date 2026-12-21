@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Landmark, ShieldCheck, Star } from "lucide-react";
 import { useLocale, useT } from "@/components/i18n/provider";
 import { PAYPAL_LOGO, TRUST_PAYMENT_LOGOS } from "@/lib/brand-assets";
+import type { CheckoutGateway, PaymentProvider } from "@/lib/payments/config";
 
 /** Redsys mark (Simple Icons, CC0) in its brand orange. */
 function RedsysMark() {
@@ -27,16 +28,32 @@ const chip =
   "flex h-8 items-center justify-center gap-1.5 rounded-md bg-white px-2.5 ring-1 ring-secondary ring-inset";
 
 /**
+ * The ways to pay the checkout's payment method card offers, for PaymentTrust.
+ */
+export function gatewayMethods(g: CheckoutGateway): PaymentProvider[] {
+  const list: PaymentProvider[] =
+    g.card === "choice" ? ["stripe", "paycomet"] : g.card ? [g.card] : [];
+  if (g.paypal) list.push("paypal");
+  if (g.transfer) list.push("transfer");
+  return list;
+}
+
+/**
  * Trust block near the payment (owner, 2026-12-18): "verified bank apps", the
- * ways to pay (PayPal, transfer, Bizum, Stripe, Apple Pay, Redsys) and the
- * Google Maps rating underneath.
+ * ways to pay and the Google Maps rating underneath. Only the ways to pay that
+ * really work at checkout are shown (owner, 2026-12-21): PayPal and transfer
+ * once their keys are saved, Stripe or Redsys when they take cards. Bizum and
+ * Apple Pay stay hidden: no gateway offers them yet.
  */
 export function PaymentTrust({
   rating,
+  methods,
   className = "",
 }: {
   /** Google Maps rating of the business; the line is left out without it. */
   rating?: { rating: number; count: number } | null;
+  /** Active ways to pay (availableProviders / gatewayMethods). */
+  methods: readonly PaymentProvider[];
   className?: string;
 }) {
   const t = useT();
@@ -53,29 +70,37 @@ export function PaymentTrust({
         {t("Pago 100 % seguro con apps bancarias verificadas")}
       </p>
       <ul className="mt-3 flex flex-wrap gap-2" aria-label={t("Formas de pago")}>
-        <li className={chip}>
-          <Image src={PAYPAL_LOGO} alt="PayPal" width={72} height={45} className="h-8 w-auto" />
-        </li>
-        <li className={`${chip} text-xs font-semibold text-primary`}>
-          <Landmark aria-hidden className="size-4 text-brand-secondary" />
-          {t("Transferencia")}
-        </li>
-        {TRUST_PAYMENT_LOGOS.map((m) => (
-          <li key={m.name} className={chip}>
-            <Image
-              src={m.src}
-              alt={m.name}
-              width={m.width}
-              height={m.height}
-              className={m.className}
-              unoptimized
-            />
+        {methods.includes("paypal") && (
+          <li className={chip}>
+            <Image src={PAYPAL_LOGO} alt="PayPal" width={72} height={45} className="h-8 w-auto" />
           </li>
-        ))}
-        <li className={`${chip} text-xs font-semibold text-primary`}>
-          <RedsysMark />
-          Redsys
-        </li>
+        )}
+        {methods.includes("transfer") && (
+          <li className={`${chip} text-xs font-semibold text-primary`}>
+            <Landmark aria-hidden className="size-4 text-brand-secondary" />
+            {t("Transferencia")}
+          </li>
+        )}
+        {TRUST_PAYMENT_LOGOS.filter((m) => m.name === "Stripe" && methods.includes("stripe")).map(
+          (m) => (
+            <li key={m.name} className={chip}>
+              <Image
+                src={m.src}
+                alt={m.name}
+                width={m.width}
+                height={m.height}
+                className={m.className}
+                unoptimized
+              />
+            </li>
+          ),
+        )}
+        {methods.includes("redsys") && (
+          <li className={`${chip} text-xs font-semibold text-primary`}>
+            <RedsysMark />
+            Redsys
+          </li>
+        )}
       </ul>
       {rating && score && (
         <a

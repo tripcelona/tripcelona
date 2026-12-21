@@ -22,10 +22,10 @@ export const fr: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Écrivez-nous ou appelez-nous et nous vous aidons à choisir excursion, date et point de départ.",
   España: "Espagne",
-  "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
-    "Excursions d'une journée chaque dimanche depuis Barcelone : Andorre, neige dans les Pyrénées, Carcassonne, Vall de Núria et Alquézar, en autocar.",
-  "Excursiones de un día desde Barcelona, cada domingo.":
-    "Excursions d'une journée depuis Barcelone, chaque dimanche.",
+  "Excursiones de un día los sábados y domingos desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
+    "Excursions d'une journée le samedi et le dimanche depuis Barcelone : Andorre, neige dans les Pyrénées, Carcassonne, Vall de Núria et Alquézar, en autocar.",
+  "Excursiones de un día desde Barcelona, los sábados y domingos.":
+    "Excursions d'une journée depuis Barcelone, le samedi et le dimanche.",
   "Excursiones destacadas": "Excursions à la une",
   "Excursiones en grupo por Cataluña": "Excursions en groupe en Catalogne",
   "Mostrar {n} más": "Afficher {n} de plus",
@@ -252,11 +252,11 @@ export const fr: Dictionary = {
   Limpiar: "Effacer",
   "Ofertas de viajes: excursiones de un día desde Barcelona":
     "Offres de voyages : excursions d'une journée depuis Barcelone",
-  "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
-    "Excursions en groupe chaque dimanche depuis Barcelone : Andorre, La Molina, Carcassonne, Vall de Núria et Alquézar. Filtrez par destination, mois et prix.",
+  "Excursiones en grupo los sábados y domingos desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
+    "Excursions en groupe le samedi et le dimanche depuis Barcelone : Andorre, La Molina, Carcassonne, Vall de Núria et Alquézar. Filtrez par destination, mois et prix.",
   Excursiones: "Excursions",
-  "Excursiones de un día cada domingo desde Plaça de Catalunya, Barcelona.":
-    "Excursions d'une journée chaque dimanche depuis la Plaça de Catalunya, Barcelone.",
+  "Excursiones de un día los sábados y domingos desde Plaça de Catalunya, Barcelona.":
+    "Excursions d'une journée le samedi et le dimanche depuis la Plaça de Catalunya, Barcelone.",
   Todos: "Tous",
   "1 excursión": "1 excursion",
   "{n} excursiones": "{n} excursions",
@@ -727,9 +727,10 @@ export const fr: Dictionary = {
   "{n} reseñas en Google": "{n} avis sur Google",
   "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.":
     "Vérifiez bien votre e-mail : nous y enverrons votre billet, que vous devrez présenter le jour de l'excursion.",
-  "Cancelación gratuita hasta 14 días antes de la excursión.":
-    "Annulation gratuite jusqu'à 14 jours avant l'excursion.",
-  "A partir de entonces, no hay reembolso.": "Passé ce délai, aucun remboursement.",
+  "Cancelación gratuita con más de 15 días de antelación.":
+    "Annulation gratuite plus de 15 jours avant l'excursion.",
+  "Las reservas hechas a 15 días o menos de la excursión no son reembolsables.":
+    "Les réservations faites 15 jours ou moins avant l'excursion ne sont pas remboursables.",
   EXCELENTE: "EXCELLENT",
   "MUY BUENO": "TRÈS BIEN",
   BUENO: "BIEN",

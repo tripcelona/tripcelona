@@ -22,10 +22,10 @@ export const it: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Scrivici o chiamaci e ti aiutiamo a scegliere escursione, data e punto di partenza.",
   España: "Spagna",
-  "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
-    "Gite di un giorno ogni domenica da Barcellona: Andorra, neve sui Pirenei, Carcassonne, Vall de Núria e Alquézar, in pullman con guida.",
-  "Excursiones de un día desde Barcelona, cada domingo.":
-    "Gite di un giorno da Barcellona, ogni domenica.",
+  "Excursiones de un día los sábados y domingos desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
+    "Gite di un giorno il sabato e la domenica da Barcellona: Andorra, neve sui Pirenei, Carcassonne, Vall de Núria e Alquézar, in pullman con guida.",
+  "Excursiones de un día desde Barcelona, los sábados y domingos.":
+    "Gite di un giorno da Barcellona, il sabato e la domenica.",
   "Excursiones destacadas": "Escursioni in evidenza",
   "Excursiones en grupo por Cataluña": "Escursioni di gruppo in Catalogna",
   "Mostrar {n} más": "Mostra altri {n}",
@@ -250,11 +250,11 @@ export const it: Dictionary = {
   Limpiar: "Cancella",
   "Ofertas de viajes: excursiones de un día desde Barcelona":
     "Offerte di viaggio: gite di un giorno da Barcellona",
-  "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
-    "Gite di gruppo ogni domenica da Barcellona: Andorra, La Molina, Carcassonne, Vall de Núria e Alquézar. Filtra per destinazione, mese, durata e prezzo.",
+  "Excursiones en grupo los sábados y domingos desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
+    "Gite di gruppo il sabato e la domenica da Barcellona: Andorra, La Molina, Carcassonne, Vall de Núria e Alquézar. Filtra per destinazione, mese, durata e prezzo.",
   Excursiones: "Escursioni",
-  "Excursiones de un día cada domingo desde Plaça de Catalunya, Barcelona.":
-    "Gite di un giorno ogni domenica da Plaça de Catalunya, Barcellona.",
+  "Excursiones de un día los sábados y domingos desde Plaça de Catalunya, Barcelona.":
+    "Gite di un giorno il sabato e la domenica da Plaça de Catalunya, Barcellona.",
   Todos: "Tutti",
   "1 excursión": "1 escursione",
   "{n} excursiones": "{n} escursioni",
@@ -716,9 +716,10 @@ export const it: Dictionary = {
   "{n} reseñas en Google": "{n} recensioni su Google",
   "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.":
     "Controlla bene la tua email: ti invieremo lì il biglietto, che dovrai mostrare il giorno della gita.",
-  "Cancelación gratuita hasta 14 días antes de la excursión.":
-    "Cancellazione gratuita fino a 14 giorni prima della gita.",
-  "A partir de entonces, no hay reembolso.": "Dopo questa data non è previsto alcun rimborso.",
+  "Cancelación gratuita con más de 15 días de antelación.":
+    "Cancellazione gratuita con più di 15 giorni di anticipo.",
+  "Las reservas hechas a 15 días o menos de la excursión no son reembolsables.":
+    "Le prenotazioni fatte 15 giorni o meno prima della gita non sono rimborsabili.",
   EXCELENTE: "ECCELLENTE",
   "MUY BUENO": "MOLTO BUONO",
   BUENO: "BUONO",

@@ -183,7 +183,7 @@ async function Pending({
         />
       ) : null}
       {canPay ? (
-        <PaymentTrust rating={await getGoogleRating()} className="mt-6" />
+        <PaymentTrust rating={await getGoogleRating()} methods={providers} className="mt-6" />
       ) : (
         <p className="mt-6">
           {t(
