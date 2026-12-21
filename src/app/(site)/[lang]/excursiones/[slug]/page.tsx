@@ -422,7 +422,7 @@ function MobileBookingBar({ tour, locale }: { tour: TourDetail; locale: Locale }
           shape="pill"
           className="min-h-12 shrink-0 bg-yellow px-5 font-bold text-[#04224B] hover:bg-yellow/90"
         >
-          {next ? t("Reservar plaza") : t("Ver fechas")}
+          {t("Reservar")}
         </ButtonLink>
       </div>
     </div>
