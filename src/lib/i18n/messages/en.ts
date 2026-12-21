@@ -97,7 +97,7 @@ export const en: Dictionary = {
   "Confirmación inmediata": "Instant confirmation",
   "Cada fin de semana": "Every weekend",
   "Excursiones desde {price} por persona": "Trips from {price} per person",
-  "Salidas desde Plaça d'Espanya": "Departures from Plaça d'Espanya",
+  "Salidas desde Plaça de Catalunya": "Departures from Plaça de Catalunya",
   "Ver próximas salidas": "See upcoming departures",
   "1 plaza libre": "1 seat left",
   "{n} plazas libres": "{n} seats left",
@@ -247,8 +247,8 @@ export const en: Dictionary = {
   "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
     "Group trips every Sunday from Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria and Alquézar. Filter by destination, month, length and price.",
   Excursiones: "Trips",
-  "Excursiones de un día cada domingo desde Plaça d'Espanya, Barcelona.":
-    "Day trips every Sunday from Plaça d'Espanya, Barcelona.",
+  "Excursiones de un día cada domingo desde Plaça de Catalunya, Barcelona.":
+    "Day trips every Sunday from Plaça de Catalunya, Barcelona.",
   Todos: "All",
   "1 excursión": "1 trip",
   "{n} excursiones": "{n} trips",
@@ -753,15 +753,15 @@ export const en: Dictionary = {
   "Recibes tu billete por email al momento.": "You get your ticket by email straight away.",
   "El día antes te enviamos el horario, el programa y el punto de encuentro.":
     "The day before, we send you the schedule, the programme and the meeting point.",
-  "Nos vemos junto a las Torres Venecianas, ¡y a disfrutar!":
-    "See you next to the Venetian Towers, and enjoy!",
+  "Nos vemos en la parada de Plaça de Catalunya, ¡y a disfrutar!":
+    "See you at the Plaça de Catalunya stop, and enjoy!",
   "¿Listo para tu próxima escapada?": "Ready for your next getaway?",
   "Descubre nuestras excursiones y reserva tu plaza.": "Discover our trips and book your seat.",
   "Excursiones de un día en grupo desde Barcelona por los rincones más bonitos de Cataluña. Guía, transporte y el mejor precio.":
     "Group day trips from Barcelona to the most beautiful corners of Catalonia. Guide, transport and the best price.",
   // 2026-12-07 e-ticket redesign
-  "Quedamos en Plaça d'Espanya, al lado de las Torres Venecianas, metro L1/L3 Espanya.":
-    "We meet at Plaça d'Espanya, next to the Venetian Towers, metro L1/L3 Espanya.",
+  "Quedamos en la parada al lado de Plaça de Catalunya, metro L1/L3 Catalunya.":
+    "We meet at the bus stop next to Plaça de Catalunya, Barcelona, metro L1/L3 Catalunya.",
   "No hemos podido preparar el pase para el móvil. Usa el PDF o este ticket, valen igual.":
     "We couldn't prepare the phone pass. Use the PDF or this ticket, they work just the same.",
   Embarque: "Boarding",

@@ -31,5 +31,5 @@ export function mapCoordinates(url: string | null): { latitude: number; longitud
   return { latitude, longitude };
 }
 
-/** The default meeting point: Plaça d'Espanya, next to the Torres Venecianas. */
-export const DEFAULT_MEETING_COORDS = { latitude: 41.37356, longitude: 2.1495 };
+/** The default meeting point: the bus stop next to Plaça de Catalunya. */
+export const DEFAULT_MEETING_COORDS = { latitude: 41.387, longitude: 2.1701 };

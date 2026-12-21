@@ -153,7 +153,7 @@ export function LandingHero({
               ? t("Excursiones desde {price} por persona", {
                   price: formatPrice(fromCents, locale),
                 })
-              : t("Salidas desde Plaça d'Espanya")}
+              : t("Salidas desde Plaça de Catalunya")}
           </p>
           <h1
             id="home-heading"

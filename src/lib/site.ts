@@ -22,10 +22,9 @@ export const site = {
   // TODO(PO): branded contact email. The live site shows a personal Gmail,
   // which PRD §5.5 says must be replaced, so no email is published here.
   email: null as string | null,
-  // Owner 2026-12-19: every trip after 27 Dec 2026 leaves from Plaça d'Espanya,
-  // next to the Torres Venecianas.
-  meetingPoint: "Plaça d'Espanya, al lado de las Torres Venecianas, metro L1/L3 Espanya",
-  meetingPointMapHref: "https://www.google.com/maps/search/?api=1&query=41.37356,2.14950",
+  // Owner 2026-12-21: trips leave from the bus stop next to Plaça de Catalunya.
+  meetingPoint: "Parada al lado de Plaça de Catalunya, Barcelona, metro L1/L3 Catalunya",
+  meetingPointMapHref: "https://www.google.com/maps/search/?api=1&query=41.38700,2.17010",
 } as const;
 
 export type NavItem = { label: string; href: string; children?: NavItem[] };

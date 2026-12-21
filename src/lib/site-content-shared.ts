@@ -6,7 +6,7 @@
  * below, which are the texts the site launched with.
  */
 import { safeHref } from "@/lib/content/rich-text";
-import { footerColumns, primaryNav, site } from "@/lib/site";
+import { footerColumns, primaryNav } from "@/lib/site";
 
 /** A titled item; `icon` (a REASON_ICON_KEYS name) is only used by the reasons. */
 export type Pair = { title: string; body: string; icon?: ReasonIconKey };
@@ -69,7 +69,10 @@ export const HOME_DEFAULTS: HomeContent = {
       body: "Autocar de ida y vuelta desde el centro de Barcelona.",
     },
     { title: "Guía local", body: "Te acompaña durante toda la excursión y conoce cada rincón." },
-    { title: "Salida céntrica", body: `Quedamos en ${site.meetingPoint}.` },
+    {
+      title: "Salida céntrica",
+      body: "Quedamos en la parada al lado de Plaça de Catalunya, metro L1/L3 Catalunya.",
+    },
     {
       title: "Vuelves el mismo día",
       body: "Salidas en fin de semana, con regreso a Barcelona al final del día.",
