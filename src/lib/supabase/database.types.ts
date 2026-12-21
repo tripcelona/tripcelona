@@ -897,6 +897,8 @@ export type Database = {
           created_at: string;
           ends_at: string | null;
           id: string;
+          map_url: string | null;
+          meeting_point: string | null;
           notes: string | null;
           price_cents: number;
           seats_taken: number;
@@ -911,6 +913,8 @@ export type Database = {
           created_at?: string;
           ends_at?: string | null;
           id?: string;
+          map_url?: string | null;
+          meeting_point?: string | null;
           notes?: string | null;
           price_cents: number;
           seats_taken?: number;
@@ -924,6 +928,8 @@ export type Database = {
           created_at?: string;
           ends_at?: string | null;
           id?: string;
+          map_url?: string | null;
+          meeting_point?: string | null;
           notes?: string | null;
           price_cents?: number;
           seats_taken?: number;

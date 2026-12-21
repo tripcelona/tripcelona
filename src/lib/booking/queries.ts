@@ -41,7 +41,7 @@ export async function getCheckoutDeparture(id: string): Promise<CheckoutDepartur
   const { data, error } = await createPublicClient()
     .from("tour_departures")
     .select(
-      "id, starts_at, ends_at, capacity, seats_taken, price_cents, status, tours!inner(slug, title, area, meeting_point, status)",
+      "id, starts_at, ends_at, capacity, seats_taken, price_cents, status, meeting_point, tours!inner(slug, title, area, meeting_point, status)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -60,7 +60,7 @@ export async function getCheckoutDeparture(id: string): Promise<CheckoutDepartur
       slug: data.tours.slug,
       title: data.tours.title,
       area: data.tours.area,
-      meetingPoint: data.tours.meeting_point,
+      meetingPoint: data.meeting_point ?? data.tours.meeting_point,
     },
   };
 }

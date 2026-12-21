@@ -56,7 +56,7 @@ export async function getBookingDetails(
     .from("bookings")
     .select(
       `id, reference, status, cart_id, customer_name, email, phone, travellers, total_cents, pickup_note,
-       tour_departures!inner(id, starts_at, ends_at, status,
+       tour_departures!inner(id, starts_at, ends_at, status, meeting_point, map_url,
          tours!inner(slug, title, meeting_point, map_url, packing_list, duration_minutes))`,
     );
   const { data, error } = await (
@@ -71,7 +71,7 @@ export async function getBookingDetails(
     const { data: rows, error: cartError } = await createAdminClient()
       .from("bookings")
       .select(
-        "id, reference, travellers, total_cents, tour_departures!inner(starts_at, ends_at, tours!inner(slug, title, meeting_point, map_url))",
+        "id, reference, travellers, total_cents, tour_departures!inner(starts_at, ends_at, meeting_point, map_url, tours!inner(slug, title, meeting_point, map_url))",
       )
       .eq("cart_id", data.cart_id)
       .order("created_at");
@@ -85,8 +85,8 @@ export async function getBookingDetails(
       endsAt: r.tour_departures.ends_at,
       travellers: r.travellers,
       totalCents: r.total_cents,
-      meetingPoint: r.tour_departures.tours.meeting_point,
-      mapUrl: r.tour_departures.tours.map_url,
+      meetingPoint: r.tour_departures.meeting_point ?? r.tour_departures.tours.meeting_point,
+      mapUrl: r.tour_departures.map_url ?? r.tour_departures.tours.map_url,
     }));
     cart = { lines, totalCents: lines.reduce((n, l) => n + l.totalCents, 0) };
   }
@@ -105,8 +105,9 @@ export async function getBookingDetails(
     tour: {
       slug: t.slug,
       title: t.title,
-      meetingPoint: t.meeting_point,
-      mapUrl: t.map_url,
+      // A date can override the trip's meeting point (tour_departures.meeting_point).
+      meetingPoint: d.meeting_point ?? t.meeting_point,
+      mapUrl: d.map_url ?? t.map_url,
       packingList: strings(t.packing_list),
       durationMinutes: t.duration_minutes,
     },
