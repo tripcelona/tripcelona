@@ -259,22 +259,76 @@ export function monthlyPnl(econ: DepEconomics[], costs: CeoCosts, months: string
 
 type Attr = Record<string, string | undefined> | null;
 
+export type ChannelGroup = "ads" | "seo" | "social" | "direct" | "email" | "other";
+
+/** Groups in the order the dashboard shows them. */
+export const CHANNEL_GROUPS: Record<ChannelGroup, string> = {
+  ads: "Anuncios (de pago)",
+  seo: "SEO (Google y buscadores)",
+  social: "Redes sociales (orgánico)",
+  direct: "Directo",
+  email: "Email",
+  other: "Otras webs",
+};
+
+const PAID_MEDIUM = /^(paid|cpc|ppc|cpm|ads?|paid[_-]?social|display|retargeting)$/i;
+/** Hostname or utm_source (lowercase) → platform name. */
+const PLATFORMS: [RegExp, string, ChannelGroup][] = [
+  [/(^|\.)instagram\.com$|^ig$|^instagram$/, "Instagram", "social"],
+  [/(^|\.)facebook\.com$|^fb$|^facebook$|^meta$/, "Facebook", "social"],
+  [/(^|\.)tiktok\.com$|^tiktok$/, "TikTok", "social"],
+  [/(^|\.)youtube\.com$|^youtube$/, "YouTube", "social"],
+  [/(^|\.)whatsapp\.com$|^whatsapp$|^wa$/, "WhatsApp", "social"],
+  [/(^|\.)(t\.co|twitter\.com|x\.com)$|^twitter$|^x$/, "X / Twitter", "social"],
+  [/(^|\.)google\.[a-z.]+$|^google$|googlequicksearchbox/, "Google", "seo"],
+  [/(^|\.)bing\.com$|^bing$/, "Bing", "seo"],
+  [/(^|\.)(duckduckgo\.com|ecosia\.org|search\.yahoo\.com|yahoo\.com)$/, "Otros buscadores", "seo"],
+];
+
+const host = (v: string) => {
+  try {
+    return new URL(v).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return v.toLowerCase().replace(/^www\./, "");
+  }
+};
+
+/**
+ * Where a booking came from: a group (ads, SEO, organic social, direct...)
+ * and the platform inside it.
+ *
+ * - Ads: utm_medium paid/cpc/... (how our Meta ads are tagged), or a Google
+ *   (gclid) / TikTok (ttclid) click id. A bare fbclid is NOT enough: Meta adds
+ *   it to every link people tap in Facebook/Instagram, also in organic posts.
+ * - SEO: arrives from Google, Bing... without ad tags.
+ * - Organic social: from Instagram, Facebook, TikTok... without ad tags.
+ * - Direct: no source at all (typed URL, bookmark, WhatsApp chat, app that hides it).
+ */
+export function sourceOf(a: unknown): { group: ChannelGroup; platform: string } {
+  const at = a as Attr;
+  if (!at) return { group: "direct", platform: "Sin origen" };
+  const src = (at.utm_source ?? "").trim();
+  const medium = (at.utm_medium ?? "").trim();
+  const ref = at.referrer ? host(at.referrer) : "";
+  const key = src ? host(src) : ref;
+  const known = PLATFORMS.find(([re]) => re.test(key) || (ref && re.test(ref)));
+  const platform = known?.[1] ?? (key || "Sin origen");
+  if (PAID_MEDIUM.test(medium) || at.gclid || at.ttclid)
+    return {
+      group: "ads",
+      platform: at.gclid ? "Google Ads" : at.ttclid ? "TikTok Ads" : `${platform} Ads`,
+    };
+  if (/^e-?mail|newsletter$/i.test(medium)) return { group: "email", platform: platform };
+  if (known) return { group: known[2], platform };
+  if (at.fbclid) return { group: "social", platform: "Facebook / Instagram" };
+  if (!key) return { group: "direct", platform: "Sin origen" };
+  return { group: "other", platform };
+}
+
 /** Where a booking came from, in plain words (shared with Analítica). */
 export function channel(a: unknown): string {
-  const at = a as Attr;
-  if (!at) return "Directo / desconocido";
-  if (at.utm_source) return at.utm_source.toLowerCase();
-  if (at.fbclid) return "facebook / instagram";
-  if (at.gclid) return "google ads";
-  if (at.ttclid) return "tiktok";
-  if (at.referrer) {
-    try {
-      return new URL(at.referrer).hostname.replace(/^www\./, "");
-    } catch {
-      /* not a URL */
-    }
-  }
-  return "Directo / desconocido";
+  const s = sourceOf(a);
+  return s.group === "direct" ? "Directo / desconocido" : s.platform;
 }
 
 /** Seats per day still needed to fill a departure by its date. */

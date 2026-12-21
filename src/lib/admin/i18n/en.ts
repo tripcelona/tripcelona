@@ -1705,4 +1705,13 @@ export const adminEn: Record<string, string> = {
     "Costs saved. The CEO dashboard already uses them.",
   "Mensajes de contacto (30 días)": "Contact messages (30 days)",
   "Presupuestos de grupo (30 días)": "Group quotes (30 days)",
+  "Anuncios (de pago)": "Ads (paid)",
+  "SEO (Google y buscadores)": "SEO (Google and search engines)",
+  "Redes sociales (orgánico)": "Social media (organic)",
+  Directo: "Direct",
+  "Otras webs": "Other websites",
+  "Sin origen": "No source",
+  "Otros buscadores": "Other search engines",
+  "Anuncios = enlaces de anuncio (utm_medium=paid) o clic de Google Ads / TikTok Ads. El fbclid solo no cuenta como anuncio: Meta lo pone también en las publicaciones normales. Directo = sin origen (escribió la web, WhatsApp, o la app no dice de dónde viene).":
+    "Ads = ad links (utm_medium=paid) or a Google Ads / TikTok Ads click. An fbclid alone does not count as an ad: Meta also adds it to normal posts. Direct = no source (typed the address, WhatsApp, or the app does not say where it came from).",
 };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import {
   Card,
   KpiStrip,
@@ -8,7 +9,7 @@ import {
   pthCls,
 } from "@/components/admin/dashboard-cards";
 import { BarsChart } from "@/components/admin/dashboard-charts";
-import { channel, fillPace } from "@/lib/admin/ceo";
+import { CHANNEL_GROUPS, fillPace, sourceOf, type ChannelGroup } from "@/lib/admin/ceo";
 import { dayFmt, type CeoData, euro } from "./types";
 
 const pct = (a: number, b: number) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
@@ -46,21 +47,30 @@ export function CgoView({ data }: { data: CeoData }) {
     paidByEmail.set(b.email.toLowerCase(), (paidByEmail.get(b.email.toLowerCase()) ?? 0) + 1);
   const repeat = [...paidByEmail.values()].filter((n) => n > 1).length;
 
-  // Channels (30 days).
-  const ch = new Map<string, { started: number; paid: number; cents: number }>();
-  for (const b of b30) {
-    const c = channel(b.attribution);
-    const r = ch.get(c) ?? { started: 0, paid: 0, cents: 0 };
+  // Channels (30 days): grouped (ads, SEO, organic social...), each with its platforms.
+  type Tally = { started: number; paid: number; cents: number };
+  const add = (r: Tally, b: (typeof b30)[number]) => {
     r.started += 1;
     if (b.status === "paid") {
       r.paid += 1;
       r.cents += b.total_cents;
     }
-    ch.set(c, r);
+  };
+  const groups = new Map<ChannelGroup, Tally & { platforms: Map<string, Tally> }>();
+  for (const b of b30) {
+    const s = sourceOf(b.attribution);
+    const g = groups.get(s.group) ?? { started: 0, paid: 0, cents: 0, platforms: new Map() };
+    add(g, b);
+    const p = g.platforms.get(s.platform) ?? { started: 0, paid: 0, cents: 0 };
+    add(p, b);
+    g.platforms.set(s.platform, p);
+    groups.set(s.group, g);
   }
-  const chList = [...ch.entries()].sort(
-    (a, b) => b[1].cents - a[1].cents || b[1].started - a[1].started,
-  );
+  const byMoney = <T extends Tally>(a: [string, T], b: [string, T]) =>
+    b[1].cents - a[1].cents || b[1].started - a[1].started;
+  const chList = (
+    [...groups.entries()] as [ChannelGroup, Tally & { platforms: Map<string, Tally> }][]
+  ).sort(byMoney);
 
   // Paid bookings per week, last 12 weeks.
   const weeks = Array.from({ length: 12 }, (_, i) => {
@@ -204,13 +214,18 @@ export function CgoView({ data }: { data: CeoData }) {
       <div className="grid gap-4 xl:grid-cols-[1fr_2fr]">
         <ShareCard
           title="Ingresos por origen (30 días)"
-          rows={chList.slice(0, 5).map(([label, r]) => ({ label, value: r.cents }))}
+          rows={chList.map(([g, r]) => ({ label: CHANNEL_GROUPS[g], value: r.cents }))}
           unit={(n) => euro(n)}
           footerHref="/admin/integraciones"
           footerLabel="Ver integraciones"
           empty="Aún no hay ventas con origen en 30 días."
         />
         <Card title="Origen de las reservas (30 días)">
+          <p className="mb-4 text-xs text-sc-muted-foreground">
+            Anuncios = enlaces de anuncio (utm_medium=paid) o clic de Google Ads / TikTok Ads. El
+            fbclid solo no cuenta como anuncio: Meta lo pone también en las publicaciones normales.
+            Directo = sin origen (escribió la web, WhatsApp, o la app no dice de dónde viene).
+          </p>
           <div
             className="-mx-6 -mb-6 overflow-x-auto"
             tabIndex={0}
@@ -228,18 +243,35 @@ export function CgoView({ data }: { data: CeoData }) {
                 </tr>
               </thead>
               <tbody>
-                {chList.map(([label, r]) => (
-                  <tr key={label} className="[&:last-child>td]:border-b-0">
-                    <td className={`${ptdCls} font-semibold`}>{label}</td>
-                    <td className={`${ptdCls} tabular-nums`}>{r.started}</td>
-                    <td className={`${ptdCls} tabular-nums`}>{r.paid}</td>
-                    <td className={ptdCls}>
-                      <MiniProgress
-                        value={r.started ? Math.round((r.paid / r.started) * 100) : 0}
-                      />
-                    </td>
-                    <td className={`${ptdCls} tabular-nums`}>{euro(r.cents)}</td>
-                  </tr>
+                {chList.map(([g, r]) => (
+                  <Fragment key={g}>
+                    <tr className="bg-sc-muted/40">
+                      <td className={`${ptdCls} font-semibold`}>{CHANNEL_GROUPS[g]}</td>
+                      <td className={`${ptdCls} font-semibold tabular-nums`}>{r.started}</td>
+                      <td className={`${ptdCls} font-semibold tabular-nums`}>{r.paid}</td>
+                      <td className={ptdCls}>
+                        <MiniProgress
+                          value={r.started ? Math.round((r.paid / r.started) * 100) : 0}
+                        />
+                      </td>
+                      <td className={`${ptdCls} font-semibold tabular-nums`}>{euro(r.cents)}</td>
+                    </tr>
+                    {(g === "direct" ? [] : [...r.platforms.entries()].sort(byMoney)).map(
+                      ([p, x]) => (
+                        <tr key={p}>
+                          <td className={`${ptdCls} pl-10 text-sc-muted-foreground`}>{p}</td>
+                          <td className={`${ptdCls} tabular-nums`}>{x.started}</td>
+                          <td className={`${ptdCls} tabular-nums`}>{x.paid}</td>
+                          <td className={ptdCls}>
+                            <MiniProgress
+                              value={x.started ? Math.round((x.paid / x.started) * 100) : 0}
+                            />
+                          </td>
+                          <td className={`${ptdCls} tabular-nums`}>{euro(x.cents)}</td>
+                        </tr>
+                      ),
+                    )}
+                  </Fragment>
                 ))}
                 {chList.length === 0 && (
                   <tr>

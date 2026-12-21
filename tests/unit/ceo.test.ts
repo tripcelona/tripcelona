@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   channel,
+  sourceOf,
   departureEconomics,
   fillPace,
   monthRange,
@@ -78,9 +79,44 @@ describe("CEO dashboards", () => {
     expect(pnl[0]).toMatchObject({ profit: -5000, future: true });
   });
 
+  it("groups booking sources into ads, SEO, organic social, direct", () => {
+    // How the live data looks (Meta ads are tagged utm_medium=paid).
+    expect(sourceOf({ utm_source: "fb", utm_medium: "paid", fbclid: "x" })).toEqual({
+      group: "ads",
+      platform: "Facebook Ads",
+    });
+    expect(sourceOf({ utm_source: "ig", utm_medium: "paid", fbclid: "x" }).platform).toBe(
+      "Instagram Ads",
+    );
+    expect(sourceOf({ gclid: "x", referrer: "https://www.google.com/" }).platform).toBe(
+      "Google Ads",
+    );
+    expect(sourceOf({ utm_source: "google.com", utm_medium: "referral" })).toEqual({
+      group: "seo",
+      platform: "Google",
+    });
+    expect(
+      sourceOf({ utm_source: "com.google.android.googlequicksearchbox", utm_medium: "referral" }),
+    ).toEqual({ group: "seo", platform: "Google" });
+    expect(
+      sourceOf({ utm_source: "l.instagram.com", referrer: "https://l.instagram.com/" }),
+    ).toEqual({ group: "social", platform: "Instagram" });
+    expect(sourceOf({ utm_source: "l.facebook.com" }).platform).toBe("Facebook");
+    // fbclid alone: Meta adds it to organic links too.
+    expect(sourceOf({ fbclid: "x" }).group).toBe("social");
+    expect(sourceOf({ ip: "1.2.3.4", consent: "yes" })).toEqual({
+      group: "direct",
+      platform: "Sin origen",
+    });
+    expect(sourceOf({ utm_source: "chatgpt.com" })).toEqual({
+      group: "other",
+      platform: "chatgpt.com",
+    });
+  });
+
   it("names channels and fill pace", () => {
-    expect(channel({ utm_source: "Instagram" })).toBe("instagram");
-    expect(channel({ referrer: "https://www.google.com/x" })).toBe("google.com");
+    expect(channel({ utm_source: "Instagram" })).toBe("Instagram");
+    expect(channel({ referrer: "https://www.google.com/x" })).toBe("Google");
     expect(channel(null)).toBe("Directo / desconocido");
     const now = Date.parse("2026-12-24T07:00:00Z");
     expect(
