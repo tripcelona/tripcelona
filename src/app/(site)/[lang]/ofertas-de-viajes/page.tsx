@@ -46,7 +46,9 @@ export default async function CatalogPage({
       <PageHero
         eyebrow={t("Excursiones")}
         title={t("Ofertas de viajes")}
-        intro={t("Excursiones de un día los sábados y domingos desde Plaça de Catalunya, Barcelona.")}
+        intro={t(
+          "Excursiones de un día los sábados y domingos desde Plaça de Catalunya, Barcelona.",
+        )}
       />
       <div className="container-site py-10 md:py-14">
         <Suspense fallback={<CardGridSkeleton />}>

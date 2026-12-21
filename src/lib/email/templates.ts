@@ -88,7 +88,8 @@ function tripFacts(b: EmailBooking): [string, string][] {
 }
 
 /** Same sentence as the product page and the FAQ (owner's rule). */
-const CANCELLATION = "Cancelación gratuita con más de 15 días de antelación. Con 15 días o menos, no hay reembolso.";
+const CANCELLATION =
+  "Cancelación gratuita con más de 15 días de antelación. Con 15 días o menos, no hay reembolso.";
 
 export function confirmationEmail(
   b: EmailBooking,
