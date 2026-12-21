@@ -16,6 +16,7 @@ import {
   ChevronsUpDownIcon,
   ExternalLinkIcon,
   FileTextIcon,
+  GaugeIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   MegaphoneIcon,
@@ -70,6 +71,11 @@ type Section = { label: string; icon: LucideIcon; href?: string; pages?: Page[] 
 /** Every admin page, grouped by what the team does with it. */
 const NAV: Section[] = [
   { label: "Panel", icon: LayoutDashboardIcon, href: "/admin" },
+  {
+    label: "Dirección",
+    icon: GaugeIcon,
+    pages: [{ href: "/admin/ceo", label: "Tablero CEO", ownerOnly: true }],
+  },
   {
     label: "Ventas",
     icon: TicketIcon,

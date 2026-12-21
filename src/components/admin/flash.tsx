@@ -25,6 +25,7 @@ const MESSAGES: Record<string, string> = {
   subido: "Imagen subida.",
   estado: "Solicitud actualizada.",
   restaurado: "Textos originales restaurados.",
+  costes: "Costes guardados. El tablero CEO ya los usa.",
   ajustes: "Ajustes guardados. La web ya muestra los nuevos datos.",
   claves: "Claves de pago guardadas (cifradas). Ya se usan para cobrar.",
   banco: "Banco conectado. Los pagos por transferencia ya se confirman solos.",

@@ -11,6 +11,7 @@ import {
 } from "@/components/admin/dashboard-cards";
 import { BarsChart, RevenueCompareChart } from "@/components/admin/dashboard-charts";
 import { PaymentsView, parsePeriod } from "./payments-view";
+import { channel } from "@/lib/admin/ceo";
 import { requireStaff } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/tours/format";
@@ -28,24 +29,6 @@ const TZ = "Europe/Madrid";
 const madridDay = (iso: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
 const pct = (a: number, b: number) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
-
-type Attr = Record<string, string | undefined> | null;
-/** Where a booking came from, in plain words. */
-function channel(a: Attr): string {
-  if (!a) return "Directo / desconocido";
-  if (a.utm_source) return a.utm_source.toLowerCase();
-  if (a.fbclid) return "facebook / instagram";
-  if (a.gclid) return "google ads";
-  if (a.ttclid) return "tiktok";
-  if (a.referrer) {
-    try {
-      return new URL(a.referrer).hostname.replace(/^www\./, "");
-    } catch {
-      /* not a URL */
-    }
-  }
-  return "Directo / desconocido";
-}
 
 /** Analytics (Preline "Analytics Dashboard" layout): KPIs, then one tab per question. */
 export default async function Analytics({ searchParams }: PageProps<"/admin/analitica">) {
@@ -267,7 +250,7 @@ function ToursView({ paid }: { paid: Row[] }) {
 function OriginView({ rows }: { rows: Row[] }) {
   const map = new Map<string, { started: number; paid: number; cents: number }>();
   for (const b of rows) {
-    const c = channel(b.attribution as Attr);
+    const c = channel(b.attribution);
     const r = map.get(c) ?? { started: 0, paid: 0, cents: 0 };
     r.started += 1;
     if (b.status === "paid") {
