@@ -1,15 +1,31 @@
-import type { Passenger, TicketLine } from "@/lib/booking/passengers";
+import type { Passenger, TicketBundle, TicketLine } from "@/lib/booking/passengers";
 
 /**
  * The names printed on a ticket: the saved passengers, or until the customer
  * names them, the buyer plus "Viajero 2…n", so a ticket exists from payment on.
  */
 export function shownPassengers(line: TicketLine, customerName: string): Passenger[] {
-  if (line.passengers.length) return line.passengers;
-  return Array.from({ length: line.travellers }, (_, i) => ({
-    name: i === 0 ? customerName : `Viajero ${i + 1}`,
-    documentId: null,
-  }));
+  // One entry per seat: saved names first, defaults for any seat not named yet.
+  const n = Math.max(line.travellers, line.passengers.length);
+  return Array.from(
+    { length: n },
+    (_, i) =>
+      line.passengers[i] ?? {
+        name: i === 0 ? customerName : `Viajero ${i + 1}`,
+        documentId: null,
+      },
+  );
+}
+
+/** One ticket: a trip line and a passenger seat (0-based). */
+export type TicketPage = { line: TicketLine; seat: number };
+
+/** Every ticket of a bundle: one per passenger of each trip, in order. */
+export function ticketPages(bundle: TicketBundle): TicketPage[] {
+  return bundle.lines.flatMap((line) => {
+    const n = Math.max(shownPassengers(line, bundle.booking.customerName).length, 1);
+    return Array.from({ length: n }, (_, seat) => ({ line, seat }));
+  });
 }
 
 /**

@@ -32,7 +32,9 @@ export default async function Checkin({
 }: PageProps<"/admin/billetes/[ref]">) {
   await requireStaff("any");
   const ref = decodeURIComponent((await params).ref).toUpperCase();
-  const { ok, error } = await searchParams;
+  const { ok, error, p: seatParam } = await searchParams;
+  // Per-passenger tickets (2026-12-22) carry ?p=N: the scanned passenger.
+  const seat = Number(Array.isArray(seatParam) ? seatParam[0] : seatParam) || 0;
   const { data: b } = isReference(ref)
     ? await createAdminClient()
         .from("bookings")
@@ -60,6 +62,7 @@ export default async function Checkin({
   const valid = b.status === "paid";
   const pax = [...b.booking_travellers].sort((x, y) => x.position - y.position);
   const boarded = pax.filter((p) => p.checked_in_at).length;
+  const scanned = seat >= 1 ? pax[seat - 1] : undefined;
 
   return (
     <>
@@ -84,6 +87,23 @@ export default async function Checkin({
         <BookingStatus status={b.status} />
       </div>
 
+      {seat >= 1 && (
+        <div className="mb-6 rounded-2xl bg-secondary px-4 py-3">
+          <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">
+            Billete escaneado · pasajero {seat} de {b.travellers}
+          </p>
+          <p className="mt-0.5 text-lg font-semibold">
+            {scanned?.name ?? (seat === 1 ? b.customer_name : `Viajero ${seat}`)}
+            {scanned?.document_id ? ` · ${scanned.document_id}` : ""}
+          </p>
+          {scanned?.checked_in_at && (
+            <p className="text-success-primary">
+              ✓ Ya embarcado a las {hhmm(scanned.checked_in_at)}
+            </p>
+          )}
+        </div>
+      )}
+
       <Panel
         title="Pasajeros"
         actions={
@@ -106,8 +126,8 @@ export default async function Checkin({
               </tr>
             </thead>
             <tbody>
-              {pax.map((p) => (
-                <tr key={p.id}>
+              {pax.map((p, i) => (
+                <tr key={p.id} className={i + 1 === seat ? "bg-brand-primary" : undefined}>
                   <td className={`${td} font-medium`}>{p.name}</td>
                   <td className={td}>{p.document_id ?? "-"}</td>
                   <td className={td}>

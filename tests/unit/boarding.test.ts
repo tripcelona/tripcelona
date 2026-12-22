@@ -34,4 +34,11 @@ describe("driver links", () => {
     expect(referenceFromScan("%E0%A4%A")).toBeNull();
     expect(referenceFromScan("hello")).toBeNull();
   });
+
+  it("reads the passenger seat of a per-passenger QR", async () => {
+    const { passengerFromScan } = await import("@/lib/tickets/driver");
+    expect(passengerFromScan("https://tripcelona.com/admin/billetes/TC-2026-0042?p=3")).toBe(3);
+    expect(passengerFromScan("TC-2026-0042/2")).toBe(2);
+    expect(passengerFromScan("https://tripcelona.com/admin/billetes/TC-2026-0042")).toBeNull();
+  });
 });

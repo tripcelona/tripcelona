@@ -9,6 +9,7 @@ import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getBookingDetails } from "@/lib/booking/details";
 import { getTicketBundle } from "@/lib/booking/passengers";
+import { ticketPages } from "@/lib/tickets/display";
 import { isLocale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/translate";
 import { formatDateLong, formatTime } from "@/lib/tours/format";
@@ -80,6 +81,7 @@ async function Ticket({
   }
 
   const sent = one(query.enviado) === "1";
+  const pages = ticketPages(bundle);
   const walletFailed = one(query.wallet) === "no";
   return (
     <>
@@ -87,7 +89,9 @@ async function Ticket({
         {t("Ticket listo")}
       </p>
       <h1 className="mt-1 text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:text-[2.5rem]">
-        {t("Aquí tienes tu ticket")}
+        {pages.length > 1
+          ? t("Aquí tienes tus {n} tickets", { n: pages.length })
+          : t("Aquí tienes tu ticket")}
       </h1>
       <p className="mt-2 text-tertiary" role={sent ? "status" : undefined}>
         {sent
@@ -104,14 +108,15 @@ async function Ticket({
         </p>
       )}
       <div className="mt-8 space-y-8">
-        {bundle.lines.map((line, i) => (
+        {pages.map(({ line, seat }, i) => (
           <TicketCard
-            key={line.bookingId}
+            key={`${line.bookingId}-${seat}`}
             line={line}
+            seat={seat}
             locale={locale}
             index={i}
             customerName={booking.customerName}
-            count={bundle.lines.length}
+            count={pages.length}
             bookingId={booking.id}
             wallet={wallet}
           />
@@ -124,7 +129,7 @@ async function Ticket({
           download
           className={buttonClasses({ size: "lg" })}
         >
-          {t("Descargar ticket (PDF)")}
+          {pages.length > 1 ? t("Descargar todos los tickets (PDF)") : t("Descargar ticket (PDF)")}
         </a>
         <ButtonLink
           href={`/reservar/ticket?id=${booking.id}&editar=1`}

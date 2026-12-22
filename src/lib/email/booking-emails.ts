@@ -5,7 +5,8 @@ import { shownPassengers } from "@/lib/tickets/display";
 import { siteUrl } from "@/lib/seo/site-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTicketBundle } from "@/lib/booking/passengers";
-import { buildTicketPdf } from "@/lib/tickets/pdf";
+import { buildTicketPdf, ticketFileName, ticketPages } from "@/lib/tickets/pdf";
+import { passengerPdfPath } from "@/lib/tickets/codes";
 import { walletAvailability } from "@/lib/wallet/config";
 import { stripeBackupAvailable } from "@/lib/payments/config";
 import { sendEmail, type OutgoingEmail } from "./send";
@@ -41,7 +42,10 @@ async function emailWallet(bookingId: string): Promise<EmailWallet> {
   };
 }
 
-/** The e-ticket PDF of a booking (every trip of its cart), ready to attach. */
+/**
+ * The e-tickets of a booking, ready to attach: one PDF per passenger of every
+ * trip (owner, 2026-12-22: 3 travellers = 3 tickets, each with its own QR).
+ */
 export async function ticketAttachment(
   booking: BookingDetails,
 ): Promise<NonNullable<OutgoingEmail["attachments"]>> {
@@ -49,13 +53,15 @@ export async function ticketAttachment(
     getTicketBundle(booking),
     walletAvailability().catch(() => ({ google: false, apple: false })),
   ]);
-  return [
-    {
-      filename: `tripcelona-ticket-${booking.reference}.pdf`,
-      content: await buildTicketPdf(bundle, wallet),
+  const out: NonNullable<OutgoingEmail["attachments"]> = [];
+  for (const page of ticketPages(bundle)) {
+    out.push({
+      filename: ticketFileName(bundle, page),
+      content: await buildTicketPdf(bundle, wallet, [page]),
       contentType: "application/pdf",
-    },
-  ];
+    });
+  }
+  return out;
 }
 
 /** The ticket cards of a booking for the emails, passengers as they stand. */
@@ -65,6 +71,9 @@ async function emailTicketLines(booking: BookingDetails): Promise<TicketEmailLin
     ...l,
     coverUrl: l.coverUrl?.startsWith("/") ? `${siteUrl()}${l.coverUrl}` : l.coverUrl,
     passengers: shownPassengers(l, booking.customerName),
+    passengerPdfs: shownPassengers(l, booking.customerName).map(
+      (_, i) => `${siteUrl()}${passengerPdfPath(booking.id, l.reference, i + 1)}`,
+    ),
   }));
 }
 

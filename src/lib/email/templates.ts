@@ -124,13 +124,13 @@ ${
 ${
   urls.ticketPdf
     ? `<div style="margin:24px 0 0;padding:16px;border:2px dashed #fcb92c;border-radius:12px;background:#fffaf0">
-<p style="margin:0 0 6px;font-weight:bold">Tu ticket va adjunto en PDF</p>
-<p style="margin:0 0 12px">Muéstralo en el móvil o impreso el día de la excursión.${
+<p style="margin:0 0 6px;font-weight:bold">Tus tickets van adjuntos en PDF (uno por pasajero)</p>
+<p style="margin:0 0 12px">Cada pasajero muestra su ticket, con su nombre y su QR, en el móvil o impreso el día de la excursión.${
         urls.passengers
           ? ` Si quieres, <a href="${urls.passengers}">añade el nombre de cada viajero</a> y te lo reenviamos.`
           : ""
       }</p>
-<a href="${urls.ticketPdf}" style="background:#fcb92c;color:#0f1720;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Descargar ticket (PDF)</a></div>`
+<a href="${urls.ticketPdf}" style="background:#fcb92c;color:#0f1720;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Descargar todos los tickets (PDF)</a></div>`
     : ""
 }
 <p style="margin:20px 0 0;font-weight:bold">${CANCELLATION}</p>
@@ -148,7 +148,9 @@ ${
     `Cómo llegar (Google Maps): ${mapsHref}`,
     ...(packing.length ? [``, `Qué llevar:`, ...packing.map((p) => `- ${p}`)] : []),
     ``,
-    ...(urls.ticketPdf ? [`Tu ticket (PDF, también adjunto): ${urls.ticketPdf}`] : []),
+    ...(urls.ticketPdf
+      ? [`Tus tickets (un PDF por pasajero, también adjuntos): ${urls.ticketPdf}`]
+      : []),
     ...(urls.passengers ? [`Añadir el nombre de cada viajero: ${urls.passengers}`, ``] : []),
     CANCELLATION,
     ``,
@@ -347,6 +349,8 @@ export type TicketEmailLine = {
   /** Absolute URL of the trip's cover photo (header of the ticket). */
   coverUrl?: string | null;
   passengers: { name: string }[];
+  /** Each passenger's own ticket PDF (same order as `passengers`). */
+  passengerPdfs?: string[];
 };
 
 /** Wallet buttons in the email: which ones exist and the link of each ticket. */
@@ -411,7 +415,11 @@ export function ticketBlock(l: TicketEmailLine, wallet?: EmailWallet): string {
   const pax = l.passengers
     .map(
       (p, i) =>
-        `<tr><td style="padding:3px 8px 3px 0;color:#8a949c;font-size:12px;font-weight:bold;width:20px">${String(i + 1).padStart(2, "0")}</td><td style="padding:3px 0;font-size:14px;font-weight:bold;color:#0f1720">${esc(p.name)}</td></tr>`,
+        `<tr><td style="padding:5px 8px 5px 0;color:#8a949c;font-size:12px;font-weight:bold;width:20px">${String(i + 1).padStart(2, "0")}</td><td style="padding:5px 0;font-size:14px;font-weight:bold;color:#0f1720">${esc(p.name)}</td>${
+          l.passengerPdfs?.[i]
+            ? `<td align="right" style="padding:5px 0 5px 8px;white-space:nowrap"><a href="${esc(l.passengerPdfs[i])}" style="display:inline-block;background:#fcb92c;color:#0f1720;font-size:12px;font-weight:bold;text-decoration:none;padding:6px 12px;border-radius:999px">Ticket ${i + 1} (PDF)</a></td>`
+            : ""
+        }</tr>`,
     )
     .join("");
   // One wallet button per row, full width: they read well on phones too.
@@ -433,8 +441,8 @@ export function ticketBlock(l: TicketEmailLine, wallet?: EmailWallet): string {
 <td valign="top" align="right"><div style="font-size:11px;font-weight:bold;letter-spacing:.8px;color:#545e67;text-transform:uppercase">Viajeros</div>
 <div style="font-size:24px;font-weight:bold;color:#0f1720">${l.travellers ?? l.passengers.length}</div></td></tr></table></td></tr>
 <tr><td style="padding:4px 22px 14px"><div style="font-size:11px;font-weight:bold;letter-spacing:.8px;color:#545e67;text-transform:uppercase;margin-bottom:4px">Pasajeros</div>
-<table role="presentation" cellpadding="0" cellspacing="0">${pax}</table>
-<div style="font-size:12px;color:#545e67;margin-top:8px">Tu código QR de embarque está en el PDF adjunto. Llega ${BOARDING_MINUTES} minutos antes.</div></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${pax}</table>
+<div style="font-size:12px;color:#545e67;margin-top:8px">Cada pasajero tiene su propio ticket con su nombre y su código QR (PDF adjuntos, uno por persona). Llega ${BOARDING_MINUTES} minutos antes.</div></td></tr>
 <tr><td style="padding:0 22px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 ${
   l.totalCents !== undefined
@@ -469,18 +477,18 @@ export function ticketEmail(
   const html = layout(
     `Tu ticket ${b.reference}`,
     `<h1 style="font-size:24px;margin:0 0 6px;letter-spacing:-.3px">Aquí tienes tu ticket</h1>
-<p style="margin:0;color:#3d4650">Hola ${esc(b.customerName)}, te adjuntamos el ticket en PDF. Muéstralo en el móvil o impreso el día de la excursión.</p>
+<p style="margin:0;color:#3d4650">Hola ${esc(b.customerName)}, te adjuntamos un ticket en PDF para cada pasajero, con su nombre y su QR. Cada uno lo muestra en el móvil o impreso el día de la excursión.</p>
 ${blocks}
-${emailButton(urls.pdf, "Descargar ticket (PDF)", "#fcb92c", "#0f1720", true)}
+${emailButton(urls.pdf, "Descargar todos los tickets (PDF)", "#fcb92c", "#0f1720", true)}
 <p style="margin:14px 0 0;text-align:center"><a href="${esc(urls.ticket)}" style="color:#003882;font-weight:bold">Ver o editar el ticket en la web</a></p>`,
   );
   const text = [
     `Aquí tienes tu ticket`,
     ``,
-    `Hola ${b.customerName}, te adjuntamos el ticket en PDF. Muéstralo en el móvil o impreso el día de la excursión.`,
+    `Hola ${b.customerName}, te adjuntamos un ticket en PDF para cada pasajero, con su nombre y su QR.`,
     ``,
     ...lines.flatMap((l) => ticketText(l, wallet)),
-    `Descargar ticket (PDF): ${urls.pdf}`,
+    `Descargar todos los tickets (PDF): ${urls.pdf}`,
     `Ver o editar el ticket: ${urls.ticket}`,
     ``,
     `¿Dudas? Escríbenos por WhatsApp: ${site.phoneDisplay} (solo mensajes, no atendemos llamadas)`,
@@ -503,7 +511,11 @@ export function ticketText(l: TicketEmailLine, wallet?: EmailWallet): string[] {
     `WhatsApp: ${site.phoneDisplay} (solo mensajes)`,
     `Punto de encuentro: ${meeting}`,
     `Cómo llegar (Google Maps): ${maps}`,
-    `Pasajeros: ${l.passengers.map((p) => p.name).join(", ")}`,
+    ...l.passengers.map((p, i) =>
+      l.passengerPdfs?.[i]
+        ? `Ticket ${i + 1} - ${p.name}: ${l.passengerPdfs[i]}`
+        : `Pasajero ${i + 1}: ${p.name}`,
+    ),
     ...(wallet?.apple ? [`Añadir a Apple Wallet: ${wallet.href("apple", l.reference)}`] : []),
     ...(wallet?.google ? [`Añadir a Google Wallet: ${wallet.href("google", l.reference)}`] : []),
     ``,

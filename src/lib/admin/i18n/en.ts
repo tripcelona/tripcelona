@@ -408,6 +408,8 @@ export const adminEn: Record<string, string> = {
   Embarcado: "Boarded",
   Embarcar: "Board",
   "Embarcar a todos": "Board everyone",
+  "Billete escaneado · pasajero": "Scanned ticket · passenger",
+  "✓ Ya embarcado a las": "✓ Already boarded at",
   Embarque: "Boarding",
   "Embarque deshecho.": "Boarding undone.",
   Empresa: "Company",

@@ -59,6 +59,8 @@ export type BoardResult =
       reference: string;
       name: string;
       travellers: number;
+      /** Set when one passenger's own ticket was scanned (1-based seat). */
+      passenger?: number;
     }
   | {
       status: "not_found" | "not_paid" | "other_departure";
@@ -67,19 +69,20 @@ export type BoardResult =
     };
 
 /**
- * Boards every passenger of a booking (the driver scans one QR per booking),
- * or undoes it. Checks the ticket belongs to this departure and is paid.
+ * Boards the passenger of a scanned ticket (one QR per passenger since
+ * 2026-12-22), or every passenger of the booking for old one-QR tickets, or
+ * undoes it. Checks the ticket belongs to this departure and is paid.
  */
 export async function boardBooking(
   departureId: string,
   reference: string,
-  options: { undo?: boolean; by?: string | null } = {},
+  options: { undo?: boolean; by?: string | null; passenger?: number | null } = {},
 ): Promise<BoardResult> {
   const db = createAdminClient();
   const { data: b } = await db
     .from("bookings")
     .select(
-      "id, reference, status, customer_name, travellers, departure_id, tour_departures!inner(starts_at, tours!inner(title)), booking_travellers(checked_in_at)",
+      "id, reference, status, customer_name, travellers, departure_id, tour_departures!inner(starts_at, tours!inner(title)), booking_travellers(id, name, position, checked_in_at)",
     )
     .eq("reference", reference)
     .maybeSingle();
@@ -91,6 +94,38 @@ export async function boardBooking(
       reference,
       detail: `${b.tour_departures.tours.title} · ${b.tour_departures.starts_at}`,
     };
+  const seat = options.passenger ?? null;
+  if (seat !== null && seat > b.travellers)
+    return { status: "not_found", reference, detail: `Pasajero ${seat}` };
+
+  if (seat !== null) {
+    await ensureTravellerRows({
+      id: b.id,
+      travellers: b.travellers,
+      customerName: b.customer_name,
+    });
+    const { data: rows, error: rowsError } = await db
+      .from("booking_travellers")
+      .select("id, name, checked_in_at")
+      .eq("booking_id", b.id)
+      .order("position");
+    if (rowsError) throw new Error(`Failed to load passengers: ${rowsError.message}`);
+    const row = rows?.[seat - 1];
+    if (!row) return { status: "not_found", reference, detail: `Pasajero ${seat}` };
+    const one = { reference: b.reference, name: row.name, travellers: 1, passenger: seat };
+    if (!options.undo && row.checked_in_at) return { status: "already", ...one };
+    const { error } = await db
+      .from("booking_travellers")
+      .update(
+        options.undo
+          ? { checked_in_at: null, checked_in_by: null }
+          : { checked_in_at: new Date().toISOString(), checked_in_by: options.by ?? null },
+      )
+      .eq("id", row.id);
+    if (error) throw new Error(`Failed to update boarding: ${error.message}`);
+    return { status: options.undo ? "undone" : "boarded", ...one };
+  }
+
   const base = { reference: b.reference, name: b.customer_name, travellers: b.travellers };
   if (
     !options.undo &&
