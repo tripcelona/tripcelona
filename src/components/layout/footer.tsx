@@ -8,12 +8,8 @@ import { Logo } from "@/components/brand/logo";
 import { buttonClasses } from "@/components/ui/button";
 import { SOCIAL_LABELS, SOCIAL_NETWORKS, getSiteSettings } from "@/lib/settings";
 import { getSiteContent } from "@/lib/site-content";
-import {
-  MEETING_PIN_URL,
-  PLACE_MARK,
-  placeLinkClass,
-  splitAtPlace,
-} from "@/lib/tours/andorra-meeting";
+import { PLACE_MARK, splitAtPlace } from "@/lib/tours/meeting-place";
+import { MeetingPlace } from "@/components/tours/meeting-place";
 import { createT } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -51,14 +47,7 @@ export async function Footer({ locale }: { locale: Locale }) {
             </p>
             <p className="mt-2 max-w-md text-md text-tertiary">
               {departBefore}
-              <a
-                href={MEETING_PIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={placeLinkClass}
-              >
-                {t("Barcelona, al lado de Plaça de Catalunya")}
-              </a>
+              <MeetingPlace t={t} />
               {departAfter}
             </p>
           </div>

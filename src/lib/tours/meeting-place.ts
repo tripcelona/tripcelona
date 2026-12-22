@@ -1,0 +1,32 @@
+/*
+ * The departure point every trip shares (owner, 2026-12-22): shown as
+ * "Barcelona al lado de Plaça de Catalunya", with "Barcelona" plain and the
+ * rest linking to the approved Google Maps pin. A trip whose meeting point
+ * names another place keeps its own text and Maps link.
+ */
+
+/** The pin the owner approved: the stop next to Plaça de Catalunya. */
+export const MEETING_PIN_URL = "https://maps.app.goo.gl/nRZgBygdwfnp9C188";
+
+/** The square's name, the same in every language; gets the dotted underline. */
+export const SQUARE = "Plaça de Catalunya";
+
+/** Spanish text for places without translations (ticket PDF, emails). */
+export const MEETING_PLACE_ES = "Barcelona al lado de Plaça de Catalunya";
+
+/** True when a meeting point (any language) is the stop next to Plaça de Catalunya. */
+export const isCatalunyaPoint = (text: string | null | undefined) =>
+  !text?.trim() || text.includes(SQUARE);
+
+/** Where a meeting point's Maps link goes. */
+export const meetingPlaceHref = (text: string | null | undefined, own: string) =>
+  isCatalunyaPoint(text) ? MEETING_PIN_URL : own;
+
+/** Stands in for {place} so a translated sentence can be split around the link. */
+export const PLACE_MARK = "\u0000";
+
+/** A translated sentence filled with PLACE_MARK -> [before, after]. */
+export function splitAtPlace(text: string): [string, string] {
+  const [before = "", after = ""] = text.split(PLACE_MARK);
+  return [before, after];
+}

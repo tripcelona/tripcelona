@@ -1,7 +1,7 @@
 import type { TicketBundle, TicketLine } from "@/lib/booking/passengers";
 import { checkinUrl } from "@/lib/tickets/codes";
 import { shownPassengers } from "@/lib/tickets/display";
-import { meetingMapHref, meetingText } from "@/lib/tickets/maps";
+import { meetingLabel, meetingMapHref } from "@/lib/tickets/maps";
 import { site } from "@/lib/site";
 import { siteUrl } from "@/lib/seo/site-url";
 import { formatTime } from "@/lib/tours/format";
@@ -61,7 +61,7 @@ export function passData(bundle: TicketBundle, line: TicketLine): PassData {
     holder: passengers[0] ?? bundle.booking.customerName,
     passengers,
     travellers: line.travellers,
-    meetingPoint: meetingText(line),
+    meetingPoint: meetingLabel(line),
     mapsUrl: meetingMapHref(line),
     mapUrlRaw: line.mapUrl,
     qr: checkinUrl(line.reference),

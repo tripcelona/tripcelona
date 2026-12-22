@@ -12,6 +12,8 @@ import { FeaturedIcon } from "@/components/uui/foundations/featured-icon/feature
 import { createT } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 import { site } from "@/lib/site";
+import { isCatalunyaPoint, meetingPlaceHref } from "@/lib/tours/meeting-place";
+import { MeetingPlace } from "@/components/tours/meeting-place";
 import { Reveal } from "@/components/motion/reveal";
 import { ContactForm } from "@/components/forms/contact-form";
 
@@ -71,7 +73,11 @@ export function ContactSection({
       icon: MapPin,
       title: t("Punto de salida"),
       body: meetingPoint,
-      href: `https://www.google.com/maps/search/${encodeURIComponent(meetingPoint)}`,
+      href: meetingPlaceHref(
+        meetingPoint,
+        `https://www.google.com/maps/search/${encodeURIComponent(meetingPoint)}`,
+      ),
+      place: isCatalunyaPoint(meetingPoint),
     },
   ];
   return (
@@ -92,15 +98,21 @@ export function ContactSection({
                 <FeaturedIcon icon={it.icon} color="brand" theme="light" size="lg" />
                 <div>
                   <h3 className="text-lg font-semibold text-primary">{it.title}</h3>
-                  <a
-                    href={it.href}
-                    {...(it.href.startsWith("http")
-                      ? { target: "_blank", rel: "noopener noreferrer" }
-                      : {})}
-                    className="text-md text-brand-secondary hover:underline"
-                  >
-                    {it.body}
-                  </a>
+                  {"place" in it && it.place ? (
+                    <p className="text-md text-brand-secondary">
+                      <MeetingPlace t={t} />
+                    </p>
+                  ) : (
+                    <a
+                      href={it.href}
+                      {...(it.href.startsWith("http")
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                      className="text-md text-brand-secondary hover:underline"
+                    >
+                      {it.body}
+                    </a>
+                  )}
                 </div>
               </li>
             ))}
