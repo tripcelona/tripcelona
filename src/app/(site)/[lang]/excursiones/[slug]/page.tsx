@@ -26,6 +26,7 @@ import { TourCard } from "@/components/tours/tour-card";
 import { Accordion } from "@/components/ui/accordion";
 import { ButtonLink } from "@/components/ui/button";
 import { site } from "@/lib/site";
+import { MEETING_PIN_URL, isAndorra } from "@/lib/tours/andorra-meeting";
 import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
 import { isLocale, localizePath, type Locale } from "@/lib/i18n/config";
@@ -170,7 +171,11 @@ async function TourPageBody({
 
           <div className="min-w-0 divide-y divide-secondary pt-4 lg:col-start-1 lg:row-start-2">
             <Section title={t("Programa del viaje")}>
-              <TripRoute stops={tour.itinerary} fallback={tour.area ?? tour.title} />
+              <TripRoute
+                stops={tour.itinerary}
+                fallback={tour.area ?? tour.title}
+                departurePin={isAndorra(tour.slug) ? MEETING_PIN_URL : undefined}
+              />
             </Section>
 
             {tour.description && tour.description.content.length > 0 && (
@@ -218,7 +223,11 @@ async function TourPageBody({
                       </p>
                     )}
                     <a
-                      href={tour.mapUrl ?? site.meetingPointMapHref}
+                      href={
+                        isAndorra(tour.slug)
+                          ? MEETING_PIN_URL
+                          : (tour.mapUrl ?? site.meetingPointMapHref)
+                      }
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-3 inline-block text-sm font-semibold text-brand-secondary underline-offset-2 hover:underline"

@@ -22,6 +22,13 @@ import {
   formatTime,
 } from "@/lib/tours/format";
 import { site } from "@/lib/site";
+import {
+  MEETING_PIN_URL,
+  PLACE_MARK,
+  isAndorra,
+  placeLinkClass,
+  splitAtPlace,
+} from "@/lib/tours/andorra-meeting";
 import type { TourDetail } from "@/lib/tours/types";
 
 const lora = Lora({
@@ -78,10 +85,14 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
         ? `${formatTime(next.startsAt, locale)} – ${formatTime(next.endsAt, locale)} h`
         : t("Salida {time}", { time: formatTime(next.startsAt, locale) }),
     },
-    { icon: MapPin, label: t("Salida: {place}", { place: meetingShort }) },
+    isAndorra(tour.slug)
+      ? { icon: MapPin, label: t("Salida: {place}", { place: "Barcelona" }), link: true }
+      : { icon: MapPin, label: t("Salida: {place}", { place: meetingShort }) },
     !next?.endsAt && minutes ? { icon: Timer, label: formatDuration(minutes) } : null,
     tour.difficulty ? { icon: Mountain, label: t(tour.difficulty) } : null,
-  ].filter((f): f is { icon: typeof Clock; label: string } => Boolean(f));
+  ].filter((f): f is { icon: typeof Clock; label: string; link?: boolean } => Boolean(f));
+  // Andorra: only "Barcelona" links to the approved pin.
+  const [departBefore, departAfter] = splitAtPlace(t("Salida: {place}", { place: PLACE_MARK }));
 
   return (
     <section
@@ -187,13 +198,28 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
             </p>
           )}
           <ul className="mt-6 flex flex-wrap gap-2.5">
-            {facts.map(({ icon: Icon, label }) => (
+            {facts.map(({ icon: Icon, label, link }) => (
               <li
                 key={label}
                 className="flex items-center gap-2 rounded-xl bg-white/8 px-3 py-2 text-[13px] font-semibold first-letter:uppercase sm:px-3.5 sm:py-2.5 sm:text-sm"
               >
                 <Icon aria-hidden className="size-[16px] shrink-0 text-yellow sm:size-[18px]" />
-                {label}
+                {link ? (
+                  <span>
+                    {departBefore}
+                    <a
+                      href={MEETING_PIN_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={placeLinkClass}
+                    >
+                      Barcelona
+                    </a>
+                    {departAfter}
+                  </span>
+                ) : (
+                  label
+                )}
               </li>
             ))}
           </ul>
