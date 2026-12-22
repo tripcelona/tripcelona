@@ -1,11 +1,14 @@
 import { site } from "@/lib/site";
+import { MEETING_PIN_URL, MEETING_PLACE_ES, isCatalunyaPoint } from "@/lib/tours/meeting-place";
 
 /**
- * Where the "Abrir en Google Maps" button of a ticket goes: the trip's own
- * Maps link (Admin > Excursión > enlace del mapa), else a Maps search for the
- * meeting point text, else the site's default meeting point.
+ * Where the "Abrir en Google Maps" button of a ticket goes: the approved pin
+ * when the trip leaves from Plaça de Catalunya, else the trip's own Maps link
+ * (Admin > Excursión > enlace del mapa), else a Maps search for the meeting
+ * point text.
  */
-export function meetingMapHref(line: { mapUrl: string | null; meetingPoint: string | null }) {
+export function meetingMapHref(line: { mapUrl?: string | null; meetingPoint: string | null }) {
+  if (isCatalunyaPoint(line.meetingPoint)) return MEETING_PIN_URL;
   const url = line.mapUrl?.trim();
   if (url && /^https:\/\/\S+$/.test(url)) return url;
   if (line.meetingPoint?.trim())
@@ -16,6 +19,10 @@ export function meetingMapHref(line: { mapUrl: string | null; meetingPoint: stri
 /** The meeting point text of a ticket line. */
 export const meetingText = (line: { meetingPoint: string | null }) =>
   line.meetingPoint?.trim() || site.meetingPoint;
+
+/** What a Spanish ticket shows: "Barcelona al lado de Plaça de Catalunya", or the trip's own text. */
+export const meetingLabel = (line: { meetingPoint: string | null }) =>
+  isCatalunyaPoint(line.meetingPoint) ? MEETING_PLACE_ES : meetingText(line);
 
 /**
  * Coordinates when the Maps link carries them (…?q=41.39,2.18 or …/@41.39,2.18,17z).

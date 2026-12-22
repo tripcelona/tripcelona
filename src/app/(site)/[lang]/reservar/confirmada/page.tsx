@@ -12,6 +12,8 @@ import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getBookingDetails } from "@/lib/booking/details";
 import { getTicketBundle } from "@/lib/booking/passengers";
 import { site } from "@/lib/site";
+import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import { MeetingPlace } from "@/components/tours/meeting-place";
 import { createT } from "@/lib/i18n/translate";
 import { isLocale } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
@@ -190,10 +192,10 @@ async function Confirmed({
         {meetingPoints.map((m) => (
           <p key={m.key} className="mt-1">
             {m.label && <strong>{m.label}: </strong>}
-            {m.point}
+            {isCatalunyaPoint(m.point) ? <MeetingPlace t={t} /> : m.point}
           </p>
         ))}
-        {tour.mapUrl && (
+        {tour.mapUrl && !isCatalunyaPoint(tour.meetingPoint) && (
           <a
             className="mt-1 inline-block text-blue underline"
             href={tour.mapUrl}

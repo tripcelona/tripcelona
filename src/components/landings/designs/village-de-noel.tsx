@@ -37,6 +37,9 @@ import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
 import type { Departure, TourSummary } from "@/lib/tours/types";
 import type { LandingProps } from "../default-landing";
 import { Countdown } from "./countdown";
+import { createT } from "@/lib/i18n/translate";
+import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import { MeetingPlace } from "@/components/tours/meeting-place";
 
 /** The departure this page advertises (Sáb 12 dic 2026). */
 const TARGET_DAY = "2026-12-12";
@@ -186,6 +189,9 @@ export function VillageDeNoel({ tour, locale, meetingPoint }: LandingProps) {
       ? `/excursiones/${tour.slug}`
       : "/ofertas-de-viajes";
   const meetingShort = meetingPoint.split(/[,(]/)[0]?.trim() || meetingPoint;
+  const t = createT(locale);
+  const catalunya = isCatalunyaPoint(meetingPoint);
+  const place = catalunya ? <MeetingPlace t={t} /> : meetingPoint;
   const banner = tour?.gallery?.[0] ?? tour?.image ?? null;
   const maxTravellers = Math.min(departure?.seatsLeft ?? 1, MAX_TRAVELLERS);
   const dayLabel = departure
@@ -222,14 +228,18 @@ export function VillageDeNoel({ tour, locale, meetingPoint }: LandingProps) {
                 { icon: Bus, label: "Autocar ida y vuelta" },
                 { icon: Ticket, label: "Entrada incluida" },
                 { icon: Clock, label: "10:00 – 22:00 h" },
-                { icon: MapPin, label: `Salida: ${meetingShort}` },
-              ].map(({ icon: Icon, label }) => (
+                {
+                  icon: MapPin,
+                  label: `Salida: ${meetingShort}`,
+                  node: catalunya ? <>Salida: {place}</> : null,
+                },
+              ].map(({ icon: Icon, label, node }) => (
                 <li
                   key={label}
                   className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-[13px] font-semibold sm:px-3.5 sm:py-2.5 sm:text-sm"
                 >
                   <Icon aria-hidden className="size-[16px] shrink-0 text-yellow sm:size-[18px]" />
-                  {label}
+                  <span>{node ?? label}</span>
                 </li>
               ))}
             </ul>
@@ -546,7 +556,7 @@ export function VillageDeNoel({ tour, locale, meetingPoint }: LandingProps) {
             <h2 id="encuentro-heading" className={`${serif} text-[26px] font-bold`}>
               Punto de encuentro
             </h2>
-            <p className="mt-1.5 text-[#D6E2F2]">{meetingPoint}</p>
+            <p className="mt-1.5 text-[#D6E2F2]">{place}</p>
             <p className="mt-4 text-[15px] text-[#D6E2F2]">
               Salida{" "}
               <b className="text-yellow">
@@ -693,7 +703,7 @@ export function VillageDeNoel({ tour, locale, meetingPoint }: LandingProps) {
                   </div>
                   <div className="flex justify-between gap-4 py-2.5">
                     <dt className="text-[#545E67]">Punto de encuentro</dt>
-                    <dd className="max-w-[60%] text-right font-semibold">{meetingPoint}</dd>
+                    <dd className="max-w-[60%] text-right font-semibold">{place}</dd>
                   </div>
                 </dl>
                 <button

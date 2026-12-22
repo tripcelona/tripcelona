@@ -1,4 +1,5 @@
 import { site } from "@/lib/site";
+import { meetingLabel, meetingMapHref } from "@/lib/tickets/maps";
 import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
 
 /**
@@ -96,8 +97,8 @@ export function confirmationEmail(
   ticket?: { lines: TicketEmailLine[]; wallet?: EmailWallet },
 ) {
   const facts = tripFacts(b);
-  const meeting = b.tour.meetingPoint ?? site.meetingPoint;
-  const mapsHref = b.tour.mapUrl || site.meetingPointMapHref;
+  const meeting = meetingLabel(b.tour);
+  const mapsHref = meetingMapHref(b.tour);
   const packing = b.tour.packingList;
   // With the ticket lines, the email shows the e-ticket card itself (times,
   // reference, passengers, meeting point + Maps, wallet); else the old facts table.
@@ -377,13 +378,8 @@ function emailButton(
  * meeting point with the Google Maps button and the wallet buttons.
  */
 export function ticketBlock(l: TicketEmailLine, wallet?: EmailWallet): string {
-  const meeting = l.meetingPoint?.trim() || site.meetingPoint;
-  const maps =
-    l.mapUrl && /^https:\/\/\S+$/.test(l.mapUrl)
-      ? l.mapUrl
-      : l.meetingPoint
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meeting)}`
-        : site.meetingPointMapHref;
+  const meeting = meetingLabel(l);
+  const maps = meetingMapHref(l);
   const boarding = new Date(Date.parse(l.startsAt) - BOARDING_MINUTES * 60_000).toISOString();
   const times: [string, string, boolean][] = [
     ["Embarque", formatTime(boarding), true],
@@ -494,8 +490,8 @@ ${emailButton(urls.pdf, "Descargar ticket (PDF)", "#fcb92c", "#0f1720", true)}
 
 /** Plain-text version of a ticket block. */
 export function ticketText(l: TicketEmailLine, wallet?: EmailWallet): string[] {
-  const meeting = l.meetingPoint?.trim() || site.meetingPoint;
-  const maps = l.mapUrl || site.meetingPointMapHref;
+  const meeting = meetingLabel(l);
+  const maps = meetingMapHref(l);
   const boarding = new Date(Date.parse(l.startsAt) - BOARDING_MINUTES * 60_000).toISOString();
   return [
     `${l.title} · ${formatDateLong(l.startsAt)}`,

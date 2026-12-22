@@ -2,6 +2,8 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button";
 import { TourCard } from "@/components/tours/tour-card";
 import { createT } from "@/lib/i18n/translate";
+import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import { MeetingPlace } from "@/components/tours/meeting-place";
 import type { Locale } from "@/lib/i18n/config";
 import type { Landing } from "@/lib/landings/queries";
 import type { TourSummary } from "@/lib/tours/types";
@@ -68,7 +70,9 @@ export function DefaultLanding({
         <ul className="grid content-start gap-4 text-primary">
           <li>
             <p className="font-semibold">{t("Punto de encuentro")}</p>
-            <p className="text-tertiary">{meetingPoint}</p>
+            <p className="text-tertiary">
+              {isCatalunyaPoint(meetingPoint) ? <MeetingPlace t={t} /> : meetingPoint}
+            </p>
           </li>
           <li>
             <p className="font-semibold">{t("Ticket por email")}</p>

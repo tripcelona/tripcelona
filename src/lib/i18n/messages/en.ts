@@ -289,7 +289,6 @@ export const en: Dictionary = {
   Dificultad: "Difficulty",
   "Salida desde": "Departing from",
   "Salida desde {place}": "Departure from {place}",
-  "Barcelona, al lado de Plaça de Catalunya": "Barcelona, next to Plaça de Catalunya",
   "al lado de Plaça de Catalunya": "next to Plaça de Catalunya",
   "Confirmación por email": "Confirmation by email",
   "Distinción Tripadvisor.": "Tripadvisor award.",

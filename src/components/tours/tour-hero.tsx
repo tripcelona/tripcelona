@@ -22,7 +22,8 @@ import {
   formatTime,
 } from "@/lib/tours/format";
 import { site } from "@/lib/site";
-import { MEETING_PIN_URL, PLACE_MARK, isAndorra, splitAtPlace } from "@/lib/tours/andorra-meeting";
+import { PLACE_MARK, isCatalunyaPoint, splitAtPlace } from "@/lib/tours/meeting-place";
+import { MeetingPlace } from "@/components/tours/meeting-place";
 import type { TourDetail } from "@/lib/tours/types";
 
 const lora = Lora({
@@ -79,13 +80,17 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
         ? `${formatTime(next.startsAt, locale)} – ${formatTime(next.endsAt, locale)} h`
         : t("Salida {time}", { time: formatTime(next.startsAt, locale) }),
     },
-    isAndorra(tour.slug)
-      ? { icon: MapPin, label: t("Salida: {place}", { place: "Barcelona" }), link: true }
+    isCatalunyaPoint(tour.meetingPoint)
+      ? {
+          icon: MapPin,
+          label: t("Salida: {place}", { place: "Barcelona" }),
+          link: true,
+        }
       : { icon: MapPin, label: t("Salida: {place}", { place: meetingShort }) },
     !next?.endsAt && minutes ? { icon: Timer, label: formatDuration(minutes) } : null,
     tour.difficulty ? { icon: Mountain, label: t(tour.difficulty) } : null,
   ].filter((f): f is { icon: typeof Clock; label: string; link?: boolean } => Boolean(f));
-  // Andorra: "Barcelona" stays plain; "al lado de Plaça de Catalunya" links to the pin.
+  // "Barcelona" stays plain; "al lado de Plaça de Catalunya" links to the pin.
   const [departBefore, departAfter] = splitAtPlace(t("Salida: {place}", { place: PLACE_MARK }));
 
   return (
@@ -200,29 +205,8 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
                 <Icon aria-hidden className="size-[16px] shrink-0 text-yellow sm:size-[18px]" />
                 {link ? (
                   <span>
-                    {departBefore}Barcelona{" "}
-                    <a
-                      href={MEETING_PIN_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/pin py-2"
-                    >
-                      {/* Dots only under the square's name; the whole phrase stays tappable. */}
-                      {t("al lado de Plaça de Catalunya")
-                        .split(/(Plaça de Catalunya)/)
-                        .map((part, i) =>
-                          part === "Plaça de Catalunya" ? (
-                            <span
-                              key={i}
-                              className="underline decoration-dotted underline-offset-4 group-hover/pin:decoration-solid"
-                            >
-                              {part}
-                            </span>
-                          ) : (
-                            part
-                          ),
-                        )}
-                    </a>
+                    {departBefore}
+                    <MeetingPlace t={t} />
                     {departAfter}
                   </span>
                 ) : (

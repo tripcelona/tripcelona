@@ -5,6 +5,8 @@ import { ContactForm } from "@/components/forms/contact-form";
 import { WhatsAppCta } from "@/components/tours/empty-state";
 import { getSiteSettings } from "@/lib/settings";
 import { site } from "@/lib/site";
+import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import { MeetingPlace } from "@/components/tours/meeting-place";
 import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
 import { isLocale } from "@/lib/i18n/config";
@@ -89,14 +91,20 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
           )}
           <div>
             <h2 className="text-display-sm">{t("Punto de salida")}</h2>
-            <a
-              href={site.meetingPointMapHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 block text-blue underline"
-            >
-              {s.meetingPoint}
-            </a>
+            {isCatalunyaPoint(s.meetingPoint) ? (
+              <p className="mt-1 text-blue">
+                <MeetingPlace t={t} />
+              </p>
+            ) : (
+              <a
+                href={site.meetingPointMapHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 block text-blue underline"
+              >
+                {s.meetingPoint}
+              </a>
+            )}
           </div>
           <p>
             <Link href="/preguntas-frecuentes" className="text-blue underline">
