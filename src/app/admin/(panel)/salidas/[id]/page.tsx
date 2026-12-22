@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Lista de pasajeros" };
 
 /** Who is on a departure: paid bookings with phone and pickup notes, printable. */
 export default async function PassengerList({ params }: PageProps<"/admin/salidas/[id]">) {
-  await requireStaff("owner");
+  await requireStaff("reservas");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 

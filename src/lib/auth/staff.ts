@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { canAccess, normaliseAccess, type Area } from "./access";
 
 export type StaffRole = "owner" | "editor";
 export type Staff = {
@@ -10,7 +11,14 @@ export type Staff = {
   name: string | null;
   role: StaffRole;
   avatar: string | null;
+  /** Pages this member may open (ignored for owners, who open all). */
+  access: Area[];
+  /** Job picked in Equipo ("marketing", "atencion"...), for labels only. */
+  title: string | null;
 };
+
+/** "owner", "any" member, or one admin area such as "reservas". */
+export type StaffRequirement = StaffRole | "any" | Area;
 
 type StaffCheck =
   | { status: "ok"; staff: Staff }
@@ -23,7 +31,7 @@ type StaffCheck =
  * Server-side role check (US-24). Reads the user from the verified session,
  * the role from `profiles`, and requires the MFA level the user enrolled.
  */
-export async function checkStaff(required: StaffRole | "any" = "any"): Promise<StaffCheck> {
+export async function checkStaff(required: StaffRequirement = "any"): Promise<StaffCheck> {
   // Request-time only: keeps the auth client (which reads the clock) out of prerenders.
   await connection();
   const supabase = await createClient();
@@ -39,7 +47,7 @@ export async function checkStaff(required: StaffRole | "any" = "any"): Promise<S
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, full_name, avatar_url")
+    .select("role, full_name, avatar_url, admin_access, team_title")
     .eq("id", user.id)
     .maybeSingle();
   if (!profile?.role) return { status: "no_role" };
@@ -50,13 +58,18 @@ export async function checkStaff(required: StaffRole | "any" = "any"): Promise<S
     name: profile.full_name,
     avatar: profile.avatar_url ?? null,
     role: profile.role,
+    access: profile.role === "owner" ? [] : normaliseAccess(profile.admin_access),
+    title: profile.team_title ?? null,
   };
   if (required === "owner" && staff.role !== "owner") return { status: "forbidden", staff };
+  if (required !== "owner" && required !== "any" && required !== "editor") {
+    if (!canAccess(staff, required)) return { status: "forbidden", staff };
+  }
   return { status: "ok", staff };
 }
 
 /** For pages: redirects instead of rendering anything sensitive. */
-export async function requireStaff(required: StaffRole | "any" = "any"): Promise<Staff> {
+export async function requireStaff(required: StaffRequirement = "any"): Promise<Staff> {
   const check = await checkStaff(required);
   switch (check.status) {
     case "ok":
@@ -68,14 +81,14 @@ export async function requireStaff(required: StaffRole | "any" = "any"): Promise
     case "no_role":
       redirect("/admin/sin-acceso");
     case "forbidden":
-      redirect("/admin?aviso=solo-propietario");
+      redirect(required === "owner" ? "/admin?aviso=solo-propietario" : "/admin?aviso=sin-permiso");
   }
 }
 
 export class AdminAccessError extends Error {}
 
 /** For server actions: throws, so a forged POST never reaches the data. */
-export async function assertStaff(required: StaffRole | "any" = "any"): Promise<Staff> {
+export async function assertStaff(required: StaffRequirement = "any"): Promise<Staff> {
   const check = await checkStaff(required);
   if (check.status !== "ok") throw new AdminAccessError(`Admin access denied: ${check.status}`);
   return check.staff;

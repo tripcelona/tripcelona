@@ -709,28 +709,34 @@ export type Database = {
       };
       profiles: {
         Row: {
+          admin_access: string[] | null;
           avatar_url: string | null;
           created_at: string;
           full_name: string | null;
           id: string;
           role: Database["public"]["Enums"]["staff_role"] | null;
+          team_title: string | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          admin_access?: string[] | null;
           avatar_url?: string | null;
           created_at?: string;
           full_name?: string | null;
           id: string;
           role?: Database["public"]["Enums"]["staff_role"] | null;
+          team_title?: string | null;
           updated_at?: string;
         };
         Update: {
+          admin_access?: string[] | null;
           avatar_url?: string | null;
           created_at?: string;
           full_name?: string | null;
           id?: string;
           role?: Database["public"]["Enums"]["staff_role"] | null;
+          team_title?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -1291,6 +1297,18 @@ export type Database = {
           id: string;
           last_sign_in_at: string;
           role: Database["public"]["Enums"]["staff_role"];
+        }[];
+      };
+      team_members: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          admin_access: string[];
+          email: string;
+          full_name: string;
+          id: string;
+          last_sign_in_at: string;
+          role: Database["public"]["Enums"]["staff_role"];
+          team_title: string;
         }[];
       };
     };

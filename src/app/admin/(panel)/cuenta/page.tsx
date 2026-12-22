@@ -4,6 +4,7 @@ import { SettingsRow, SettingsTabs } from "@/components/admin/settings";
 import { PageTitle, SectionHeader } from "@/components/admin/ui";
 import { Flash } from "@/components/admin/flash";
 import { ProfileForm } from "@/components/admin/profile-form";
+import { teamRoleLabel } from "@/lib/auth/access";
 import { saveProfile } from "@/lib/admin/profile-actions";
 import { staffInitials } from "@/lib/admin/initials";
 import { requireStaff } from "@/lib/auth/staff";
@@ -24,6 +25,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/admin/cu
           name={staff.name ?? ""}
           email={staff.email}
           role={staff.role}
+          roleLabel={teamRoleLabel(staff.role, staff.title)}
           avatar={staff.avatar}
           initials={staffInitials(staff)}
           save={saveProfile}

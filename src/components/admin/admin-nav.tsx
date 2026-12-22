@@ -63,9 +63,10 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { signOut } from "@/lib/admin/auth-actions";
+import { areaForPath, canAccess, teamRoleLabel, type Area } from "@/lib/auth/access";
 import { AdminLanguageSwitch } from "./admin-language";
 
-type Page = { href: string; label: string; ownerOnly?: boolean };
+type Page = { href: string; label: string };
 type Section = { label: string; icon: LucideIcon; href?: string; pages?: Page[] };
 
 /** Every admin page, grouped by what the team does with it. */
@@ -74,16 +75,16 @@ const NAV: Section[] = [
   {
     label: "Dirección",
     icon: GaugeIcon,
-    pages: [{ href: "/admin/ceo", label: "Tablero CEO", ownerOnly: true }],
+    pages: [{ href: "/admin/ceo", label: "Tablero CEO" }],
   },
   {
     label: "Ventas",
     icon: TicketIcon,
     pages: [
       { href: "/admin/excursiones", label: "Excursiones" },
-      { href: "/admin/reservas", label: "Reservas", ownerOnly: true },
-      { href: "/admin/solicitudes", label: "Solicitudes", ownerOnly: true },
-      { href: "/admin/analitica", label: "Analítica", ownerOnly: true },
+      { href: "/admin/reservas", label: "Reservas" },
+      { href: "/admin/solicitudes", label: "Solicitudes" },
+      { href: "/admin/analitica", label: "Analítica" },
     ],
   },
   {
@@ -112,18 +113,18 @@ const NAV: Section[] = [
     label: "Operaciones",
     icon: WalletIcon,
     pages: [
-      { href: "/admin/pagos", label: "Pagos", ownerOnly: true },
-      { href: "/admin/actividad", label: "Actividad", ownerOnly: true },
-      { href: "/admin/redirecciones", label: "Redirecciones", ownerOnly: true },
-      { href: "/admin/avisos", label: "Avisos", ownerOnly: true },
+      { href: "/admin/pagos", label: "Pagos" },
+      { href: "/admin/actividad", label: "Actividad" },
+      { href: "/admin/redirecciones", label: "Redirecciones" },
+      { href: "/admin/avisos", label: "Avisos" },
     ],
   },
   {
     label: "Configuración",
     icon: Settings2Icon,
     pages: [
-      { href: "/admin/equipo", label: "Equipo", ownerOnly: true },
-      { href: "/admin/ajustes", label: "Ajustes", ownerOnly: true },
+      { href: "/admin/equipo", label: "Equipo" },
+      { href: "/admin/ajustes", label: "Ajustes" },
       { href: "/admin/cuenta", label: "Mi cuenta" },
     ],
   },
@@ -143,12 +144,22 @@ type Staff = {
   email: string;
   name: string | null;
   avatar: string | null;
+  access: Area[];
+  title: string | null;
 };
 
-function visibleNav(role: Staff["role"]) {
+/** May this member open this admin path? Same rule the server applies. */
+function canOpen(staff: Staff, href: string) {
+  const area = areaForPath(href);
+  if (area === null) return true;
+  if (area === "owner") return staff.role === "owner";
+  return canAccess(staff, area);
+}
+
+function visibleNav(staff: Staff) {
   return NAV.map((s) => ({
     ...s,
-    pages: s.pages?.filter((p) => role === "owner" || !p.ownerOnly),
+    pages: s.pages?.filter((p) => canOpen(staff, p.href)),
   })).filter((s) => s.href || s.pages?.length);
 }
 
@@ -328,7 +339,7 @@ function NavUser({ staff }: { staff: Staff }) {
   const { isMobile } = useSidebar();
   const [pending, startTransition] = useTransition();
   const name = staff.name?.trim() || staff.email.split("@")[0];
-  const role = staff.role === "owner" ? "Propietario" : "Editor";
+  const role = teamRoleLabel(staff.role, staff.title);
   const card = (
     <>
       <Avatar className="size-8 rounded-lg">
@@ -411,7 +422,7 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
           <li className="truncate font-medium">{page ?? section}</li>
         </ol>
       </nav>
-      {staff.role === "owner" && (
+      {canOpen(staff, "/admin/reservas") && (
         <form
           action="/admin/reservas"
           role="search"
@@ -435,14 +446,14 @@ function TopBar({ nav, staff }: { nav: Section[]; staff: Staff }) {
         </form>
       )}
       <div className="ml-auto flex items-center gap-1.5">
-        {staff.role === "owner" && (
+        {canOpen(staff, "/admin/avisos") && (
           <Link href="/admin/avisos" className={iconLink} aria-label="Avisos" title="Avisos">
             <BellIcon aria-hidden className="size-4" />
           </Link>
         )}
         <Link
           href="/admin/actividad"
-          className={cn(iconLink, staff.role !== "owner" && "hidden")}
+          className={cn(iconLink, !canOpen(staff, "/admin/actividad") && "hidden")}
           aria-label="Actividad"
           title="Actividad"
         >
@@ -492,7 +503,7 @@ export function AdminShell({
   defaultOpen: boolean;
   children: ReactNode;
 }) {
-  const nav = visibleNav(staff.role);
+  const nav = visibleNav(staff);
   return (
     <AdminRouter>
       <SidebarProvider defaultOpen={defaultOpen}>

@@ -29,7 +29,7 @@ const TAB_LABEL: Record<Status, string> = {
 };
 
 export default async function ToursAdmin({ searchParams }: PageProps<"/admin/excursiones">) {
-  await requireStaff();
+  await requireStaff("excursiones");
   const { error, estado } = await searchParams;
   const tab = STATUSES.includes(estado as Status) ? (estado as Status) : null;
   const db = await createClient();

@@ -5,7 +5,7 @@ const STATUSES = ["pending", "paid", "cancelled", "refunded"] as const;
 
 /** CSV of bookings, with the same status filter as the bookings list. */
 export async function GET(request: Request) {
-  const denied = await ownerOnly();
+  const denied = await ownerOnly("reservas");
   if (denied) return denied;
   const estado = new URL(request.url).searchParams.get("estado") ?? "";
 

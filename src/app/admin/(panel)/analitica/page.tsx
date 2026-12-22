@@ -32,7 +32,7 @@ const pct = (a: number, b: number) => (b > 0 ? Math.round(((a - b) / b) * 100) :
 
 /** Analytics (Preline "Analytics Dashboard" layout): KPIs, then one tab per question. */
 export default async function Analytics({ searchParams }: PageProps<"/admin/analitica">) {
-  await requireStaff("owner");
+  await requireStaff("analitica");
   const sp = await searchParams;
   const view: View =
     typeof sp.vista === "string" && sp.vista in VIEWS ? (sp.vista as View) : "ventas";

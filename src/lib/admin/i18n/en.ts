@@ -1722,4 +1722,74 @@ export const adminEn: Record<string, string> = {
   "Otros buscadores": "Other search engines",
   "Anuncios = enlaces de anuncio (utm_medium=paid) o clic de Google Ads / TikTok Ads. El fbclid solo no cuenta como anuncio: Meta lo pone también en las publicaciones normales. Directo = sin origen (escribió la web, WhatsApp, o la app no dice de dónde viene).":
     "Ads = ad links (utm_medium=paid) or a Google Ads / TikTok Ads click. An fbclid alone does not count as an ad: Meta also adds it to normal posts. Direct = no source (typed the address, WhatsApp, or the app does not say where it came from).",
+  // Team roles and tab access (Equipo).
+  Editar: "Edit",
+  "No puedes cambiar tu propio rol. Otro propietario puede hacerlo.":
+    "You can't change your own role. Another owner can.",
+  Pestaña: "Tab",
+  "Pestañas que puede abrir": "Tabs they can open",
+  todas: "all",
+  "{n} de {n}": "{n} of {n}",
+  "Panel y Mi cuenta": "Dashboard and My account",
+  Siempre: "Always",
+  "Solo propietario": "Owner only",
+  "Pagos y claves": "Payments and keys",
+  "Todo, incluidos pagos, claves, Tablero CEO y equipo.":
+    "Everything, including payments, keys, CEO board and team.",
+  "Ya no puede entrar en el panel.": "Can no longer sign in to the admin.",
+  "Enviar invitación": "Send invite",
+  "Cada persona ve solo las pestañas de su rol. Cambia el rol o marca pestañas sueltas.":
+    "Each person only sees their role's tabs. Change the role or tick single tabs.",
+  "Quién ve qué": "Who sees what",
+  "Resumen de las pestañas de cada persona. Pagos, claves, Tablero CEO, Equipo y Empresa son solo del propietario.":
+    "Tabs per person. Payments, keys, CEO board, Team and Company are owner only.",
+  "Recibe un email para crear su contraseña. Entra en /admin y solo ve sus pestañas.":
+    "They get an email to set a password, then sign in at /admin and only see their tabs.",
+  "todas las pestañas": "all tabs",
+  "{n} pestañas": "{n} tabs",
+  "aún no ha entrado": "not signed in yet",
+  "último acceso {n}": "last sign-in {n}",
+  "(tú)": "(you)",
+  "Marketing / anuncios": "Marketing / ads",
+  "Píxeles, landings, analítica de ventas y textos que venden.":
+    "Pixels, landings, sales analytics and selling copy.",
+  "Atención al cliente": "Customer service",
+  "Reservas, pasajeros, billetes y mensajes de clientes.":
+    "Bookings, passengers, tickets and customer messages.",
+  "Operaciones / salidas": "Operations / departures",
+  "Fechas, plazas, precios, listas de pasajeros y avisos.":
+    "Dates, seats, prices, passenger lists and alerts.",
+  "Contenido / redactor": "Content / writer",
+  "Textos de excursiones, blog, páginas, fotos y traducciones.":
+    "Trip texts, blog, pages, photos and translations.",
+  Personalizado: "Custom",
+  "Tú eliges cada pestaña.": "You pick each tab.",
+  "Textos, fotos, itinerario y FAQ": "Texts, photos, itinerary and FAQ",
+  "Fechas, plazas y precios": "Dates, seats and prices",
+  "Crear, cambiar o cancelar salidas": "Create, change or cancel departures",
+  "Reservas y pasajeros": "Bookings and passengers",
+  "Datos de clientes, billetes, check-in": "Customer data, tickets, check-in",
+  "Solicitudes y mensajes": "Requests and messages",
+  "Grupos y formulario de contacto": "Groups and contact form",
+  "Ventas, origen y conversión": "Sales, source and conversion",
+  "Píxeles, Google, TikTok, UTM": "Pixels, Google, TikTok, UTM",
+  "Páginas de anuncios": "Ad landing pages",
+  "Enlaces del menú y del pie": "Menu and footer links",
+  Artículos: "Articles",
+  "Sobre nosotros, legales...": "About us, legal...",
+  "FAQ general": "General FAQ",
+  "Reseñas de clientes": "Customer reviews",
+  "Fotos y vídeos": "Photos and videos",
+  "Inglés, francés, catalán, italiano": "English, French, Catalan, Italian",
+  "Quién cambió qué": "Who changed what",
+  "Enlaces antiguos": "Old links",
+  "Reglas de alertas por email": "Email alert rules",
+  "No tienes acceso a cambiar fechas, plazas y precios.":
+    "You don't have access to change dates, seats and prices.",
+  "No tienes acceso a esa sección. Pide al propietario que te la active en Equipo.":
+    "You don't have access to that section. Ask the owner to turn it on in Team.",
+  "Elige un rol.": "Pick a role.",
+  "Marca al menos una pestaña.": "Tick at least one tab.",
+  "Marca al menos una pestaña, o elige «Quitar acceso».":
+    "Tick at least one tab, or pick “Remove access”.",
 };

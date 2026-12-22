@@ -18,6 +18,7 @@ const MESSAGES: Record<string, string> = {
   invitado: "Invitación enviada.",
   rol: "Rol actualizado.",
   "solo-propietario": "Esa sección es solo para el propietario.",
+  "sin-permiso": "No tienes acceso a esa sección. Pide al propietario que te la active en Equipo.",
   publicado: "Publicado. La web pública ya muestra la nueva versión.",
   borrador: "Borrador guardado. No se ve en la web hasta que lo publiques.",
   archivado: "Archivado. Ya no se ve en la web.",
@@ -49,6 +50,13 @@ export function Flash({ ok, error }: { ok?: string | string[]; error?: string | 
     return (
       <Alert tone="error" title="No se ha podido guardar" className="mb-6">
         {err}
+      </Alert>
+    );
+  // Bounced off a page this person can't open: a warning, not a "done" toast.
+  if (okKey === "sin-permiso" || okKey === "solo-propietario")
+    return (
+      <Alert tone="warning" title="Sin acceso" className="mb-6">
+        {MESSAGES[okKey]}
       </Alert>
     );
   if (okKey && MESSAGES[okKey]) return <Toast key={okKey} message={MESSAGES[okKey]} />;

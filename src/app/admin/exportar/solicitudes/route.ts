@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 /** CSV of quote requests (?tipo=presupuestos) or contact messages (?tipo=mensajes). */
 export async function GET(request: Request) {
-  const denied = await ownerOnly();
+  const denied = await ownerOnly("solicitudes");
   if (denied) return denied;
   const tipo = new URL(request.url).searchParams.get("tipo");
   const db = await createClient();

@@ -322,7 +322,11 @@ export function LinkTabs({
 const AVATAR_COLORS = ["#171717", "#1e40af", "#404040", "#1d4ed8", "#262626", "#2563eb", "#525252"];
 
 export function InitialsAvatar({ name }: { name: string }) {
-  const parts = name.trim().split(/\s+/);
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .map((p) => p.replace(/^[^\p{L}\p{N}]+/u, ""))
+    .filter(Boolean);
   const ini = ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
   const hue = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % AVATAR_COLORS.length;
   return (

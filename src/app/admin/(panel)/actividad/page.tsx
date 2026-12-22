@@ -32,7 +32,7 @@ const ENTITY_LABELS: Record<string, string> = {
 
 /** Who changed what and when: the append-only audit trail (FR-82). */
 export default async function Activity({ searchParams }: PageProps<"/admin/actividad">) {
-  await requireStaff("owner");
+  await requireStaff("actividad");
   const sp = await searchParams;
   const entity = typeof sp.seccion === "string" ? sp.seccion : "";
   const db = await createClient();
@@ -43,7 +43,7 @@ export default async function Activity({ searchParams }: PageProps<"/admin/activ
     .order("created_at", { ascending: false })
     .limit(200);
   if (entity) query = query.eq("entity", entity);
-  const [{ data: rows }, { data: members }] = await Promise.all([query, db.rpc("staff_members")]);
+  const [{ data: rows }, { data: members }] = await Promise.all([query, db.rpc("team_members")]);
   const who = new Map((members ?? []).map((m) => [m.id, m.email]));
 
   return (

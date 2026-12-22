@@ -21,7 +21,7 @@ const KINDS: EmailKind[] = [
 ];
 
 export async function resendBookingEmail(bookingId: string, form: FormData) {
-  const staff = await assertStaff("owner");
+  const staff = await assertStaff("reservas");
   const back = `/admin/reservas/${bookingId}`;
   const kind = String(form.get("kind") ?? "confirmation") as EmailKind;
   if (!KINDS.includes(kind)) backWith(back, { error: "Tipo de email no válido." });
@@ -43,7 +43,7 @@ export async function resendBookingEmail(bookingId: string, form: FormData) {
 }
 
 export async function refundBookingAction(bookingId: string, form: FormData) {
-  const staff = await assertStaff("owner");
+  const staff = await assertStaff("reservas");
   const back = `/admin/reservas/${bookingId}`;
   if (form.get("confirm") !== "on")
     backWith(back, { error: "Marca la casilla para confirmar el reembolso." });
@@ -68,7 +68,7 @@ export async function refundBookingAction(bookingId: string, form: FormData) {
 }
 
 export async function cancelPendingBooking(bookingId: string) {
-  const staff = await assertStaff("owner");
+  const staff = await assertStaff("reservas");
   const back = `/admin/reservas/${bookingId}`;
   const db = createAdminClient();
   const { data: booking } = await db.from("bookings").select("status").eq("id", bookingId).single();
@@ -103,7 +103,7 @@ const manualSchema = z.object({
  * Pending: the customer gets the normal payment link instead.
  */
 export async function createManualBooking(form: FormData) {
-  const staff = await assertStaff("owner");
+  const staff = await assertStaff("reservas");
   const parsed = manualSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success)
     backWith("/admin/reservas/nueva", {
@@ -164,7 +164,7 @@ export async function createManualBooking(form: FormData) {
  * emails behave the same.
  */
 export async function markTransferReceived(bookingId: string) {
-  const staff = await assertStaff("owner");
+  const staff = await assertStaff("reservas");
   const db = createAdminClient();
   const { data: booking } = await db
     .from("bookings")
