@@ -47,6 +47,8 @@ export function TripRoute({
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const programme = stops.length > 0 ? stops : [{ title: fallback, timeLabel: null, body: null }];
+  // Only the first stop naming the square is the departure; a later one is the arrival.
+  const departureIndex = meetingLink ? programme.findIndex((s) => s.title.includes(SQUARE)) : -1;
   const total = programme.length;
   const collapsible = total > COLLAPSE_AFTER;
   const shown = collapsible && !open ? programme.slice(0, COLLAPSED_COUNT) : programme;
@@ -213,7 +215,7 @@ export function TripRoute({
                       </p>
                     )}
                     <h3 className="text-base font-semibold tracking-tight text-primary md:text-lg">
-                      {meetingLink && row.stop.title.includes(SQUARE) ? (
+                      {row.index === departureIndex ? (
                         <>
                           {departBefore}
                           <MeetingPlace t={t} />
