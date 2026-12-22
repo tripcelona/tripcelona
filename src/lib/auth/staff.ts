@@ -81,9 +81,7 @@ export async function requireStaff(required: StaffRequirement = "any"): Promise<
     case "no_role":
       redirect("/admin/sin-acceso");
     case "forbidden":
-      redirect(
-        required === "owner" ? "/admin?aviso=solo-propietario" : "/admin?aviso=sin-permiso",
-      );
+      redirect(required === "owner" ? "/admin?aviso=solo-propietario" : "/admin?aviso=sin-permiso");
   }
 }
 
