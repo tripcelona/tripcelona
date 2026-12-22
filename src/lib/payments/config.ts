@@ -113,36 +113,31 @@ export type CardProvider = "redsys" | "paycomet" | "stripe";
 export type PaymentProvider = CardProvider | "paypal" | "transfer";
 
 /**
- * Which gateway takes new card payments. The payment provider setting picks it (default
- * redsys, so nothing changes until it is set to "paycomet" or "stripe"); null when the
- * chosen one is not configured. Refunds always go to the gateway that took
- * the payment, whatever this says.
+ * The first card gateway offered to the customer (see cardProviders); null when
+ * none is configured. Refunds always go to the gateway that took the payment.
  */
 export async function activeProvider(env?: PaymentEnv): Promise<CardProvider | null> {
   const e = env ?? (await paymentEnv());
-  if (e.PAYMENT_PROVIDER === "both") return (await cardProviders(e))[0] ?? null;
-  const wanted = ["paycomet", "stripe"].includes(e.PAYMENT_PROVIDER ?? "")
-    ? e.PAYMENT_PROVIDER
-    : "redsys";
-  if (wanted === "stripe") return (await stripeConfig(e)) ? "stripe" : null;
-  if (wanted === "paycomet") return (await paycometConfig(e)) ? "paycomet" : null;
-  return (await redsysConfig(e)) ? "redsys" : null;
+  return (await cardProviders(e))[0] ?? null;
 }
 
 /**
- * Card gateways the customer may pick from. With PAYMENT_PROVIDER=both that is
- * every configured one of Stripe and PAYCOMET (Stripe first); otherwise just
- * the single active gateway.
+ * Card gateways the customer may pick from. Redsys and Stripe are both offered
+ * whenever their keys are saved (owner, 2026-12-22: "Stripe next to Redsys"),
+ * Redsys first. PAYCOMET is only offered when PAYMENT_PROVIDER picks it
+ * ("paycomet" or "both"). With PAYMENT_PROVIDER=stripe, Stripe comes first.
  */
-async function cardProviders(e: PaymentEnv): Promise<CardProvider[]> {
-  if (e.PAYMENT_PROVIDER === "both") {
-    const list: CardProvider[] = [];
-    if (await stripeConfig(e)) list.push("stripe");
-    if (await paycometConfig(e)) list.push("paycomet");
-    return list;
-  }
-  const one = await activeProvider(e);
-  return one ? [one] : [];
+export async function cardProviders(e: PaymentEnv): Promise<CardProvider[]> {
+  const setting = e.PAYMENT_PROVIDER ?? "";
+  const list: CardProvider[] = [];
+  const redsys = !!(await redsysConfig(e));
+  const stripe = !!(await stripeConfig(e));
+  if (setting === "stripe" && stripe) list.push("stripe");
+  if (redsys) list.push("redsys");
+  if (stripe && !list.includes("stripe")) list.push("stripe");
+  if ((setting === "paycomet" || setting === "both") && (await paycometConfig(e)))
+    list.push("paycomet");
+  return list;
 }
 
 /** Every way the customer may pay: the card gateway(s), then PayPal and bank transfer when configured. */
@@ -156,13 +151,12 @@ export async function availableProviders(env?: PaymentEnv): Promise<PaymentProvi
 
 /**
  * Stripe as the second chance after a refused card (owner, 2026-12-18): true
- * when Stripe keys are saved but Stripe is not already one of the normal ways
- * to pay. The failed-payment email and page then offer "Pagar con Stripe".
+ * when Stripe keys are saved. The failed-payment email and page then offer
+ * "Pagar con Stripe".
  */
 export async function stripeBackupAvailable(env?: PaymentEnv): Promise<boolean> {
   const e = env ?? (await paymentEnv());
-  if (!(await stripeConfig(e))) return false;
-  return !(await availableProviders(e)).includes("stripe");
+  return !!(await stripeConfig(e));
 }
 
 /** The ways to pay on the pay step; Stripe is added as the backup when asked for. */
@@ -172,7 +166,8 @@ export async function payStepProviders(
 ): Promise<PaymentProvider[]> {
   const e = env ?? (await paymentEnv());
   const list = await availableProviders(e);
-  if (withStripeBackup && (await stripeBackupAvailable(e))) list.push("stripe");
+  if (withStripeBackup && !list.includes("stripe") && (await stripeBackupAvailable(e)))
+    list.push("stripe");
   return list;
 }
 
@@ -201,6 +196,14 @@ export const paymentUrls = (bookingId: string, locale: Locale = "es") => ({
   okUrl: `${siteUrl()}${localizePath("/reservar/confirmada", locale)}?id=${bookingId}`,
   koUrl: `${siteUrl()}${localizePath("/reservar/pendiente", locale)}?id=${bookingId}&pago=error`,
 });
+
+/**
+ * Where Stripe sends the buyer back after paying: we read the Checkout Session
+ * there and confirm at once, so the booking never waits on the webhook alone.
+ * Stripe fills in {CHECKOUT_SESSION_ID} itself, so the braces stay literal.
+ */
+export const stripeReturnUrl = (bookingId: string, locale: Locale = "es") =>
+  `${siteUrl()}/api/pagos/stripe/retorno?id=${bookingId}&locale=${locale}&session_id={CHECKOUT_SESSION_ID}`;
 
 /** Where PayPal sends the buyer back after approving: we capture there. */
 export const paypalReturnUrl = (bookingId: string, locale: Locale = "es") =>
