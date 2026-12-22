@@ -297,6 +297,7 @@ export const it: Dictionary = {
   "Salida desde": "Partenza da",
   "Salida desde {place}": "Partenza da {place}",
   "Barcelona, al lado de Plaça de Catalunya": "Barcelona, accanto a Plaça de Catalunya",
+  "al lado de Plaça de Catalunya": "accanto a Plaça de Catalunya",
   "Confirmación por email": "Conferma via email",
   "Distinción Tripadvisor.": "Riconoscimento Tripadvisor.",
   "Todas las fechas publicadas están completas.": "Tutte le date pubblicate sono esaurite.",
