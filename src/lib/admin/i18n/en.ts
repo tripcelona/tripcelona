@@ -1109,7 +1109,8 @@ export const adminEn: Record<string, string> = {
   "Stripe primero (y Redsys)": "Stripe first (and Redsys)",
   "Redsys, Stripe y PAYCOMET (Banco Sabadell)": "Redsys, Stripe and PAYCOMET (Banco Sabadell)",
   "Redsys primero (y Stripe)": "Redsys first (and Stripe)",
-  "Redsys y Stripe se ofrecen las dos cuando tienen sus claves guardadas (Redsys primero). Elige Stripe para ponerla primero, o PAYCOMET para añadirla.": "Redsys and Stripe are both offered when their keys are saved (Redsys first). Pick Stripe to put it first, or PAYCOMET to add it.",
+  "Redsys y Stripe se ofrecen las dos cuando tienen sus claves guardadas (Redsys primero). Elige Stripe para ponerla primero, o PAYCOMET para añadirla.":
+    "Redsys and Stripe are both offered when their keys are saved (Redsys first). Pick Stripe to put it first, or PAYCOMET to add it.",
   "Sube la primera foto con el formulario de arriba o cambia el filtro.":
     "Upload the first photo with the form above or change the filter.",
   "Sube una foto o elige una de Medios.": "Upload a photo or pick one from Media.",
