@@ -63,7 +63,7 @@ export function checkEnv(env: Record<string, string | undefined>, target: EnvTar
     if (!get(name)) error(name, "missing");
   }
 
-  // The card gateway: Redsys unless PAYMENT_PROVIDER=paycomet or stripe.
+  // The main card gateway: Redsys unless PAYMENT_PROVIDER=paycomet or stripe (Stripe is also offered next to Redsys when its keys exist).
   const provider = get("PAYMENT_PROVIDER") || "redsys";
   if (!["redsys", "paycomet", "stripe", "both"].includes(provider)) {
     error("PAYMENT_PROVIDER", "must be 'redsys', 'paycomet', 'stripe' or 'both'");
