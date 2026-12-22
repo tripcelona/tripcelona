@@ -38,6 +38,12 @@ const PROBES: { file: string; what: string; table: string; column: string }[] = 
     table: "bookings",
     column: "passengers_completed_at",
   },
+  {
+    file: "20261222000100_team_access.sql",
+    what: "roles del equipo y pestañas por persona",
+    table: "profiles",
+    column: "admin_access",
+  },
 ];
 
 export type PendingMigration = { file: string; what: string };

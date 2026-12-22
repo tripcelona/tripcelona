@@ -1,5 +1,5 @@
 import "server-only";
-import { checkStaff } from "@/lib/auth/staff";
+import { checkStaff, type StaffRequirement } from "@/lib/auth/staff";
 
 /** Spreadsheet programs run cells that start with these characters as formulas. */
 const FORMULA_START = /^[=+\-@\t\r]/;
@@ -27,9 +27,9 @@ export function csvResponse(filename: string, body: string): Response {
   });
 }
 
-/** Owner-only guard for download routes: a plain status, never a redirect to HTML. */
-export async function ownerOnly(): Promise<Response | null> {
-  const check = await checkStaff("owner");
+/** Guard for download routes: a plain status, never a redirect to HTML. */
+export async function ownerOnly(required: StaffRequirement = "owner"): Promise<Response | null> {
+  const check = await checkStaff(required);
   if (check.status === "ok") return null;
   return new Response(check.status === "forbidden" ? "Forbidden" : "Unauthorized", {
     status: check.status === "forbidden" ? 403 : 401,

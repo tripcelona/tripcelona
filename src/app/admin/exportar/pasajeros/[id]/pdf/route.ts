@@ -8,7 +8,7 @@ export async function GET(
   _request: Request,
   ctx: RouteContext<"/admin/exportar/pasajeros/[id]/pdf">,
 ) {
-  const denied = await ownerOnly();
+  const denied = await ownerOnly("reservas");
   if (denied) return denied;
   const { id } = await ctx.params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("Not found", { status: 404 });

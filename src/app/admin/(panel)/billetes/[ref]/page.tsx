@@ -30,7 +30,7 @@ export default async function Checkin({
   params,
   searchParams,
 }: PageProps<"/admin/billetes/[ref]">) {
-  await requireStaff("any");
+  await requireStaff("reservas");
   const ref = decodeURIComponent((await params).ref).toUpperCase();
   const { ok, error, p: seatParam } = await searchParams;
   // Per-passenger tickets (2026-12-22) carry ?p=N: the scanned passenger.

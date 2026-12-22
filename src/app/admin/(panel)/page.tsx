@@ -24,6 +24,7 @@ import { Alert } from "@/components/admin/alert";
 import { ButtonLink } from "@/components/admin/button";
 import { DeparturesCalendar, type CalendarDeparture } from "@/components/admin/departures-calendar";
 import { TourPerformance, type TourPerf } from "@/components/admin/tour-performance";
+import { canAccess } from "@/lib/auth/access";
 import { requireStaff } from "@/lib/auth/staff";
 import { firingRules, loadAlertData, loadAlertRules } from "@/lib/ops/alert-data";
 import { ruleSentence, type AlertEvaluation, type AlertRule } from "@/lib/ops/alert-rules";
@@ -40,7 +41,8 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const { aviso, mes } = await searchParams;
   const db = await createClient();
   const calendar = await loadCalendar(db, typeof mes === "string" ? mes : undefined);
-  const performance = staff.role === "owner" ? await loadPerformance(db) : null;
+  const seesSales = canAccess(staff, "reservas") || canAccess(staff, "analitica");
+  const performance = seesSales ? await loadPerformance(db) : null;
 
   const { data: departures } = await db
     .from("tour_departures")
@@ -68,7 +70,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     { taken: 0, total: 0 },
   );
   const sales =
-    staff.role === "owner"
+    seesSales
       ? (
           await db
             .from("bookings")
@@ -98,7 +100,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     : null;
 
   const bookings =
-    staff.role === "owner"
+    canAccess(staff, "reservas")
       ? (
           await db
             .from("bookings")
@@ -111,7 +113,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       : null;
 
   const inbox =
-    staff.role === "owner"
+    canAccess(staff, "solicitudes")
       ? await Promise.all([
           db.from("tour_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
           db
@@ -132,7 +134,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
 
   // Owner only: the "Avisos" rules that match something right now.
   const alerts =
-    staff.role === "owner"
+    canAccess(staff, "avisos")
       ? await (async () => {
           const admin = createAdminClient();
           const [rules, data] = await Promise.all([loadAlertRules(admin), loadAlertData(admin)]);
@@ -218,7 +220,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
           <ButtonLink href="/admin/excursiones" variant="secondary">
             Ver excursiones
           </ButtonLink>
-          {staff.role === "owner" && (
+          {canAccess(staff, "reservas") && (
             <ButtonLink href="/admin/reservas/nueva">
               <Plus aria-hidden />
               Nueva reserva manual
@@ -442,7 +444,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         departures={calendar.departures}
         year={calendar.year}
         month={calendar.month}
-        canSeePassengers={staff.role === "owner"}
+        canSeePassengers={canAccess(staff, "reservas")}
       />
       {performance && performance.length > 0 && <TourPerformance tours={performance} days={30} />}
       {!salesByDay && departures && departures.length > 0 && (

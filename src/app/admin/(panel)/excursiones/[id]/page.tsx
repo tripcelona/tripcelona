@@ -38,6 +38,7 @@ import {
   updateDeparture,
   updateTour,
 } from "@/lib/admin/tour-actions";
+import { canAccess } from "@/lib/auth/access";
 import { requireStaff } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { dateParts, formatDateShort, formatDuration, formatPrice } from "@/lib/tours/format";
@@ -65,7 +66,7 @@ export default async function TourEdit({
   params,
   searchParams,
 }: PageProps<"/admin/excursiones/[id]">) {
-  const staff = await requireStaff();
+  const staff = await requireStaff("excursiones");
   const { id } = await params;
   const { ok, error } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -106,7 +107,8 @@ export default async function TourEdit({
   const allMedia = await mediaOptions(60);
   const library = allMedia.filter((m) => !onTour.has(m.id));
 
-  const isOwner = staff.role === "owner";
+  // Dates, seats and prices: owner or a member with the "salidas" area.
+  const isOwner = canAccess(staff, "salidas");
   const now = new Date().toISOString();
   const upcoming = (departures ?? []).filter((d) => d.starts_at > now).reverse();
   const past = (departures ?? []).filter((d) => d.starts_at <= now).slice(0, 5);
@@ -611,7 +613,7 @@ export default async function TourEdit({
             description={
               isOwner
                 ? "Fechas, plazas y precio de cada salida."
-                : "Solo el propietario puede cambiar fechas, plazas y precios."
+                : "No tienes acceso a cambiar fechas, plazas y precios."
             }
           >
             {upcoming.length === 0 ? (

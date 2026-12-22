@@ -26,7 +26,7 @@ function needsConfirm(form: FormData, back: string) {
 }
 
 export async function anonymiseBookingAction(bookingId: string, form: FormData) {
-  const staff = await assertStaff("owner");
+  const staff = await assertStaff("reservas");
   const back = `/admin/reservas/${bookingId}`;
   needsConfirm(form, back);
   const db = createAdminClient();
@@ -75,7 +75,7 @@ export async function anonymiseBookingAction(bookingId: string, form: FormData) 
 }
 
 export async function anonymiseLeadAction(leadId: string, form: FormData) {
-  const staff = await assertStaff("owner");
+  const staff = await assertStaff("solicitudes");
   const back = `/admin/solicitudes/mensajes/${leadId}`;
   needsConfirm(form, back);
   const { error } = await createAdminClient()
@@ -92,7 +92,7 @@ export async function anonymiseLeadAction(leadId: string, form: FormData) {
 }
 
 export async function anonymiseRequestAction(requestId: string, form: FormData) {
-  const staff = await assertStaff("owner");
+  const staff = await assertStaff("solicitudes");
   const back = `/admin/solicitudes/${requestId}`;
   needsConfirm(form, back);
   const { error } = await createAdminClient()

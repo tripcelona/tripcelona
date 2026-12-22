@@ -14,7 +14,7 @@ import {
   parsePairs,
   parsePairsJson,
 } from "@/lib/site-content-shared";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { backWith } from "./redirect";
 
 const field = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -25,7 +25,9 @@ async function store(
   rows: { key: string; value: unknown }[],
   action: string,
 ) {
-  const db = await createClient();
+  // Service role: settings rows are owner-only in RLS, and the caller has
+  // already been checked for this page's area. Only the fixed keys below are written.
+  const db = createAdminClient();
   const { error } = await db
     .from("settings")
     .upsert(rows.map((r) => ({ ...r, is_public: true })) as never, { onConflict: "key" });
@@ -35,7 +37,7 @@ async function store(
 }
 
 async function restore(staffId: string, back: string, keys: string[], action: string) {
-  const db = await createClient();
+  const db = createAdminClient();
   const { error } = await db.from("settings").delete().in("key", keys);
   if (error) backWith(back, { error: `No se pudo restaurar: ${error.message}` });
   await audit(staffId, action, "settings", null, { keys });
@@ -46,7 +48,7 @@ async function restore(staffId: string, back: string, keys: string[], action: st
 const HOME = "/admin/inicio";
 
 export async function saveHomeContent(formData: FormData) {
-  const staff = await assertStaff("any");
+  const staff = await assertStaff("inicio");
   const heroTitle = field(formData, "heroTitle");
   const heroLead = field(formData, "heroLead");
   const whyTitle = field(formData, "whyTitle");
@@ -106,14 +108,14 @@ export async function saveHomeContent(formData: FormData) {
 }
 
 export async function resetHomeContent() {
-  const staff = await assertStaff("any");
+  const staff = await assertStaff("inicio");
   await restore(staff.id, HOME, [CONTENT_KEYS.home], "content.home.reset");
 }
 
 const NAV = "/admin/navegacion";
 
 export async function saveNavigation(formData: FormData) {
-  const staff = await assertStaff("any");
+  const staff = await assertStaff("navegacion");
   const nav = parseNav(field(formData, "nav"));
   if (!nav.ok) backWith(NAV, { error: nav.error });
   const footer = parseFooter(field(formData, "footer"));
@@ -131,6 +133,6 @@ export async function saveNavigation(formData: FormData) {
 }
 
 export async function resetNavigation() {
-  const staff = await assertStaff("any");
+  const staff = await assertStaff("navegacion");
   await restore(staff.id, NAV, [CONTENT_KEYS.nav, CONTENT_KEYS.footer], "content.nav.reset");
 }

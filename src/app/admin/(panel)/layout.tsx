@@ -31,6 +31,8 @@ async function Shell({ children }: { children: React.ReactNode }) {
         email: staff.email,
         name: staff.name ?? null,
         avatar: staff.avatar,
+        access: staff.access,
+        title: staff.title,
       }}
       defaultOpen={jar.get(SIDEBAR_COOKIE)?.value !== "false"}
     >

@@ -14,6 +14,8 @@ type Props = {
   name: string;
   email: string;
   role: "owner" | "editor";
+  /** "Propietario", "Marketing / anuncios"... */
+  roleLabel?: string;
   avatar: string | null;
   initials: string;
   save: (fd: FormData) => void | Promise<void>;
@@ -28,7 +30,7 @@ function SaveButton() {
   );
 }
 
-export function ProfileForm({ name, email, role, avatar, initials, save }: Props) {
+export function ProfileForm({ name, email, role, roleLabel, avatar, initials, save }: Props) {
   const { lang, setLang } = useAdminLang();
   const [preview, setPreview] = useState<string | null>(avatar);
   const [removed, setRemoved] = useState(false);
@@ -126,7 +128,7 @@ export function ProfileForm({ name, email, role, avatar, initials, save }: Props
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-secondary">Rol</span>
           <p className="flex h-11 items-center rounded-lg bg-secondary px-3.5 text-md text-tertiary ring-1 ring-secondary ring-inset">
-            {role === "owner" ? "Propietario" : "Editor"}
+            {roleLabel ?? (role === "owner" ? "Propietario" : "Editor")}
           </p>
         </div>
       </div>

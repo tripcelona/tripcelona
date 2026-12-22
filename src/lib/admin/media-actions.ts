@@ -13,7 +13,7 @@ const BACK = "/admin/medios";
 
 /** FR-87: upload, resized like the media pipeline (max 2000 px, WebP). */
 export async function uploadMedia(form: FormData) {
-  const staff = await assertStaff("any");
+  const staff = await assertStaff("medios");
   const db = await createClient();
   const stored = await storeImage(db, form.get("file"), form.get("alt"));
   if ("error" in stored) backWith(BACK, { error: stored.error });
@@ -22,7 +22,7 @@ export async function uploadMedia(form: FormData) {
 }
 
 export async function updateMediaAlt(id: string, form: FormData) {
-  const staff = await assertStaff("any");
+  const staff = await assertStaff("medios");
   const parsed = alt.safeParse(form.get("alt") ?? "");
   if (!parsed.success) backWith(BACK, { error: parsed.error.issues[0].message });
   const db = await createClient();

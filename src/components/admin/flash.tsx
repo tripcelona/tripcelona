@@ -18,6 +18,7 @@ const MESSAGES: Record<string, string> = {
   invitado: "Invitación enviada.",
   rol: "Rol actualizado.",
   "solo-propietario": "Esa sección es solo para el propietario.",
+  "sin-permiso": "No tienes acceso a esa sección. Pide al propietario que te la active en Equipo.",
   publicado: "Publicado. La web pública ya muestra la nueva versión.",
   borrador: "Borrador guardado. No se ve en la web hasta que lo publiques.",
   archivado: "Archivado. Ya no se ve en la web.",

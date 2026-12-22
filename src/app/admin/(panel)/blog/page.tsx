@@ -22,7 +22,7 @@ const TAB_LABEL: Record<Status, string> = {
 };
 
 export default async function BlogAdmin({ searchParams }: PageProps<"/admin/blog">) {
-  await requireStaff();
+  await requireStaff("blog");
   const { ok, error, estado } = await searchParams;
   const tab = STATUSES.includes(estado as Status) ? (estado as Status) : null;
   const db = await createClient();
