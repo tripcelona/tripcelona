@@ -843,4 +843,9 @@ export const ca: Dictionary = {
   "¿Organizas un team building?": "Organitzes un team building?",
   "Escríbenos por WhatsApp, cuéntanos qué quieres y nosotros nos encargamos del resto.":
     "Escriu-nos per WhatsApp, explica'ns què vols i nosaltres ens encarreguem de la resta.",
+  "Aquí tienes tus {n} tickets": "Aquí tens els teus {n} tiquets",
+  "Descargar todos los tickets (PDF)": "Descarregar tots els tiquets (PDF)",
+  "Descargar el ticket de {name} (PDF)": "Descarregar el tiquet de {name} (PDF)",
+  "QR personal: muéstralo al subir al bus. Llega {n} minutos antes.":
+    "QR personal: mostra'l en pujar a l'autobús. Arriba {n} minuts abans.",
 };

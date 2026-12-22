@@ -20,7 +20,7 @@ import {
 } from "pdf-lib";
 import QRCode from "qrcode";
 import type { TicketBundle, TicketLine } from "@/lib/booking/passengers";
-import { shownPassengers } from "./display";
+import { shownPassengers, ticketPages, type TicketPage } from "./display";
 import { site } from "@/lib/site";
 import { siteUrl } from "@/lib/seo/site-url";
 import { checkinUrl } from "./codes";
@@ -32,8 +32,9 @@ import { formatPrice, formatTime } from "@/lib/tours/format";
  * fade with the title and date, the boarding / departure / return times, a
  * tear line, then the stub with the check-in QR. A second card shows the
  * meeting point on a small drawn map with a clickable "Abrir en Google Maps"
- * button; a third lists the passengers, what to know and, when the keys
- * exist, the Apple / Google Wallet buttons. One A4 page per trip, pure pdf-lib.
+ * button; a third shows the passenger, what to know and, when the keys
+ * exist, the Apple / Google Wallet buttons. Since 2026-12-22 (owner): one A4
+ * page per PASSENGER, each with their own name and QR, pure pdf-lib.
  */
 
 const NAVY = rgb(0x04 / 255, 0x22 / 255, 0x4b / 255);
@@ -334,14 +335,17 @@ async function drawTicket(
   logo: Img | null,
   bundle: TicketBundle,
   line: TicketLine,
-  index: number,
+  seat: number,
+  counter: { n: number; total: number },
   wallet: PdfWallet,
 ) {
   const page = doc.addPage([W, H]);
   page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: PAGE_BG });
   const Y = (fromTop: number) => H - fromTop; // measure from the top of the page
   const passengers = shownPassengers(line, bundle.booking.customerName);
-  const holder = passengers[0]?.name ?? bundle.booking.customerName;
+  const me = passengers[seat] ?? { name: bundle.booking.customerName, documentId: null };
+  const holder = me.name;
+  const seats = Math.max(line.travellers, passengers.length, 1);
   const boarding = new Date(Date.parse(line.startsAt) - BOARDING_MINUTES * 60_000).toISOString();
   // Shared place text and pin (owner, 2026-12-22); the mini-map keeps its label.
   const meeting = meetingLabel(line);
@@ -352,7 +356,7 @@ async function drawTicket(
   const innerW = CW - PAD * 2;
 
   // ===== Card 1: photo header, times, tear line, QR stub =====
-  const PHOTO = passengers.length > 12 ? 140 : 168;
+  const PHOTO = 168;
   const TIMES = 78;
   const STUB = 146;
   const c1Top = M;
@@ -411,7 +415,7 @@ async function drawTicket(
       color: WHITE,
     });
   }
-  const pill = `E-TICKET${bundle.lines.length > 1 ? `  ${index + 1}/${bundle.lines.length}` : ""}`;
+  const pill = `E-TICKET${counter.total > 1 ? `  ${counter.n}/${counter.total}` : ""}`;
   const pw = fonts.bold.widthOfTextAtSize(pill, 9) + 20;
   page.drawSvgPath(boxPath(pw, 20, 10), { x: M + CW - PAD - pw, y: Y(c1Top + 20), color: YELLOW });
   page.drawText(pill, {
@@ -507,7 +511,7 @@ async function drawTicket(
     borderColor: LINE,
     borderWidth: 0.8,
   });
-  const qr = await QRCode.toBuffer(checkinUrl(line.reference), {
+  const qr = await QRCode.toBuffer(checkinUrl(line.reference, seat + 1), {
     type: "png",
     margin: 0,
     width: 360,
@@ -533,8 +537,8 @@ async function drawTicket(
   label(page, fonts, "Pasajero", sx, Y(qrTop + 50));
   const hn = fit(holder, fonts.bold, 12.5, sw * 0.68);
   page.drawText(hn.text, { x: sx, y: Y(qrTop + 66), size: hn.size, font: fonts.bold, color: INK });
-  label(page, fonts, "Viajeros", sx + sw * 0.72, Y(qrTop + 50));
-  page.drawText(String(line.travellers), {
+  label(page, fonts, "Billete", sx + sw * 0.72, Y(qrTop + 50));
+  page.drawText(`${seat + 1} de ${seats}`, {
     x: sx + sw * 0.72,
     y: Y(qrTop + 66),
     size: 12.5,
@@ -543,9 +547,9 @@ async function drawTicket(
   });
   label(page, fonts, "Email", sx, Y(qrTop + 86));
   const em = fit(bundle.booking.email, fonts.regular, 10.5, sw * 0.68);
-  // Price with "IVA incluido" (owner, 2026-12-18).
-  label(page, fonts, "Total", sx + sw * 0.72, Y(qrTop + 86));
-  page.drawText(pdfSafe(formatPrice(line.totalCents)), {
+  // Price with "IVA incluido" (owner, 2026-12-18): this passenger's share.
+  label(page, fonts, "Precio", sx + sw * 0.72, Y(qrTop + 86));
+  page.drawText(pdfSafe(formatPrice(Math.round(line.totalCents / seats))), {
     x: sx + sw * 0.72,
     y: Y(qrTop + 101),
     size: 11.5,
@@ -566,13 +570,16 @@ async function drawTicket(
     font: fonts.regular,
     color: INK,
   });
-  page.drawText(pdfSafe(`Muestra este QR al subir al bus · llega ${BOARDING_MINUTES} min antes`), {
-    x: sx,
-    y: Y(qrTop + qrSize + 2),
-    size: 8,
-    font: fonts.regular,
-    color: MUTED,
-  });
+  page.drawText(
+    pdfSafe(`QR personal: solo vale para este pasajero · llega ${BOARDING_MINUTES} min antes`),
+    {
+      x: sx,
+      y: Y(qrTop + qrSize + 2),
+      size: 8,
+      font: fonts.regular,
+      color: MUTED,
+    },
+  );
 
   // ===== Card 2: meeting point + Google Maps =====
   const GAP = 12;
@@ -608,43 +615,42 @@ async function drawTicket(
 
   // ===== Card 3: passengers, before you go, wallet =====
   const c3Top = c2Top + c2H + GAP;
-  const cols =
-    passengers.length > 15 ? 4 : passengers.length > 8 ? 3 : passengers.length > 4 ? 2 : 1;
-  const rowsN = Math.ceil(passengers.length / cols);
-  const rowH = rowsN > 6 ? 15 : 18;
   const tips = [
     `Llega al punto de encuentro ${BOARDING_MINUTES} minutos antes de la salida.`,
-    "Muestra el QR al guía o al conductor al subir.",
+    "Muestra este QR al guía o al conductor al subir: cada pasajero lleva el suyo.",
     "Lleva tu documento de identidad (DNI, NIE o pasaporte).",
     `¿Dudas o algún problema? WhatsApp ${site.phoneDisplay} (solo mensajes).`,
   ];
   const walletRow = wallet.apple || wallet.google;
-  const paxH = 30 + rowsN * rowH;
+  const paxH = 30 + 18 + 26;
   const tipsH = 26 + tips.length * 14;
   const c3H = 18 + paxH + tipsH + (walletRow ? 46 : 0) + 6;
   page.drawSvgPath(boxPath(CW, c3H), { x: M, y: Y(c3Top), color: WHITE });
   let y = c3Top + 26;
-  label(page, fonts, `Pasajeros (${passengers.length})`, left, Y(y));
-  const colW = innerW / cols;
-  passengers.forEach((p, i) => {
-    const c = Math.floor(i / rowsN);
-    const r = i % rowsN;
-    const x = left + c * colW;
-    const py = Y(y + 20 + r * rowH);
-    page.drawText(String(i + 1).padStart(2, "0"), {
-      x,
-      y: py,
-      size: 9,
-      font: fonts.bold,
-      color: MUTED,
-    });
-    const nm = fit(
-      p.documentId ? `${p.name}  ·  ${p.documentId}` : p.name,
-      fonts.bold,
-      10.5,
-      colW - 30,
-    );
-    page.drawText(nm.text, { x: x + 20, y: py, size: nm.size, font: fonts.bold, color: INK });
+  label(page, fonts, "Datos del pasajero", left, Y(y));
+  const half = innerW / 2;
+  const nm = fit(holder, fonts.bold, 15, half - 12);
+  page.drawText(nm.text, { x: left, y: Y(y + 22), size: nm.size, font: fonts.bold, color: INK });
+  label(page, fonts, "Documento", left + half, Y(y));
+  page.drawText(pdfSafe(me.documentId || "-"), {
+    x: left + half,
+    y: Y(y + 22),
+    size: 13,
+    font: fonts.bold,
+    color: INK,
+  });
+  const by = fit(
+    `Reserva ${line.reference} a nombre de ${bundle.booking.customerName} · ${seats} ${seats === 1 ? "viajero" : "viajeros"}`,
+    fonts.regular,
+    9.5,
+    innerW,
+  );
+  page.drawText(by.text, {
+    x: left,
+    y: Y(y + 40),
+    size: by.size,
+    font: fonts.regular,
+    color: MUTED,
   });
   y += paxH;
   page.drawLine({
@@ -708,10 +714,36 @@ async function drawTicket(
   );
 }
 
-/** One PDF with a ticket page per trip of the booking. */
+export { ticketPages, type TicketPage } from "./display";
+
+/** The name on a ticket page (for file names and lists). */
+export function ticketHolder(bundle: TicketBundle, p: TicketPage): string {
+  return (
+    shownPassengers(p.line, bundle.booking.customerName)[p.seat]?.name ??
+    bundle.booking.customerName
+  );
+}
+
+/** File name of one passenger's PDF, e.g. tripcelona-ticket-TC-2026-0001-2-ana-lopez.pdf. */
+export function ticketFileName(bundle: TicketBundle, p: TicketPage): string {
+  const slug = ticketHolder(bundle, p)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+  return `tripcelona-ticket-${p.line.reference}-${p.seat + 1}${slug ? `-${slug}` : ""}.pdf`;
+}
+
+/**
+ * The tickets of a booking as a PDF: one page per passenger of every trip, or
+ * only the pages given in `only` (one passenger's own PDF).
+ */
 export async function buildTicketPdf(
   bundle: TicketBundle,
   wallet: PdfWallet = { google: false, apple: false },
+  only?: TicketPage[],
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(`Tripcelona e-ticket ${bundle.booking.reference}`);
@@ -723,8 +755,10 @@ export async function buildTicketPdf(
   };
   const bytes = await logoBytes();
   const logo = bytes ? await doc.embedPng(bytes) : null;
-  for (const [i, line] of bundle.lines.entries()) {
-    await drawTicket(doc, fonts, logo, bundle, line, i, wallet);
+  const all = ticketPages(bundle);
+  for (const p of only ?? all) {
+    const n = all.findIndex((a) => a.line.bookingId === p.line.bookingId && a.seat === p.seat) + 1;
+    await drawTicket(doc, fonts, logo, bundle, p.line, p.seat, { n, total: all.length }, wallet);
   }
   return doc.save();
 }

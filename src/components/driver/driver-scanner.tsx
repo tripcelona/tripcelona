@@ -185,7 +185,10 @@ export function DriverScanner({ departureId, driverKey, initial, heading }: Prop
           <p className="text-2xl font-bold">{MESSAGES[result.status]}</p>
           {"name" in result ? (
             <p className="mt-1 text-lg">
-              {result.name} · {result.travellers} {result.travellers === 1 ? "persona" : "personas"}
+              {result.name} ·{" "}
+              {result.passenger
+                ? `pasajero ${result.passenger}`
+                : `${result.travellers} ${result.travellers === 1 ? "persona" : "personas"}`}
             </p>
           ) : (
             result.reference && <p className="mt-1">{result.reference}</p>
@@ -194,7 +197,12 @@ export function DriverScanner({ departureId, driverKey, initial, heading }: Prop
             <button
               type="button"
               className="mt-2 text-sm underline"
-              onClick={() => submit(result.reference, true)}
+              onClick={() =>
+                submit(
+                  result.passenger ? `${result.reference}/${result.passenger}` : result.reference,
+                  true,
+                )
+              }
             >
               Deshacer
             </button>

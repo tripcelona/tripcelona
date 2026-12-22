@@ -1,10 +1,10 @@
 import Image from "next/image";
 import QRCode from "qrcode";
-import { CalendarDays, MapPin, Navigation, Users, Wallet } from "lucide-react";
+import { CalendarDays, Download, MapPin, Navigation, Wallet } from "lucide-react";
 import { TicketMotion } from "@/components/home/ticket-motion";
 import { Logo } from "@/components/brand/logo";
 import type { TicketLine } from "@/lib/booking/passengers";
-import { checkinUrl } from "@/lib/tickets/codes";
+import { checkinUrl, passengerPdfPath } from "@/lib/tickets/codes";
 import { shownPassengers } from "@/lib/tickets/display";
 import { meetingMapHref, meetingText } from "@/lib/tickets/maps";
 import type { Locale } from "@/lib/i18n/config";
@@ -99,12 +99,16 @@ function WalletButton({
   );
 }
 
-/** The web e-ticket, one per trip; the PDF and the email draw the same ticket. */
+/**
+ * The web e-ticket of ONE passenger of a trip (owner, 2026-12-22: 3 travellers
+ * = 3 tickets, each with its name and QR); the PDF draws the same ticket.
+ */
 export async function TicketCard({
   line,
   locale,
   index,
   count,
+  seat,
   customerName,
   bookingId,
   wallet,
@@ -112,19 +116,23 @@ export async function TicketCard({
   customerName: string;
   line: TicketLine;
   locale: Locale;
+  /** Position of this ticket among all tickets of the booking (0-based). */
   index: number;
   count: number;
+  /** The passenger's seat on this trip (0-based). */
+  seat: number;
   /** The booking whose link opened the page (wallet links use it as the key). */
   bookingId: string;
   wallet: { google: boolean; apple: boolean };
 }) {
   const t = createT(locale);
   const passengers = shownPassengers(line, customerName);
-  const holder = passengers[0]?.name ?? customerName;
+  const me = passengers[seat] ?? { name: customerName, documentId: null };
+  const seats = Math.max(passengers.length, 1);
   const boarding = new Date(Date.parse(line.startsAt) - BOARDING_MINUTES * 60_000).toISOString();
   const meeting = meetingText(line);
   const mapsHref = meetingMapHref(line);
-  const qr = await QRCode.toString(checkinUrl(line.reference), {
+  const qr = await QRCode.toString(checkinUrl(line.reference, seat + 1), {
     type: "svg",
     margin: 0,
     errorCorrectionLevel: "M",
@@ -148,7 +156,7 @@ export async function TicketCard({
       <article
         className="overflow-hidden rounded-[1.75rem] bg-primary text-primary shadow-[0_24px_60px_-20px_rgba(4,34,75,.45)]"
         style={{ mask, WebkitMask: mask }}
-        aria-label={t("Ticket {ref}", { ref: line.reference })}
+        aria-label={`${t("Ticket {ref}", { ref: line.reference })} · ${me.name}`}
       >
         {/* Photo header */}
         <header data-ticket-photo className="relative h-52 overflow-hidden bg-navy text-white">
@@ -245,22 +253,24 @@ export async function TicketCard({
                   <dt className="text-xs font-semibold tracking-wide text-quaternary uppercase">
                     {t("Pasajero")}
                   </dt>
-                  <dd className="truncate font-semibold">{holder}</dd>
+                  <dd className="truncate font-semibold">{me.name}</dd>
+                  {me.documentId && (
+                    <dd className="truncate text-sm text-tertiary">{me.documentId}</dd>
+                  )}
                 </div>
                 <div>
                   <dt className="text-xs font-semibold tracking-wide text-quaternary uppercase">
-                    {t("Viajeros")}
+                    {t("Billete")}
                   </dt>
-                  <dd className="flex items-center gap-1 font-semibold">
-                    <Users aria-hidden className="size-4 text-quaternary" />
-                    {line.travellers}
+                  <dd className="font-semibold whitespace-nowrap tabular-nums">
+                    {seat + 1} / {seats}
                   </dd>
                 </div>
               </div>
             </dl>
           </div>
           <p className="-mt-3 text-xs text-tertiary">
-            {t("Muestra este QR al subir al bus. Llega {n} minutos antes.", {
+            {t("QR personal: muéstralo al subir al bus. Llega {n} minutos antes.", {
               n: BOARDING_MINUTES,
             })}
           </p>
@@ -269,10 +279,10 @@ export async function TicketCard({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl bg-secondary px-4 py-3">
               <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">
-                {t("Precio total")}
+                {t("Precio")}
               </p>
               <p className="mt-0.5 text-lg font-bold tabular-nums">
-                {formatPrice(line.totalCents, locale)}
+                {formatPrice(Math.round(line.totalCents / seats), locale)}
               </p>
               <p className="text-xs font-semibold text-success-primary">{t("IVA incluido")}</p>
             </div>
@@ -320,29 +330,14 @@ export async function TicketCard({
             </div>
           </section>
 
-          {passengers.length > 1 && (
-            <div>
-              <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">
-                {t("Pasajeros")}
-              </p>
-              <ol className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                {passengers.map((p, i) => (
-                  <li
-                    key={i}
-                    className="flex items-center gap-2.5 rounded-xl bg-secondary px-3 py-2"
-                  >
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-tertiary">
-                      {i + 1}
-                    </span>
-                    <span className="min-w-0 truncate text-sm font-medium">
-                      {p.name}
-                      {p.documentId && <span className="text-tertiary"> · {p.documentId}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
+          <a
+            href={passengerPdfPath(bookingId, line.reference, seat + 1)}
+            download
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-yellow px-4 font-semibold text-ink transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <Download aria-hidden className="size-5" />
+            {t("Descargar el ticket de {name} (PDF)", { name: me.name.split(" ")[0] })}
+          </a>
 
           {(wallet.apple || wallet.google) && (
             <div className="flex flex-col gap-2.5 sm:flex-row">

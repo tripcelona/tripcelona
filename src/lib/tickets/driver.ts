@@ -41,3 +41,14 @@ export function referenceFromScan(text: string): string | null {
   const m = /TC-\d{4}-\d{3,8}/i.exec(raw);
   return m ? m[0].toUpperCase() : null;
 }
+
+/**
+ * The passenger seat (1-based) inside a scanned QR: per-passenger tickets add
+ * `?p=N` (or `/N` when typed as "TC-2026-0001/2"). Null on old one-QR-per-booking
+ * tickets, which board the whole booking.
+ */
+export function passengerFromScan(text: string): number | null {
+  const m = /TC-\d{4}-\d{3,8}(?:\/|\?p=)(\d{1,3})\b/i.exec(text);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isInteger(n) && n >= 1 ? n : null;
+}

@@ -835,4 +835,9 @@ export const en: Dictionary = {
   "¿Organizas un team building?": "Planning a team building?",
   "Escríbenos por WhatsApp, cuéntanos qué quieres y nosotros nos encargamos del resto.":
     "Message us on WhatsApp, tell us what you want and we'll take care of the rest.",
+  "Aquí tienes tus {n} tickets": "Here are your {n} tickets",
+  "Descargar todos los tickets (PDF)": "Download all tickets (PDF)",
+  "Descargar el ticket de {name} (PDF)": "Download {name}'s ticket (PDF)",
+  "QR personal: muéstralo al subir al bus. Llega {n} minutos antes.":
+    "Personal QR: show it when boarding the bus. Arrive {n} minutes early.",
 };
