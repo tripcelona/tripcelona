@@ -52,6 +52,13 @@ export function Flash({ ok, error }: { ok?: string | string[]; error?: string | 
         {err}
       </Alert>
     );
+  // Bounced off a page this person can't open: a warning, not a "done" toast.
+  if (okKey === "sin-permiso" || okKey === "solo-propietario")
+    return (
+      <Alert tone="warning" title="Sin acceso" className="mb-6">
+        {MESSAGES[okKey]}
+      </Alert>
+    );
   if (okKey && MESSAGES[okKey]) return <Toast key={okKey} message={MESSAGES[okKey]} />;
   return null;
 }
