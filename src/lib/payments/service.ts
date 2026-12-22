@@ -13,6 +13,7 @@ import {
   paypalReturnUrl,
   redsysConfig,
   stripeConfig,
+  stripeReturnUrl,
   type PaypalConfig,
 } from "./config";
 import {
@@ -148,7 +149,7 @@ export async function startPayment(
       amountCents: totalCents,
       description,
       email: booking.email,
-      okUrl: urls.okUrl,
+      okUrl: stripeReturnUrl(booking.id, locale),
       koUrl: urls.koUrl,
     });
     if (!url) {
@@ -454,6 +455,40 @@ export async function handleStripeWebhook(
   const event = verifyStripeWebhook(config.webhookSecret, rawBody, signature);
   if (!event) return "invalid_signature";
   const result = interpretStripeEvent(event);
+  if (!result) return "ignored";
+  return applyVerifiedResult({ provider: "stripe", ...result });
+}
+
+/**
+ * Settle a Stripe Checkout Session when the buyer comes back: read it from
+ * Stripe and apply it like the webhook would. Whichever arrives first
+ * confirms; the other is a duplicate. Only sessions on our own Stripe account
+ * can be read, so a forged id is harmless.
+ */
+export async function settleStripeSession(sessionId: string): Promise<NotificationOutcome> {
+  const config = await stripeConfig();
+  if (!config) return "not_configured";
+  if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sessionId)) return "invalid_signature";
+  let session: Record<string, unknown>;
+  try {
+    const res = await fetch(
+      `${config.baseUrl}/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
+      { headers: { Authorization: `Bearer ${config.secretKey}` }, cache: "no-store" },
+    );
+    if (!res.ok) {
+      console.error(`[stripe] session read refused: HTTP ${res.status}`);
+      return "ignored";
+    }
+    session = (await res.json()) as Record<string, unknown>;
+  } catch (error) {
+    console.error(`[stripe] session read failed: ${String(error)}`);
+    return "ignored";
+  }
+  const result = interpretStripeEvent({
+    id: `return:${sessionId}`,
+    type: "checkout.session.completed",
+    data: { object: session },
+  });
   if (!result) return "ignored";
   return applyVerifiedResult({ provider: "stripe", ...result });
 }

@@ -52,6 +52,7 @@ import {
 import { paypalWebhookRegistered, PAYPAL_WEBHOOK_PATH } from "@/lib/payments/paypal-setup";
 import {
   activeProvider,
+  cardProviders,
   paycometConfig,
   paypalConfig,
   redsysConfig,
@@ -108,6 +109,7 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
   const env = await paymentEnv();
   const saved = await savedPaymentValues();
   const active = await activeProvider(env);
+  const cards = await cardProviders(env);
   const wanted = env.PAYMENT_PROVIDER || "redsys";
   const configured = {
     stripe: !!(await stripeConfig(env)),
@@ -187,7 +189,7 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
           title="Pasarelas"
           description={
             active
-              ? `Ahora se cobra con ${PROVIDERS[active].label}${configured.paypal ? " y PayPal" : ""}.`
+              ? `Ahora se cobra con ${[...cards.map((c) => PROVIDERS[c].label), ...(configured.paypal ? ["PayPal"] : [])].join(", ")}.`
               : `Está elegida la pasarela «${wanted}», pero faltan sus claves: la web ofrece WhatsApp en lugar de pagar con tarjeta.`
           }
         >
@@ -221,7 +223,7 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
                         ? configured.paypal
                           ? `Sí${env.PAYPAL_ENV === "sandbox" ? " (pruebas)" : ""}`
                           : "No"
-                        : active === k
+                        : (cards as string[]).includes(k)
                           ? "Sí"
                           : "No"}
                       {k === "paypal" && paypalHook === false && (
@@ -338,7 +340,7 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
           <form action={savePaymentCredentials} autoComplete="off" className="px-4 pb-5 md:px-5">
             <SettingsRow
               label="Pasarela en uso"
-              description="Con qué pasarela se cobra a los clientes."
+              description="Redsys y Stripe se ofrecen las dos cuando tienen sus claves guardadas (Redsys primero). Elige Stripe para ponerla primero, o PAYCOMET para añadirla."
             >
               <Select
                 name="PAYMENT_PROVIDER"
@@ -347,10 +349,10 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
                 hint={source("PAYMENT_PROVIDER")}
               >
                 <option value="">No cambiar (ahora: {wanted})</option>
-                <option value="both">Stripe y PAYCOMET (el cliente elige)</option>
-                <option value="stripe">Stripe</option>
-                <option value="paycomet">PAYCOMET (Banco Sabadell)</option>
-                <option value="redsys">Redsys</option>
+                <option value="both">Redsys, Stripe y PAYCOMET (el cliente elige)</option>
+                <option value="stripe">Stripe primero (y Redsys)</option>
+                <option value="paycomet">Redsys, Stripe y PAYCOMET (Banco Sabadell)</option>
+                <option value="redsys">Redsys primero (y Stripe)</option>
               </Select>
             </SettingsRow>
             <SettingsRow
