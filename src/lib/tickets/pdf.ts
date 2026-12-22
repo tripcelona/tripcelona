@@ -25,6 +25,7 @@ import { site } from "@/lib/site";
 import { siteUrl } from "@/lib/seo/site-url";
 import { checkinUrl } from "./codes";
 import { meetingMapHref, meetingText } from "./maps";
+import { MEETING_PIN_URL, isAndorra } from "@/lib/tours/andorra-meeting";
 import { formatPrice, formatTime } from "@/lib/tours/format";
 
 /*
@@ -343,8 +344,11 @@ async function drawTicket(
   const passengers = shownPassengers(line, bundle.booking.customerName);
   const holder = passengers[0]?.name ?? bundle.booking.customerName;
   const boarding = new Date(Date.parse(line.startsAt) - BOARDING_MINUTES * 60_000).toISOString();
-  const meeting = meetingText(line);
-  const mapsHref = meetingMapHref(line);
+  // Andorra: approved place text and pin (owner, 2026-12-22); the mini-map keeps its label.
+  const andorra = isAndorra(line.slug);
+  const meeting = andorra ? "Barcelona, al lado de Plaça de Catalunya" : meetingText(line);
+  const mapLabel = meetingText(line).split(/[,.(]/)[0];
+  const mapsHref = andorra ? MEETING_PIN_URL : meetingMapHref(line);
   const ticketUrl = `${siteUrl()}/reservar/ticket?id=${bundle.booking.id}`;
   const left = M + PAD;
   const innerW = CW - PAD * 2;
@@ -578,7 +582,7 @@ async function drawTicket(
   const c2H = 122;
   page.drawSvgPath(boxPath(CW, c2H), { x: M, y: Y(c2Top), color: WHITE });
   const mapW = 196;
-  miniMap(page, fonts, M, Y(c2Top + c2H), mapW, c2H, meeting.split(/[,.(]/)[0]);
+  miniMap(page, fonts, M, Y(c2Top + c2H), mapW, c2H, mapLabel);
   link(doc, page, mapsHref, M, Y(c2Top + c2H), mapW, c2H);
   const mx = M + mapW + 20;
   const mw = M + CW - PAD - mx;

@@ -15,6 +15,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Bus, ChevronDown, Flag, MapPin } from "lucide-react";
 import { useRef, useState } from "react";
 import { useT } from "@/components/i18n/provider";
+import { PLACE_MARK, placeLinkClass, splitAtPlace } from "@/lib/tours/andorra-meeting";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -28,8 +29,23 @@ const COLLAPSED_COUNT = 4;
 type Row =
   { kind: "origin" | "return"; title: string } | { kind: "stop"; stop: Stop; index: number };
 
-export function TripRoute({ stops, fallback }: { stops: Stop[]; fallback: string }) {
+/** The programme row of the departure, rewritten when the trip has a pin. */
+const DEPARTURE_TIME = "08:00";
+
+export function TripRoute({
+  stops,
+  fallback,
+  departurePin,
+}: {
+  stops: Stop[];
+  fallback: string;
+  /** Maps pin of the meeting point: the 08:00 row then links the place to it. */
+  departurePin?: string;
+}) {
   const t = useT();
+  const [departBefore, departAfter] = splitAtPlace(
+    t("Salida desde {place}", { place: PLACE_MARK }),
+  );
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const programme = stops.length > 0 ? stops : [{ title: fallback, timeLabel: null, body: null }];
@@ -199,7 +215,22 @@ export function TripRoute({ stops, fallback }: { stops: Stop[]; fallback: string
                       </p>
                     )}
                     <h3 className="text-base font-semibold tracking-tight text-primary md:text-lg">
-                      {row.stop.title}
+                      {departurePin && row.stop.timeLabel === DEPARTURE_TIME ? (
+                        <>
+                          {departBefore}
+                          <a
+                            href={departurePin}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={placeLinkClass}
+                          >
+                            {t("Barcelona, al lado de Plaça de Catalunya")}
+                          </a>
+                          {departAfter}
+                        </>
+                      ) : (
+                        row.stop.title
+                      )}
                     </h3>
                     {row.stop.body && (
                       <p className="mt-1 leading-relaxed text-tertiary">{row.stop.body}</p>
