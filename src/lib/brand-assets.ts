@@ -19,11 +19,19 @@ export const BADGES = [
 
 /**
  * Extra payment marks for the "verified bank apps" trust block (owner,
- * 2026-12-18). Stripe logo from Wikimedia Commons. Bizum and Apple Pay hidden
- * (owner, 2026-12-23: only logos of methods that really work at checkout);
- * their SVGs stay in public/brand/payments for when they go live.
+ * 2026-12-18). Bizum and Stripe logos from Wikimedia Commons. Only methods
+ * that really work at checkout (owner, 2026-12-23): Bizum is live since
+ * 2026-12-23 through Redsys; Apple Pay stays hidden (SVG kept in
+ * public/brand/payments for when it goes live).
  */
 export const TRUST_PAYMENT_LOGOS = [
+  {
+    name: "Bizum",
+    src: BIZUM_LOGO,
+    width: 122,
+    height: 36,
+    className: "h-4 w-auto",
+  },
   {
     name: "Stripe",
     src: "/brand/payments/stripe.svg",
