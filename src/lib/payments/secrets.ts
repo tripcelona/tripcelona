@@ -67,7 +67,7 @@ export async function savedPaymentValues(): Promise<Partial<Record<PaymentField,
       .from("payment_credentials")
       .select("name, value");
     if (error || !data) return {};
-    const out: Partial<Record<PaymentField, string>> = {};
+    const out: Partial<Record<PaymentField, string>> = await vaultPaymentValues();
     for (const row of data) {
       const plain = decryptValue(row.value);
       if (plain && (PAYMENT_FIELDS as readonly string[]).includes(row.name))
@@ -77,6 +77,31 @@ export async function savedPaymentValues(): Promise<Partial<Record<PaymentField,
   } catch {
     return {};
   }
+}
+
+/** Bank-transfer settings Claude can keep in Supabase Vault ("app.<NAME>"). */
+const VAULT_FIELDS = [
+  "ENABLE_BANKING_APP_ID",
+  "ENABLE_BANKING_PRIVATE_KEY",
+  "TRANSFER_IBAN",
+  "TRANSFER_HOLDER",
+] as const satisfies readonly PaymentField[];
+
+/** Vault values for those settings; a value saved in the admin still wins. */
+async function vaultPaymentValues(): Promise<Partial<Record<PaymentField, string>>> {
+  const db = createAdminClient();
+  const out: Partial<Record<PaymentField, string>> = {};
+  await Promise.all(
+    VAULT_FIELDS.map(async (name) => {
+      try {
+        const { data, error } = await db.rpc("app_secret", { p_name: name });
+        if (!error && typeof data === "string" && data) out[name] = data;
+      } catch {
+        // Vault unreachable: behave as if not saved.
+      }
+    }),
+  );
+  return out;
 }
 
 export type PaymentEnv = Record<PaymentField, string | undefined>;
