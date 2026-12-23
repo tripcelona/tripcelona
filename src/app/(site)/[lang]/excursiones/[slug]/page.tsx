@@ -24,6 +24,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { getApprovedReviews } from "@/lib/content/queries";
 import { TourCard } from "@/components/tours/tour-card";
 import { Accordion } from "@/components/ui/accordion";
+import { LinkedText } from "@/components/content/linked-text";
 import { ButtonLink } from "@/components/ui/button";
 import { site } from "@/lib/site";
 import { isCatalunyaPoint, meetingPlaceHref } from "@/lib/tours/meeting-place";
@@ -289,7 +290,11 @@ async function TourPageBody({
                   items={tour.faqs.map((f, i) => ({
                     id: String(i),
                     title: f.question,
-                    content: f.answer,
+                    content: (
+                      <span className="whitespace-pre-line">
+                        <LinkedText text={f.answer} />
+                      </span>
+                    ),
                   }))}
                 />
               </Section>
