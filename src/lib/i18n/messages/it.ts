@@ -22,8 +22,8 @@ export const it: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Scrivici o chiamaci e ti aiutiamo a scegliere escursione, data e punto di partenza.",
   España: "Spagna",
-  "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
-    "Gite di un giorno ogni domenica da Barcellona: Andorra, neve sui Pirenei, Carcassonne, Vall de Núria e Alquézar, in pullman con guida.",
+  "Excursiones de un día desde Barcelona en autocar y con guía: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en fin de semana.":
+    "Gite di un giorno da Barcellona in pullman con guida: neve in Andorra e a Grandvalira, Aigüestortes e Vall de Núria. Partenze nel fine settimana.",
   "Excursiones de un día desde Barcelona, cada domingo.":
     "Gite di un giorno da Barcellona, ogni domenica.",
   "Excursiones destacadas": "Escursioni in evidenza",
@@ -155,8 +155,8 @@ export const it: Dictionary = {
   "Presupuesto sin compromiso": "Preventivo senza impegno",
   "Excursiones de un día desde Barcelona | Tripcelona":
     "Gite di un giorno da Barcellona | Tripcelona",
-  "Excursiones de un día en autocar desde Barcelona: Andorra, nieve en La Molina, Carcassonne, Vall de Núria y Alquézar. Salidas en grupo los domingos.":
-    "Gite di un giorno in pullman da Barcellona: Andorra, neve a La Molina, Carcassonne, Vall de Núria e Alquézar. Partenze di gruppo la domenica. Prenota online.",
+  "Excursiones de un día en autocar desde Barcelona: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en grupo con guía. Reserva online.":
+    "Gite di un giorno in pullman da Barcellona: neve in Andorra e a Grandvalira, Aigüestortes e Vall de Núria. Partenze di gruppo con guida. Prenota online.",
   Completo: "Esaurito",
   "Quedan {n}": "Ne restano {n}",
   "{n} libres": "{n} liberi",
@@ -252,8 +252,8 @@ export const it: Dictionary = {
   Limpiar: "Cancella",
   "Ofertas de viajes: excursiones de un día desde Barcelona":
     "Offerte di viaggio: gite di un giorno da Barcellona",
-  "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
-    "Gite di gruppo ogni domenica da Barcellona: Andorra, La Molina, Carcassonne, Vall de Núria e Alquézar. Filtra per destinazione, mese, durata e prezzo.",
+  "Excursiones en grupo desde Barcelona: Andorra y Grandvalira, Aigüestortes y Vall de Núria. Filtra por destino, mes, duración y precio y reserva online.":
+    "Gite di gruppo da Barcellona: Andorra e Grandvalira, Aigüestortes e Vall de Núria. Filtra per destinazione, mese, durata e prezzo e prenota online.",
   Excursiones: "Escursioni",
   "Excursiones de un día cada domingo desde Plaça de Catalunya, Barcelona.":
     "Gite di un giorno ogni domenica da Plaça de Catalunya, Barcellona.",

@@ -101,7 +101,7 @@ export const HOME_DEFAULTS: HomeContent = {
   ],
   seoTitle: "Excursiones de un día desde Barcelona | Tripcelona",
   seoDescription:
-    "Excursiones de un día en autocar desde Barcelona: Andorra, nieve en La Molina, Carcassonne, Vall de Núria y Alquézar. Salidas en grupo los domingos.",
+    "Excursiones de un día en autocar desde Barcelona: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en grupo con guía. Reserva online.",
 };
 
 export const HOME_LIMITS = { reasons: [2, 8], steps: [3, 6], groupPoints: [1, 6] } as const;
