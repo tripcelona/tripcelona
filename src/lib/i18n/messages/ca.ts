@@ -850,7 +850,6 @@ export const ca: Dictionary = {
     "QR personal: mostra'l en pujar a l'autobús. Arriba {n} minuts abans.",
   Apellidos: "Cognoms",
   "Pasajero {n}": "Passatger {n}",
-  "WhatsApp / teléfono (opcional)": "WhatsApp / telèfon (opcional)",
   "Escribe el nombre.": "Escriu el nom.",
   "Escribe los apellidos.": "Escriu els cognoms.",
   "Escribe un teléfono válido o déjalo vacío.": "Escriu un telèfon vàlid o deixa-ho buit.",
@@ -858,4 +857,6 @@ export const ca: Dictionary = {
   "Cada pasajero recibe su propio ticket con su nombre y su código QR. Escribe el nombre y los apellidos de cada uno.":
     "Cada passatger rep el seu propi tiquet amb el seu nom i el seu codi QR. Escriu el nom i els cognoms de cadascú.",
   "Añadir el nombre de cada pasajero": "Afegir el nom de cada passatger",
+  "Escribe tu número de teléfono.": "Escriu el teu número de telèfon.",
+  "Escribe un número de teléfono válido.": "Escriu un número de telèfon vàlid.",
 };

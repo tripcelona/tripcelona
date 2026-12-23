@@ -51,9 +51,11 @@ export async function savePassengers(
     position: number;
   }[] = [];
   // Owner 2026-12-23: first name + surname per passenger (required, each gets
-  // their own ticket); phone / WhatsApp and ID document are optional.
-  for (const line of bundle.lines) {
+  // their own ticket); phone (required for the booker) and ID document are optional.
+  for (const [lineIndex, line] of bundle.lines.entries()) {
     for (let i = 0; i < line.travellers; i++) {
+      // The person who booked (first passenger) must give a phone number.
+      const booker = lineIndex === 0 && i === 0;
       const firstKey = `first:${line.bookingId}:${i}`;
       const lastKey = `last:${line.bookingId}:${i}`;
       const phoneKey = `phone:${line.bookingId}:${i}`;
@@ -68,8 +70,11 @@ export async function savePassengers(
       values[docKey] = doc;
       if (!first) errors[firstKey] = "Escribe el nombre.";
       if (!last) errors[lastKey] = "Escribe los apellidos.";
-      if (phone && !/^\+?[\d\s().-]{6,25}$/.test(phone))
-        errors[phoneKey] = "Escribe un teléfono válido o déjalo vacío.";
+      if (booker && !phone) errors[phoneKey] = "Escribe tu número de teléfono.";
+      else if (phone && !/^\+?[\d\s().-]{6,25}$/.test(phone))
+        errors[phoneKey] = booker
+          ? "Escribe un número de teléfono válido."
+          : "Escribe un teléfono válido o déjalo vacío.";
       rows.push({
         booking_id: line.bookingId,
         name: `${first} ${last}`.trim(),

@@ -173,6 +173,7 @@ async function Confirmed({
           <PassengerForm
             bookingId={booking.id}
             customerName={booking.customerName}
+            customerPhone={booking.phone}
             lines={bundle.lines.map((l) => ({
               bookingId: l.bookingId,
               title: l.title,

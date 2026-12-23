@@ -67,6 +67,7 @@ async function Ticket({
         <PassengerForm
           bookingId={booking.id}
           customerName={booking.customerName}
+          customerPhone={booking.phone}
           editing={Boolean(bundle.completedAt)}
           lines={bundle.lines.map((l) => ({
             bookingId: l.bookingId,

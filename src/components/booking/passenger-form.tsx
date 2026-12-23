@@ -28,18 +28,21 @@ function splitName(full: string): [string, string] {
 }
 
 /**
- * After payment: first name, surname, optional WhatsApp and ID document per
+ * After payment: first name, surname, phone (required for the booker) and optional ID document per
  * traveller, so each one gets their own ticket and QR (owner, 2026-12-23).
  * Saving emails the tickets and opens them; the same form edits them later.
  */
 export function PassengerForm({
   bookingId,
   customerName,
+  customerPhone = null,
   lines,
   editing = false,
 }: {
   bookingId: string;
   customerName: string;
+  /** The booker's phone from checkout: prefills passenger 1's phone. */
+  customerPhone?: string | null;
   lines: PassengerFormLine[];
   editing?: boolean;
 }) {
@@ -99,12 +102,15 @@ export function PassengerForm({
                     error={errors[k("last")] ? t(errors[k("last")]) : undefined}
                   />
                   <Input
-                    label={t("WhatsApp / teléfono (opcional)")}
+                    label={me ? t("Teléfono") : t("Teléfono (opcional)")}
                     name={k("phone")}
                     type="tel"
                     inputMode="tel"
                     autoComplete={me ? "tel" : "off"}
-                    defaultValue={values[k("phone")] ?? saved?.phone ?? ""}
+                    required={me}
+                    defaultValue={
+                      values[k("phone")] ?? saved?.phone ?? (me ? (customerPhone ?? "") : "")
+                    }
                     error={errors[k("phone")] ? t(errors[k("phone")]) : undefined}
                   />
                   <Input

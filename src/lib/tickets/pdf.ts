@@ -640,8 +640,8 @@ async function drawTicket(
     font: fonts.bold,
     color: INK,
   });
-  // Optional WhatsApp / phone of this passenger (owner, 2026-12-23).
-  label(page, fonts, "WhatsApp", left + half + innerW / 4, Y(y));
+  // Phone of this passenger (owner, 2026-12-23).
+  label(page, fonts, "Teléfono", left + half + innerW / 4, Y(y));
   const tel = fit(me.phone || "-", fonts.bold, 13, innerW / 4);
   page.drawText(tel.text, {
     x: left + half + innerW / 4,

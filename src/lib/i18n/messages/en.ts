@@ -842,7 +842,6 @@ export const en: Dictionary = {
     "Personal QR: show it when boarding the bus. Arrive {n} minutes early.",
   Apellidos: "Surname",
   "Pasajero {n}": "Passenger {n}",
-  "WhatsApp / teléfono (opcional)": "WhatsApp / phone (optional)",
   "Escribe el nombre.": "Write the first name.",
   "Escribe los apellidos.": "Write the surname.",
   "Escribe un teléfono válido o déjalo vacío.": "Write a valid phone number or leave it empty.",
@@ -850,4 +849,6 @@ export const en: Dictionary = {
   "Cada pasajero recibe su propio ticket con su nombre y su código QR. Escribe el nombre y los apellidos de cada uno.":
     "Each passenger gets their own ticket with their name and QR code. Write each person's first name and surname.",
   "Añadir el nombre de cada pasajero": "Add each passenger's name",
+  "Escribe tu número de teléfono.": "Write your phone number.",
+  "Escribe un número de teléfono válido.": "Write a valid phone number.",
 };
