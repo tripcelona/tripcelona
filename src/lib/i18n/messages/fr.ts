@@ -302,7 +302,6 @@ export const fr: Dictionary = {
   "Salida desde {place}": "Départ depuis {place}",
   "al lado de Plaça de Catalunya": "à côté de la Plaça de Catalunya",
   "Confirmación por email": "Confirmation par e-mail",
-  "Distinción Tripadvisor.": "Distinction Tripadvisor.",
   "Todas las fechas publicadas están completas.": "Toutes les dates publiées sont complètes.",
   "Estamos preparando nuevas fechas para esta excursión.":
     "Nous préparons de nouvelles dates pour cette excursion.",

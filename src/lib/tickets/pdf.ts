@@ -24,7 +24,7 @@ import { shownPassengers, ticketPages, type TicketPage } from "./display";
 import { site } from "@/lib/site";
 import { siteUrl } from "@/lib/seo/site-url";
 import { checkinUrl } from "./codes";
-import { meetingLabel, meetingMapHref, meetingText } from "./maps";
+import { meetingMapHref, meetingText, ticketMeetingLabel } from "./maps";
 import { formatPrice, formatTime } from "@/lib/tours/format";
 
 /*
@@ -348,7 +348,7 @@ async function drawTicket(
   const seats = Math.max(line.travellers, passengers.length, 1);
   const boarding = new Date(Date.parse(line.startsAt) - BOARDING_MINUTES * 60_000).toISOString();
   // Shared place text and pin (owner, 2026-12-22); the mini-map keeps its label.
-  const meeting = meetingLabel(line);
+  const meeting = ticketMeetingLabel(line);
   const mapLabel = meetingText(line).split(/[,.(]/)[0];
   const mapsHref = meetingMapHref(line);
   const ticketUrl = `${siteUrl()}/reservar/ticket?id=${bundle.booking.id}`;

@@ -6,13 +6,23 @@
  */
 
 /** The pin the owner approved: the stop next to Plaça de Catalunya. */
-export const MEETING_PIN_URL = "https://maps.app.goo.gl/nRZgBygdwfnp9C188";
+export const MEETING_PIN_URL = "https://maps.app.goo.gl/JuBLKRHmNVG1vNiR7";
 
 /** The square's name, the same in every language; gets the dotted underline. */
 export const SQUARE = "Plaça de Catalunya";
 
 /** Spanish text for places without translations (ticket PDF, emails). */
 export const MEETING_PLACE_ES = "Barcelona al lado de Plaça de Catalunya";
+
+/**
+ * The ticket's meeting point sentence (owner, 2026-12-23): no street or
+ * business name, only the square and the pin. "este punto de Google Maps"
+ * carries the link in the email.
+ */
+export const TICKET_MEETING_BEFORE = "Junto a Plaça de Catalunya, en ";
+export const TICKET_MEETING_LINK = "este punto de Google Maps";
+export const TICKET_MEETING_AFTER = ". Llega 15 minutos antes.";
+export const TICKET_MEETING_ES = `${TICKET_MEETING_BEFORE}${TICKET_MEETING_LINK}${TICKET_MEETING_AFTER}`;
 
 /** True when a meeting point (any language) is the stop next to Plaça de Catalunya. */
 export const isCatalunyaPoint = (text: string | null | undefined) =>

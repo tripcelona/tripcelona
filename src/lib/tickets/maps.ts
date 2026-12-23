@@ -1,5 +1,10 @@
 import { site } from "@/lib/site";
-import { MEETING_PIN_URL, MEETING_PLACE_ES, isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import {
+  MEETING_PIN_URL,
+  MEETING_PLACE_ES,
+  TICKET_MEETING_ES,
+  isCatalunyaPoint,
+} from "@/lib/tours/meeting-place";
 
 /**
  * Where the "Abrir en Google Maps" button of a ticket goes: the approved pin
@@ -15,6 +20,10 @@ export function meetingMapHref(line: { mapUrl?: string | null; meetingPoint: str
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(line.meetingPoint.trim())}`;
   return site.meetingPointMapHref;
 }
+
+/** The ticket sentence (PDF, emails): the square + "este punto de Google Maps", or the trip's own text. */
+export const ticketMeetingLabel = (line: { meetingPoint: string | null }) =>
+  isCatalunyaPoint(line.meetingPoint) ? TICKET_MEETING_ES : meetingText(line);
 
 /** The meeting point text of a ticket line. */
 export const meetingText = (line: { meetingPoint: string | null }) =>

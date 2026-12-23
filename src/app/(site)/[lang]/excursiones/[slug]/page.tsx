@@ -18,12 +18,13 @@ import { TripRoute } from "@/components/tours/trip-route";
 import { Testimonials } from "@/components/home/testimonials";
 import { isGoogleReview, ratingSummary, uniqueReviews } from "@/lib/content/reviews";
 import { getSiteSettings } from "@/lib/settings";
-import { BADGES, PAYMENT_METHODS } from "@/lib/brand-assets";
+import { PAYMENT_METHODS } from "@/lib/brand-assets";
 import { PaymentTrust } from "@/components/booking/payment-trust";
 import { Reveal } from "@/components/motion/reveal";
 import { getApprovedReviews } from "@/lib/content/queries";
 import { TourCard } from "@/components/tours/tour-card";
 import { Accordion } from "@/components/ui/accordion";
+import { LinkedText } from "@/components/content/linked-text";
 import { ButtonLink } from "@/components/ui/button";
 import { site } from "@/lib/site";
 import { isCatalunyaPoint, meetingPlaceHref } from "@/lib/tours/meeting-place";
@@ -289,7 +290,11 @@ async function TourPageBody({
                   items={tour.faqs.map((f, i) => ({
                     id: String(i),
                     title: f.question,
-                    content: f.answer,
+                    content: (
+                      <span className="whitespace-pre-line">
+                        <LinkedText text={f.answer} />
+                      </span>
+                    ),
                   }))}
                 />
               </Section>
@@ -508,16 +513,6 @@ function BookingPanel({
           ))}
         </ul>
         <PaymentTrust rating={rating} className="mt-5 border-t border-secondary pt-5" />
-        <div className="mt-4 flex items-center gap-3">
-          <Image
-            src={BADGES[0].src}
-            alt={BADGES[0].name}
-            width={BADGES[0].width}
-            height={BADGES[0].height}
-            className="size-12 shrink-0"
-          />
-          <p className="text-xs text-tertiary">{t("Distinción Tripadvisor.")}</p>
-        </div>
       </div>
     </div>
   );

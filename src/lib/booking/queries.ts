@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Departure } from "@/lib/tours/types";
 import type { QuotableDeparture } from "./quote";
+import { loadOverlay, str } from "@/lib/i18n/overlay";
+import type { Locale } from "@/lib/i18n/config";
 
 /**
  * Live (uncached) availability. Seats change with every booking, so the
@@ -34,19 +36,28 @@ export type CheckoutDeparture = QuotableDeparture & {
   tour: { slug: string; title: string; area: string | null; meetingPoint: string | null };
 };
 
-/** One departure with its tour, for the checkout page and action. */
-export async function getCheckoutDeparture(id: string): Promise<CheckoutDeparture | null> {
+/**
+ * One departure with its tour, for the checkout page and action. With a
+ * locale, the trip title comes in that language when it is translated.
+ */
+export async function getCheckoutDeparture(
+  id: string,
+  locale?: Locale,
+): Promise<CheckoutDeparture | null> {
   await connection();
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data, error } = await createPublicClient()
     .from("tour_departures")
     .select(
-      "id, starts_at, ends_at, capacity, seats_taken, price_cents, status, meeting_point, tours!inner(slug, title, area, meeting_point, status)",
+      "id, starts_at, ends_at, capacity, seats_taken, price_cents, status, meeting_point, tours!inner(id, slug, title, area, meeting_point, status)",
     )
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`Failed to load departure: ${error.message}`);
   if (!data) return null;
+  const tr = locale
+    ? (await loadOverlay("tour", [data.tours.id], locale)).get(data.tours.id)
+    : undefined;
   return {
     id: data.id,
     startsAt: data.starts_at,
@@ -58,7 +69,7 @@ export async function getCheckoutDeparture(id: string): Promise<CheckoutDepartur
     tourPublished: data.tours.status === "published",
     tour: {
       slug: data.tours.slug,
-      title: data.tours.title,
+      title: str(tr?.title, data.tours.title),
       area: data.tours.area,
       meetingPoint: data.meeting_point ?? data.tours.meeting_point,
     },
