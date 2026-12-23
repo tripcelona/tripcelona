@@ -790,6 +790,8 @@ export const ca: Dictionary = {
     "Hola, tinc un dubte sobre l'excursió: {title} ({detail}).",
   "Elige cómo pagar": "Tria com pagar",
   "Pagar con PayPal": "Pagar amb PayPal",
+  "Pagar con Bizum": "Pagar amb Bizum",
+  "Paga con tu móvil, sin tarjeta": "Paga amb el mòbil, sense targeta",
   "Pago seguro: con 3D Secure en la pasarela del banco o en PayPal.":
     "Pagament segur: amb 3D Secure a la passarel·la del banc o a PayPal.",
   "Te llevamos a PayPal para completar el pago de forma segura.":

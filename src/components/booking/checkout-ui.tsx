@@ -3,7 +3,7 @@
 import { Check, Landmark, Lock } from "lucide-react";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
-import { PAYMENT_METHODS, PAYPAL_LOGO } from "@/lib/brand-assets";
+import { BIZUM_LOGO, PAYMENT_METHODS, PAYPAL_LOGO } from "@/lib/brand-assets";
 import { cn } from "@/lib/cn";
 import { useT } from "@/components/i18n/provider";
 import type { CardProvider, CheckoutGateway } from "@/lib/payments/config";
@@ -120,9 +120,10 @@ function CardLogos() {
  */
 export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
   const t = useT();
-  type Method = "card" | "paypal" | "transfer";
+  type Method = "card" | "bizum" | "paypal" | "transfer";
   const methods: Method[] = [
     ...(gateway.card ? (["card"] as const) : []),
+    ...(gateway.bizum ? (["bizum"] as const) : []),
     ...(gateway.paypal ? (["paypal"] as const) : []),
     ...(gateway.transfer ? (["transfer"] as const) : []),
   ];
@@ -186,6 +187,30 @@ export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
               </span>
             </span>
             <CardLogos />
+          </label>
+        )}
+        {gateway.bizum && (
+          <label className={option(method === "bizum")}>
+            {input("bizum")}
+            <span className="flex items-start justify-between gap-3">
+              <span className="flex items-start gap-3">
+                <Radio checked={method === "bizum"} />
+                <span>
+                  <span className="block font-semibold text-primary">Bizum</span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
+                    <Lock aria-hidden className="size-3.5" />
+                    {t("Paga con tu móvil, sin tarjeta")}
+                  </span>
+                </span>
+              </span>
+              <Image
+                src={BIZUM_LOGO}
+                alt="Bizum"
+                width={72}
+                height={45}
+                className="h-5 w-auto shrink-0"
+              />
+            </span>
           </label>
         )}
         {gateway.paypal && (

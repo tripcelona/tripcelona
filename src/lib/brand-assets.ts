@@ -10,6 +10,7 @@ export const PAYMENT_METHODS = [
 
 /** PayPal mark for the payment method choice (only shown when PayPal is configured). */
 export const PAYPAL_LOGO = "/brand/payments/paypal.png";
+export const BIZUM_LOGO = "/brand/payments/bizum.svg";
 
 /** Award badges, shown exactly as supplied by the owner. */
 export const BADGES = [

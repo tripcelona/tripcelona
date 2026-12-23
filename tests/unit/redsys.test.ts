@@ -4,6 +4,7 @@ import {
   buildRefundRequest,
   decodeParameters,
   encodeParameters,
+  isBizumResult,
   isRefundAccepted,
   isValidOrderId,
   newOrderId,
@@ -40,6 +41,32 @@ describe("Redsys signature", () => {
       DS_MERCHANT_TRANSACTIONTYPE: "0",
     });
     expect(req.Ds_Signature).toBe(sign(KEY, "1234ABCDEFGH", req.Ds_MerchantParameters));
+  });
+
+  it("asks for Bizum with Ds_Merchant_PayMethods z, still an authorization (0)", () => {
+    const base = {
+      order: "1234BIZUM001",
+      amountCents: 3600,
+      description: "TC-2026-0100 · Andorra",
+      notificationUrl: "https://tripcelona.com/api/pagos/redsys/notificacion",
+      okUrl: "https://tripcelona.com/ok",
+      koUrl: "https://tripcelona.com/ko",
+    };
+    const bizum = buildPaymentRequest(creds, { ...base, payMethods: "z" });
+    const params = decodeParameters(bizum.Ds_MerchantParameters);
+    expect(params.DS_MERCHANT_PAYMETHODS).toBe("z");
+    expect(params.DS_MERCHANT_TRANSACTIONTYPE).toBe("0");
+    expect(params.DS_MERCHANT_MERCHANTCODE).toBe("999008881");
+    expect(bizum.Ds_Signature).toBe(sign(KEY, base.order, bizum.Ds_MerchantParameters));
+    // The card request stays exactly as before: no pay-method restriction.
+    const card = decodeParameters(buildPaymentRequest(creds, base).Ds_MerchantParameters);
+    expect(card).not.toHaveProperty("DS_MERCHANT_PAYMETHODS");
+  });
+
+  it("recognises a Bizum notification by Ds_ProcessedPayMethod 68", () => {
+    expect(isBizumResult({ Ds_ProcessedPayMethod: "68" })).toBe(true);
+    expect(isBizumResult({ Ds_ProcessedPayMethod: "1" })).toBe(false);
+    expect(isBizumResult(null)).toBe(false);
   });
 
   it("rejects bad orders and amounts", () => {

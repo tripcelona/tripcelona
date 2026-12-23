@@ -128,11 +128,11 @@ async function Pending({
   const method = first(params.metodo);
   const failed = first(params.pago) === "error";
   const starts = booking.cart?.lines.map((l) => l.startsAt) ?? [booking.departure.startsAt];
-  const providers = (await payStepProviders(failed || method === "stripe")).filter(
-    (p) => p !== "transfer" || transferAllowed(starts),
-  );
+  const providers = (
+    await payStepProviders(failed || method === "stripe", undefined, method === "bizum")
+  ).filter((p) => p !== "transfer" || transferAllowed(starts));
   const wanted =
-    method === "paypal" || method === "stripe" || method === "transfer"
+    method === "bizum" || method === "paypal" || method === "stripe" || method === "transfer"
       ? method
       : failed
         ? "stripe"

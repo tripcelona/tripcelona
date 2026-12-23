@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PAYPAL_LOGO } from "@/lib/brand-assets";
+import { BIZUM_LOGO, PAYPAL_LOGO } from "@/lib/brand-assets";
 import type { Locale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/translate";
 import type { PaymentProvider } from "@/lib/payments/config";
@@ -10,6 +10,7 @@ const GATEWAY_NAME = {
   stripe: "Stripe",
   paycomet: "Banco Sabadell",
   redsys: "Redsys",
+  bizum: "Bizum",
   paypal: "PayPal",
   transfer: "Transferencia",
 } as const;
@@ -58,6 +59,16 @@ export function PayForm({
                   </span>
                   <Landmark aria-hidden className="size-5 text-fg-quaternary" />
                 </span>
+              ) : p === "bizum" ? (
+                <span className="flex flex-1 items-center justify-between gap-3">
+                  <span className="font-medium text-primary">
+                    Bizum
+                    <span className="block text-sm font-normal text-tertiary">
+                      {t("Paga con tu móvil, sin tarjeta")}
+                    </span>
+                  </span>
+                  <Image src={BIZUM_LOGO} alt="" width={72} height={45} className="h-5 w-auto" />
+                </span>
               ) : p === "paypal" ? (
                 <span className="flex flex-1 items-center justify-between gap-3">
                   <span className="font-medium text-primary">PayPal</span>
@@ -81,8 +92,11 @@ export function PayForm({
       )}
       {providers.length > 1 ? (
         <Button type="submit" size="lg" className="w-full sm:w-auto">
-          <span className="group-has-[input[value=paypal]:checked]:hidden group-has-[input[value=transfer]:checked]:hidden">
+          <span className="group-has-[input[value=bizum]:checked]:hidden group-has-[input[value=paypal]:checked]:hidden group-has-[input[value=transfer]:checked]:hidden">
             {t("Pagar con tarjeta")}
+          </span>
+          <span className="hidden group-has-[input[value=bizum]:checked]:inline">
+            {t("Pagar con Bizum")}
           </span>
           <span className="hidden group-has-[input[value=paypal]:checked]:inline">
             {t("Pagar con PayPal")}
@@ -95,9 +109,11 @@ export function PayForm({
         <Button type="submit" size="lg" className="w-full sm:w-auto">
           {onlyPaypal
             ? t("Pagar con PayPal")
-            : provider === "transfer"
-              ? t("Ver datos para la transferencia")
-              : t("Pagar con tarjeta")}
+            : provider === "bizum"
+              ? t("Pagar con Bizum")
+              : provider === "transfer"
+                ? t("Ver datos para la transferencia")
+                : t("Pagar con tarjeta")}
         </Button>
       )}
       <p className="mt-2 text-sm text-tertiary">

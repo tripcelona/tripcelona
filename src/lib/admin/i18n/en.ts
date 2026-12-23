@@ -1101,6 +1101,11 @@ export const adminEn: Record<string, string> = {
   "Solo se pueden anonimizar reservas canceladas, reembolsadas o de excursiones ya hechas.":
     "Only cancelled, refunded or past-trip bookings can be anonymised.",
   "Solo se pueden reembolsar reservas pagadas.": "Only paid bookings can be refunded.",
+  "Pasarela de tarjeta del banco. Bizum usa el mismo comercio: el banco debe tenerlo activado en el terminal.":
+    "The bank's card gateway. Bizum uses the same merchant: the bank must enable it on the terminal.",
+  "Bizum (mismo comercio y terminal de Redsys)": "Bizum (same Redsys merchant and terminal)",
+  "Activado: botón «Pagar con Bizum» en el checkout": "On: “Pay with Bizum” button at checkout",
+  "Bizum: elige activado o desactivado.": "Bizum: choose on or off.",
   "Solo si usas Redsys en lugar de Stripe o PAYCOMET.":
     "Only if you use Redsys instead of Stripe or PAYCOMET.",
   "Solo sin texto alternativo": "Only without alt text",
