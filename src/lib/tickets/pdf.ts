@@ -24,7 +24,7 @@ import { shownPassengers, ticketPages, type TicketPage } from "./display";
 import { site } from "@/lib/site";
 import { siteUrl } from "@/lib/seo/site-url";
 import { checkinUrl } from "./codes";
-import { meetingLabel, meetingMapHref, meetingText } from "./maps";
+import { meetingMapHref, meetingText, ticketMeetingLabel } from "./maps";
 import { formatPrice, formatTime } from "@/lib/tours/format";
 
 /*
@@ -348,7 +348,7 @@ async function drawTicket(
   const seats = Math.max(line.travellers, passengers.length, 1);
   const boarding = new Date(Date.parse(line.startsAt) - BOARDING_MINUTES * 60_000).toISOString();
   // Shared place text and pin (owner, 2026-12-22); the mini-map keeps its label.
-  const meeting = meetingLabel(line);
+  const meeting = ticketMeetingLabel(line);
   const mapLabel = meetingText(line).split(/[,.(]/)[0];
   const mapsHref = meetingMapHref(line);
   const ticketUrl = `${siteUrl()}/reservar/ticket?id=${bundle.booking.id}`;
@@ -632,10 +632,21 @@ async function drawTicket(
   const nm = fit(holder, fonts.bold, 15, half - 12);
   page.drawText(nm.text, { x: left, y: Y(y + 22), size: nm.size, font: fonts.bold, color: INK });
   label(page, fonts, "Documento", left + half, Y(y));
-  page.drawText(pdfSafe(me.documentId || "-"), {
+  const docFit = fit(me.documentId || "-", fonts.bold, 13, innerW / 4 - 10);
+  page.drawText(docFit.text, {
     x: left + half,
     y: Y(y + 22),
-    size: 13,
+    size: docFit.size,
+    font: fonts.bold,
+    color: INK,
+  });
+  // Phone of this passenger (owner, 2026-12-23).
+  label(page, fonts, "Teléfono", left + half + innerW / 4, Y(y));
+  const tel = fit(me.phone || "-", fonts.bold, 13, innerW / 4);
+  page.drawText(tel.text, {
+    x: left + half + innerW / 4,
+    y: Y(y + 22),
+    size: tel.size,
     font: fonts.bold,
     color: INK,
   });

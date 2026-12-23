@@ -22,8 +22,8 @@ export const fr: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Écrivez-nous ou appelez-nous et nous vous aidons à choisir excursion, date et point de départ.",
   España: "Espagne",
-  "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
-    "Excursions d'une journée chaque dimanche depuis Barcelone : Andorre, neige dans les Pyrénées, Carcassonne, Vall de Núria et Alquézar, en autocar.",
+  "Excursiones de un día desde Barcelona en autocar y con guía: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en fin de semana.":
+    "Excursions d'une journée depuis Barcelone en autocar avec guide : neige en Andorre et à Grandvalira, Aigüestortes et Vall de Núria. Départs le week-end.",
   "Excursiones de un día desde Barcelona, cada domingo.":
     "Excursions d'une journée depuis Barcelone, chaque dimanche.",
   "Excursiones destacadas": "Excursions à la une",
@@ -74,6 +74,8 @@ export const fr: Dictionary = {
   Ripollès: "Ripollès",
   "La Garrotxa": "La Garrotxa",
   Aigüestortes: "Aigüestortes",
+  Andorra: "Andorre",
+  "Vall de Núria": "Vall de Núria",
   Tripcelona: "Tripcelona",
   Destinos: "Destinations",
   Alquézar: "Alquézar",
@@ -155,8 +157,8 @@ export const fr: Dictionary = {
   "Presupuesto sin compromiso": "Devis sans engagement",
   "Excursiones de un día desde Barcelona | Tripcelona":
     "Excursions d'une journée depuis Barcelone | Tripcelona",
-  "Excursiones de un día en autocar desde Barcelona: Andorra, nieve en La Molina, Carcassonne, Vall de Núria y Alquézar. Salidas en grupo los domingos.":
-    "Excursions d'une journée en autocar depuis Barcelone : Andorre, neige à La Molina, Carcassonne, Vall de Núria et Alquézar. Départs en groupe le dimanche.",
+  "Excursiones de un día en autocar desde Barcelona: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en grupo con guía. Reserva online.":
+    "Excursions d'une journée en autocar depuis Barcelone : neige en Andorre et à Grandvalira, Aigüestortes et Vall de Núria. Départs en groupe avec guide.",
   Completo: "Complet",
   "Quedan {n}": "Plus que {n}",
   "{n} libres": "{n} libres",
@@ -252,8 +254,8 @@ export const fr: Dictionary = {
   Limpiar: "Effacer",
   "Ofertas de viajes: excursiones de un día desde Barcelona":
     "Offres de voyages : excursions d'une journée depuis Barcelone",
-  "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
-    "Excursions en groupe chaque dimanche depuis Barcelone : Andorre, La Molina, Carcassonne, Vall de Núria et Alquézar. Filtrez par destination, mois et prix.",
+  "Excursiones en grupo desde Barcelona: Andorra y Grandvalira, Aigüestortes y Vall de Núria. Filtra por destino, mes, duración y precio y reserva online.":
+    "Excursions en groupe depuis Barcelone : Andorre et Grandvalira, Aigüestortes et Vall de Núria. Filtrez par destination, mois et prix, réservez en ligne.",
   Excursiones: "Excursions",
   "Excursiones de un día cada domingo desde Plaça de Catalunya, Barcelona.":
     "Excursions d'une journée chaque dimanche depuis la Plaça de Catalunya, Barcelone.",
@@ -300,7 +302,6 @@ export const fr: Dictionary = {
   "Salida desde {place}": "Départ depuis {place}",
   "al lado de Plaça de Catalunya": "à côté de la Plaça de Catalunya",
   "Confirmación por email": "Confirmation par e-mail",
-  "Distinción Tripadvisor.": "Distinction Tripadvisor.",
   "Todas las fechas publicadas están completas.": "Toutes les dates publiées sont complètes.",
   "Estamos preparando nuevas fechas para esta excursión.":
     "Nous préparons de nouvelles dates pour cette excursion.",
@@ -542,6 +543,7 @@ export const fr: Dictionary = {
   "Nuestra galería": "Notre galerie",
   "Foto anterior": "Photo précédente",
   "Foto siguiente": "Photo suivante",
+  "+{n} fotos": "+{n} photos",
   "Foto {n} de {total}": "Photo {n} sur {total}",
   "Galería de fotos de las excursiones": "Galerie de photos de nos excursions",
   "Blog: ideas y guías para excursiones desde Barcelona":
@@ -729,9 +731,10 @@ export const fr: Dictionary = {
   "{n} reseñas en Google": "{n} avis sur Google",
   "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.":
     "Vérifiez bien votre e-mail : nous y enverrons votre billet, que vous devrez présenter le jour de l'excursion.",
-  "Cancelación gratuita hasta 14 días antes de la excursión.":
-    "Annulation gratuite jusqu'à 14 jours avant l'excursion.",
-  "A partir de entonces, no hay reembolso.": "Passé ce délai, aucun remboursement.",
+  "Cancelación gratuita hasta 14 días antes del viaje.":
+    "Annulation gratuite jusqu'à 14 jours avant le voyage.",
+  "Después, no podemos devolverte el dinero.":
+    "Passé ce délai, nous ne pouvons pas vous rembourser.",
   EXCELENTE: "EXCELLENT",
   "MUY BUENO": "TRÈS BIEN",
   BUENO: "BIEN",
@@ -863,4 +866,15 @@ export const fr: Dictionary = {
   "Descargar el ticket de {name} (PDF)": "Télécharger le billet de {name} (PDF)",
   "QR personal: muéstralo al subir al bus. Llega {n} minutos antes.":
     "QR personnel : montrez-le en montant dans le bus. Arrivez {n} minutes en avance.",
+  Apellidos: "Nom de famille",
+  "Pasajero {n}": "Passager {n}",
+  "Escribe el nombre.": "Écrivez le prénom.",
+  "Escribe los apellidos.": "Écrivez le nom de famille.",
+  "Escribe un teléfono válido o déjalo vacío.": "Écrivez un téléphone valide ou laissez vide.",
+  "Datos de cada pasajero": "Informations de chaque passager",
+  "Cada pasajero recibe su propio ticket con su nombre y su código QR. Escribe el nombre y los apellidos de cada uno.":
+    "Chaque passager reçoit son propre billet avec son nom et son QR code. Écrivez le prénom et le nom de chacun.",
+  "Añadir el nombre de cada pasajero": "Ajouter le nom de chaque passager",
+  "Escribe tu número de teléfono.": "Écrivez votre numéro de téléphone.",
+  "Escribe un número de teléfono válido.": "Écrivez un numéro de téléphone valide.",
 };

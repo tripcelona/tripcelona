@@ -144,7 +144,14 @@ export function CheckoutForm({
           <PaymentMethodCard gateway={provider} />
           <PaymentTrust rating={rating} className="mt-4" />
 
-          <div className="mt-5">
+          <p className="mt-5 text-sm text-secondary">
+            <strong className="font-semibold text-primary">
+              {t("Cancelación gratuita hasta 14 días antes del viaje.")}
+            </strong>{" "}
+            {t("Después, no podemos devolverte el dinero.")}
+          </p>
+
+          <div className="mt-4">
             <Checkbox
               name="terms"
               required

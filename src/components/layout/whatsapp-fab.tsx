@@ -35,8 +35,8 @@ function PathWatcher({ onChange }: { onChange: (path: string) => void }) {
 /**
  * Floating WhatsApp button (owner brief 2026-12-10): fixed bottom-right, a
  * 56×56 square with 16px corners, the WhatsApp badge icon in its real brand
- * colors (owner icon, 2026-12-11) and a light shadow. It never moves: no
- * animation (the owner removed the blue dot on 2026-12-11).
+ * colors (owner icon, 2026-12-11) and a light shadow. The button itself
+ * never moves; a soft green glow breathes behind it (owner, 2026-12-23).
  * The message is already written for the page and the language. On wide
  * screens it is a smaller 48px square (owner, 2026-12-18).
  */
@@ -106,6 +106,7 @@ export function WhatsAppFab({ href }: { href: string }) {
           // ticket in the hero, so it is a small icon-only square everywhere.
           className="tc-whatsapp-fab fixed right-4 z-40 flex size-14 items-center justify-center rounded-[16px] text-white shadow-[0_8px_20px_-6px_rgba(37,211,102,0.55)] md:right-5 md:size-12 md:rounded-[14px]"
         >
+          <span aria-hidden="true" className="tc-wa-glow" />
           <WhatsAppBadgeIcon className="size-14 shrink-0 md:size-12" />
         </a>
       </aside>

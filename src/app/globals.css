@@ -160,6 +160,39 @@
   body:has([data-cookie-banner]) .tc-whatsapp-fab {
     display: none;
   }
+
+  /* Soft green glow behind the WhatsApp button (owner, 2026-12-23, option
+     "tanaffos hadi"): a light blurred halo that slowly rises and fades, like
+     calm breathing. The icon itself never changes. Hidden for people who ask
+     for less motion. */
+  .tc-wa-glow {
+    position: absolute;
+    inset: -4px;
+    z-index: -1;
+    border-radius: 22px;
+    background: #25d366;
+    filter: blur(12px);
+    pointer-events: none;
+    opacity: 0.15;
+    animation: tc-wa-breathe 3.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc-wa-glow {
+      display: none;
+    }
+  }
+}
+
+@keyframes tc-wa-breathe {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.08);
+  }
 }
 
 @utility container-site {

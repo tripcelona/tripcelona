@@ -1,3 +1,4 @@
+import { stripLinks } from "@/lib/content/linked-text";
 import { localizePath, type Locale } from "@/lib/i18n/config";
 import type { SiteSettings } from "@/lib/settings";
 import { site } from "@/lib/site";
@@ -92,7 +93,7 @@ export function faqJsonLd(faqs: { question: string; answer: string }[]): Json | 
     mainEntity: faqs.map((f) => ({
       "@type": "Question",
       name: f.question,
-      acceptedAnswer: { "@type": "Answer", text: f.answer },
+      acceptedAnswer: { "@type": "Answer", text: stripLinks(f.answer) },
     })),
   };
 }

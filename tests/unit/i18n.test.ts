@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { dictionaryFor, createT } from "@/lib/i18n/translate";
-import { locales } from "@/lib/i18n/config";
+import { locales, localizePath, splitLocale } from "@/lib/i18n/config";
 import { HOME_DEFAULTS } from "@/lib/site-content-shared";
 import { MONTHS_ES } from "@/lib/search";
 import { DURATION_BUCKETS, PRICE_BUCKETS } from "@/lib/tours/filters";
@@ -80,5 +80,18 @@ describe("matchLocale (automatic language)", () => {
     expect(matchLocale("en-US,en;q=0.9,es;q=0.8")).toBe("en");
     expect(matchLocale("zh-CN,zh;q=0.9,es;q=0.8")).toBeNull();
     expect(matchLocale("*")).toBeNull();
+  });
+});
+
+describe("splitLocale (language switcher links)", () => {
+  it("strips the internal /es prefix of a Spanish page", () => {
+    expect(splitLocale("/es/sobre-nosotros")).toEqual({ locale: "es", path: "/sobre-nosotros" });
+    expect(splitLocale("/es")).toEqual({ locale: "es", path: "/" });
+    expect(localizePath(splitLocale("/es/blog/x").path, "en")).toBe("/en/blog/x");
+  });
+  it("keeps the other languages and unprefixed paths", () => {
+    expect(splitLocale("/en/excursiones/x")).toEqual({ locale: "en", path: "/excursiones/x" });
+    expect(splitLocale("/excursiones/x")).toEqual({ locale: "es", path: "/excursiones/x" });
+    expect(splitLocale("/")).toEqual({ locale: "es", path: "/" });
   });
 });

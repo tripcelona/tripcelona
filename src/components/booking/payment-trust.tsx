@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Landmark, ShieldCheck, Star } from "lucide-react";
 import { useLocale, useT } from "@/components/i18n/provider";
-import { PAYPAL_LOGO, TRUST_PAYMENT_LOGOS } from "@/lib/brand-assets";
+import { GOOGLE_PROFILE_URL, PAYPAL_LOGO, TRUST_PAYMENT_LOGOS } from "@/lib/brand-assets";
 
 /** Redsys mark (Simple Icons, CC0) in its brand orange. */
 function RedsysMark() {
@@ -28,7 +28,7 @@ const chip =
 
 /**
  * Trust block near the payment (owner, 2026-12-18): "verified bank apps", the
- * ways to pay (PayPal, transfer, Bizum, Stripe, Apple Pay, Redsys) and the
+ * ways to pay (PayPal, transfer, Stripe, Redsys) and the
  * Google Maps rating underneath.
  */
 export function PaymentTrust({
@@ -79,7 +79,7 @@ export function PaymentTrust({
       </ul>
       {rating && score && (
         <a
-          href="https://www.google.com/maps/search/?api=1&query=Tripcelona"
+          href={GOOGLE_PROFILE_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-3 flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm text-secondary transition hover:bg-tertiary"

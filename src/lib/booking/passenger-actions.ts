@@ -44,19 +44,46 @@ export async function savePassengers(
   const rows: {
     booking_id: string;
     name: string;
+    first_name: string;
+    last_name: string;
+    phone: string | null;
     document_id: string | null;
     position: number;
   }[] = [];
-  for (const line of bundle.lines) {
+  // Owner 2026-12-23: first name + surname per passenger (required, each gets
+  // their own ticket); phone (required for the booker) and ID document are optional.
+  for (const [lineIndex, line] of bundle.lines.entries()) {
     for (let i = 0; i < line.travellers; i++) {
-      const nameKey = `name:${line.bookingId}:${i}`;
+      // The person who booked (first passenger) must give a phone number.
+      const booker = lineIndex === 0 && i === 0;
+      const firstKey = `first:${line.bookingId}:${i}`;
+      const lastKey = `last:${line.bookingId}:${i}`;
+      const phoneKey = `phone:${line.bookingId}:${i}`;
       const docKey = `doc:${line.bookingId}:${i}`;
-      const name = clean(form.get(nameKey)).slice(0, 120);
+      const first = clean(form.get(firstKey)).slice(0, 60);
+      const last = clean(form.get(lastKey)).slice(0, 80);
+      const phone = clean(form.get(phoneKey)).slice(0, 30);
       const doc = clean(form.get(docKey)).slice(0, 40);
-      values[nameKey] = name;
+      values[firstKey] = first;
+      values[lastKey] = last;
+      values[phoneKey] = phone;
       values[docKey] = doc;
-      if (name.length < 2) errors[nameKey] = "Escribe el nombre y apellidos.";
-      rows.push({ booking_id: line.bookingId, name, document_id: doc || null, position: i });
+      if (!first) errors[firstKey] = "Escribe el nombre.";
+      if (!last) errors[lastKey] = "Escribe los apellidos.";
+      if (booker && !phone) errors[phoneKey] = "Escribe tu número de teléfono.";
+      else if (phone && !/^\+?[\d\s().-]{6,25}$/.test(phone))
+        errors[phoneKey] = booker
+          ? "Escribe un número de teléfono válido."
+          : "Escribe un teléfono válido o déjalo vacío.";
+      rows.push({
+        booking_id: line.bookingId,
+        name: `${first} ${last}`.trim(),
+        first_name: first,
+        last_name: last,
+        phone: phone || null,
+        document_id: doc || null,
+        position: i,
+      });
     }
   }
   if (Object.keys(errors).length) {

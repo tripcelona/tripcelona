@@ -22,8 +22,8 @@ export const it: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Scrivici o chiamaci e ti aiutiamo a scegliere escursione, data e punto di partenza.",
   España: "Spagna",
-  "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
-    "Gite di un giorno ogni domenica da Barcellona: Andorra, neve sui Pirenei, Carcassonne, Vall de Núria e Alquézar, in pullman con guida.",
+  "Excursiones de un día desde Barcelona en autocar y con guía: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en fin de semana.":
+    "Gite di un giorno da Barcellona in pullman con guida: neve in Andorra e a Grandvalira, Aigüestortes e Vall de Núria. Partenze nel fine settimana.",
   "Excursiones de un día desde Barcelona, cada domingo.":
     "Gite di un giorno da Barcellona, ogni domenica.",
   "Excursiones destacadas": "Escursioni in evidenza",
@@ -74,6 +74,8 @@ export const it: Dictionary = {
   Ripollès: "Ripollès",
   "La Garrotxa": "La Garrotxa",
   Aigüestortes: "Aigüestortes",
+  Andorra: "Andorra",
+  "Vall de Núria": "Vall de Núria",
   Tripcelona: "Tripcelona",
   Destinos: "Destinazioni",
   Alquézar: "Alquézar",
@@ -153,8 +155,8 @@ export const it: Dictionary = {
   "Presupuesto sin compromiso": "Preventivo senza impegno",
   "Excursiones de un día desde Barcelona | Tripcelona":
     "Gite di un giorno da Barcellona | Tripcelona",
-  "Excursiones de un día en autocar desde Barcelona: Andorra, nieve en La Molina, Carcassonne, Vall de Núria y Alquézar. Salidas en grupo los domingos.":
-    "Gite di un giorno in pullman da Barcellona: Andorra, neve a La Molina, Carcassonne, Vall de Núria e Alquézar. Partenze di gruppo la domenica. Prenota online.",
+  "Excursiones de un día en autocar desde Barcelona: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en grupo con guía. Reserva online.":
+    "Gite di un giorno in pullman da Barcellona: neve in Andorra e a Grandvalira, Aigüestortes e Vall de Núria. Partenze di gruppo con guida. Prenota online.",
   Completo: "Esaurito",
   "Quedan {n}": "Ne restano {n}",
   "{n} libres": "{n} liberi",
@@ -250,8 +252,8 @@ export const it: Dictionary = {
   Limpiar: "Cancella",
   "Ofertas de viajes: excursiones de un día desde Barcelona":
     "Offerte di viaggio: gite di un giorno da Barcellona",
-  "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
-    "Gite di gruppo ogni domenica da Barcellona: Andorra, La Molina, Carcassonne, Vall de Núria e Alquézar. Filtra per destinazione, mese, durata e prezzo.",
+  "Excursiones en grupo desde Barcelona: Andorra y Grandvalira, Aigüestortes y Vall de Núria. Filtra por destino, mes, duración y precio y reserva online.":
+    "Gite di gruppo da Barcellona: Andorra e Grandvalira, Aigüestortes e Vall de Núria. Filtra per destinazione, mese, durata e prezzo e prenota online.",
   Excursiones: "Escursioni",
   "Excursiones de un día cada domingo desde Plaça de Catalunya, Barcelona.":
     "Gite di un giorno ogni domenica da Plaça de Catalunya, Barcellona.",
@@ -298,7 +300,6 @@ export const it: Dictionary = {
   "Salida desde {place}": "Partenza da {place}",
   "al lado de Plaça de Catalunya": "accanto a Plaça de Catalunya",
   "Confirmación por email": "Conferma via email",
-  "Distinción Tripadvisor.": "Riconoscimento Tripadvisor.",
   "Todas las fechas publicadas están completas.": "Tutte le date pubblicate sono esaurite.",
   "Estamos preparando nuevas fechas para esta excursión.":
     "Stiamo preparando nuove date per questa escursione.",
@@ -533,6 +534,7 @@ export const it: Dictionary = {
   "Nuestra galería": "La nostra galleria",
   "Foto anterior": "Foto precedente",
   "Foto siguiente": "Foto successiva",
+  "+{n} fotos": "+{n} foto",
   "Foto {n} de {total}": "Foto {n} di {total}",
   "Galería de fotos de las excursiones": "Galleria fotografica delle escursioni",
   "Blog: ideas y guías para excursiones desde Barcelona":
@@ -718,9 +720,9 @@ export const it: Dictionary = {
   "{n} reseñas en Google": "{n} recensioni su Google",
   "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.":
     "Controlla bene la tua email: ti invieremo lì il biglietto, che dovrai mostrare il giorno della gita.",
-  "Cancelación gratuita hasta 14 días antes de la excursión.":
-    "Cancellazione gratuita fino a 14 giorni prima della gita.",
-  "A partir de entonces, no hay reembolso.": "Dopo questa data non è previsto alcun rimborso.",
+  "Cancelación gratuita hasta 14 días antes del viaje.":
+    "Cancellazione gratuita fino a 14 giorni prima del viaggio.",
+  "Después, no podemos devolverte el dinero.": "Dopo, non possiamo restituirti il denaro.",
   EXCELENTE: "ECCELLENTE",
   "MUY BUENO": "MOLTO BUONO",
   BUENO: "BUONO",
@@ -852,4 +854,15 @@ export const it: Dictionary = {
   "Descargar el ticket de {name} (PDF)": "Scarica il biglietto di {name} (PDF)",
   "QR personal: muéstralo al subir al bus. Llega {n} minutos antes.":
     "QR personale: mostralo salendo sul bus. Arriva {n} minuti prima.",
+  Apellidos: "Cognome",
+  "Pasajero {n}": "Passeggero {n}",
+  "Escribe el nombre.": "Scrivi il nome.",
+  "Escribe los apellidos.": "Scrivi il cognome.",
+  "Escribe un teléfono válido o déjalo vacío.": "Scrivi un telefono valido o lascialo vuoto.",
+  "Datos de cada pasajero": "Dati di ogni passeggero",
+  "Cada pasajero recibe su propio ticket con su nombre y su código QR. Escribe el nombre y los apellidos de cada uno.":
+    "Ogni passeggero riceve il proprio biglietto con il suo nome e il suo codice QR. Scrivi nome e cognome di ciascuno.",
+  "Añadir el nombre de cada pasajero": "Aggiungi il nome di ogni passeggero",
+  "Escribe tu número de teléfono.": "Scrivi il tuo numero di telefono.",
+  "Escribe un número de teléfono válido.": "Scrivi un numero di telefono valido.",
 };

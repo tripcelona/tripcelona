@@ -1,5 +1,7 @@
 "use client";
 
+import { LinkedText } from "./linked-text";
+import { stripLinks } from "@/lib/content/linked-text";
 import { ChevronDown, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/field";
@@ -16,7 +18,7 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
   const shown = useMemo(() => {
     const term = fold(q.trim());
     if (!term) return faqs;
-    return faqs.filter((f) => fold(`${f.question} ${f.answer}`).includes(term));
+    return faqs.filter((f) => fold(`${f.question} ${stripLinks(f.answer)}`).includes(term));
   }, [faqs, q]);
   const groups = useMemo(() => {
     const map = new Map<string, Faq[]>();
@@ -73,7 +75,7 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
                 <div className="space-y-2 pb-5 text-tertiary">
                   {f.answer.split(/\n{2,}/).map((para, i) => (
                     <p key={i} className="whitespace-pre-line">
-                      {para}
+                      <LinkedText text={para} />
                     </p>
                   ))}
                 </div>

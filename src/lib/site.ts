@@ -9,7 +9,8 @@
  * ticket PDFs and the fallback for Admin > Ajustes all derive from it.
  * The production value also lives in the `settings` table (phone/whatsapp).
  */
-const PHONE = "+34 672 43 50 80";
+// TEMP 2026-12-23: WhatsApp +34 672 43 50 80 is under review; restore it when the account is back.
+const PHONE = "+34 668 50 58 29";
 const PHONE_DIGITS = PHONE.replace(/[^\d]/g, "");
 
 export const site = {
@@ -59,25 +60,14 @@ export const footerColumns: { title: string; links: { label: string; href: strin
   {
     title: "Destinos",
     links: [
-      {
-        label: "Ripollès",
-        href: "/excursiones/el-reto-del-pirineo-exploracion-de-queralbs-y-el-mitico-vall-de-nuria",
-      },
-      {
-        label: "La Garrotxa",
-        href: "/excursiones/la-ruta-del-fuego-exploracion-en-fageda-den-jorda-y-castellfollit-de-la-roca",
-      },
+      { label: "Andorra", href: "/excursiones/andorra-la-vella-mercado-de-navidad" },
       {
         label: "Aigüestortes",
         href: "/excursiones/el-corazon-salvaje-del-pirineo-aiguestortes-y-el-lago-de-sant-maurici",
       },
       {
-        label: "Rupit y Tavertet",
-        href: "/excursiones/la-magia-rural-de-cataluna-escapada-a-rupit-y-tavertet",
-      },
-      {
-        label: "Alquézar",
-        href: "/excursiones/el-canon-del-vero-alquezar-y-la-ruta-de-las-pasarelas",
+        label: "Vall de Núria",
+        href: "/excursiones/el-reto-del-pirineo-exploracion-de-queralbs-y-el-mitico-vall-de-nuria",
       },
     ],
   },

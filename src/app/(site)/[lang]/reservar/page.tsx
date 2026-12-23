@@ -69,7 +69,7 @@ async function Checkout({
     );
   const departureId = first(params.salida) ?? "";
   const travellers = Number.parseInt(first(params.personas) ?? "1", 10) || 1;
-  const departure = departureId ? await getCheckoutDeparture(departureId) : null;
+  const departure = departureId ? await getCheckoutDeparture(departureId, locale) : null;
 
   if (!departure) return <NoDeparture locale={locale} />;
 

@@ -1,5 +1,11 @@
 import { site } from "@/lib/site";
-import { meetingLabel, meetingMapHref } from "@/lib/tickets/maps";
+import { meetingMapHref, ticketMeetingLabel } from "@/lib/tickets/maps";
+import {
+  TICKET_MEETING_AFTER,
+  TICKET_MEETING_BEFORE,
+  TICKET_MEETING_ES,
+  TICKET_MEETING_LINK,
+} from "@/lib/tours/meeting-place";
 import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
 
 /**
@@ -89,7 +95,8 @@ function tripFacts(b: EmailBooking): [string, string][] {
 }
 
 /** Same sentence as the product page and the FAQ (owner's rule). */
-const CANCELLATION = "Cancelación gratuita hasta 14 días antes de la excursión.";
+const CANCELLATION =
+  "Cancelación gratuita hasta 14 días antes del viaje. Después, no podemos devolverte el dinero.";
 
 export function confirmationEmail(
   b: EmailBooking,
@@ -97,7 +104,7 @@ export function confirmationEmail(
   ticket?: { lines: TicketEmailLine[]; wallet?: EmailWallet },
 ) {
   const facts = tripFacts(b);
-  const meeting = meetingLabel(b.tour);
+  const meeting = ticketMeetingLabel(b.tour);
   const mapsHref = meetingMapHref(b.tour);
   const packing = b.tour.packingList;
   // With the ticket lines, the email shows the e-ticket card itself (times,
@@ -107,7 +114,7 @@ export function confirmationEmail(
 ${rows([["Total pagado", `${formatPrice(b.cart?.totalCents ?? b.totalCents)} (IVA incluido)`]])}`
     : `${rows(facts)}
 <h2 style="font-size:17px;margin:20px 0 6px">Punto de encuentro</h2>
-<p style="margin:0 0 12px">${esc(meeting)}</p>
+<p style="margin:0 0 12px">${meetingHtml(meeting, mapsHref)}</p>
 ${emailButton(mapsHref, "Abrir en Google Maps &rarr;", "#003882")}`;
   const html = layout(
     `Reserva confirmada ${b.reference}`,
@@ -144,7 +151,7 @@ ${
     ``,
     textRows(facts),
     ``,
-    `Punto de encuentro: ${meeting}`,
+    `Punto de encuentro: ${meeting === TICKET_MEETING_ES ? meeting.charAt(0).toLowerCase() + meeting.slice(1) : meeting}`,
     `Cómo llegar (Google Maps): ${mapsHref}`,
     ...(packing.length ? [``, `Qué llevar:`, ...packing.map((p) => `- ${p}`)] : []),
     ``,
@@ -381,8 +388,14 @@ function emailButton(
  * boarding / departure / return times, reference and passengers, then the
  * meeting point with the Google Maps button and the wallet buttons.
  */
+/** The meeting point for an email, with "este punto de Google Maps" linked to the pin. */
+function meetingHtml(meeting: string, maps: string, color = "#003882") {
+  if (meeting !== TICKET_MEETING_ES) return esc(meeting);
+  return `${esc(TICKET_MEETING_BEFORE)}<a href="${esc(maps)}" style="color:${color};text-decoration:underline">${esc(TICKET_MEETING_LINK)}</a>${esc(TICKET_MEETING_AFTER)}`;
+}
+
 export function ticketBlock(l: TicketEmailLine, wallet?: EmailWallet): string {
-  const meeting = meetingLabel(l);
+  const meeting = ticketMeetingLabel(l);
   const maps = meetingMapHref(l);
   const boarding = new Date(Date.parse(l.startsAt) - BOARDING_MINUTES * 60_000).toISOString();
   const times: [string, string, boolean][] = [
@@ -459,7 +472,7 @@ ${
 </tr></table></td></tr>
 <tr><td style="padding:0 22px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3fa;border-radius:16px"><tr><td style="padding:16px 18px">
 <div style="font-size:11px;font-weight:bold;letter-spacing:.8px;color:#003882;text-transform:uppercase">&#128205; Punto de encuentro</div>
-<div style="font-size:15px;font-weight:bold;color:#0f1720;margin:6px 0 14px;line-height:1.4">${esc(meeting)}</div>
+<div style="font-size:15px;font-weight:bold;color:#0f1720;margin:6px 0 14px;line-height:1.4">${meetingHtml(meeting, maps)}</div>
 ${emailButton(maps, "Abrir en Google Maps &rarr;", "#003882", "#ffffff", true)}
 </td></tr></table></td></tr>
 ${walletButtons}
@@ -498,7 +511,7 @@ ${emailButton(urls.pdf, "Descargar todos los tickets (PDF)", "#fcb92c", "#0f1720
 
 /** Plain-text version of a ticket block. */
 export function ticketText(l: TicketEmailLine, wallet?: EmailWallet): string[] {
-  const meeting = meetingLabel(l);
+  const meeting = ticketMeetingLabel(l);
   const maps = meetingMapHref(l);
   const boarding = new Date(Date.parse(l.startsAt) - BOARDING_MINUTES * 60_000).toISOString();
   return [
@@ -509,7 +522,7 @@ export function ticketText(l: TicketEmailLine, wallet?: EmailWallet): string[] {
       ? [`Precio total: ${formatPrice(l.totalCents)} (IVA incluido)`]
       : []),
     `WhatsApp: ${site.phoneDisplay} (solo mensajes)`,
-    `Punto de encuentro: ${meeting}`,
+    `Punto de encuentro: ${meeting === TICKET_MEETING_ES ? meeting.charAt(0).toLowerCase() + meeting.slice(1) : meeting}`,
     `Cómo llegar (Google Maps): ${maps}`,
     ...l.passengers.map((p, i) =>
       l.passengerPdfs?.[i]

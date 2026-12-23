@@ -66,9 +66,13 @@ export function localizePath(href: string, locale: Locale): string {
   return `/${locale}${href}`;
 }
 
-/** "/en/excursiones/x" -> { locale: "en", path: "/excursiones/x" }; no prefix means Spanish. */
+/**
+ * "/en/excursiones/x" -> { locale: "en", path: "/excursiones/x" }; no prefix means Spanish.
+ * "/es/x" (the internal path of a Spanish page while it renders) also gives "/x",
+ * so the language links never point at "/en/es/x".
+ */
 export function splitLocale(pathname: string): { locale: Locale; path: string } {
   const m = pathname.match(/^\/([a-z]{2})(\/.*)?$/);
-  if (m && isLocale(m[1]) && m[1] !== defaultLocale) return { locale: m[1], path: m[2] || "/" };
+  if (m && isLocale(m[1])) return { locale: m[1], path: m[2] || "/" };
   return { locale: defaultLocale, path: pathname };
 }
