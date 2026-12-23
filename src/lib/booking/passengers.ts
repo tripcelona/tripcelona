@@ -3,7 +3,15 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getTourCovers } from "@/lib/tours/queries";
 import type { BookingDetails } from "./details";
 
-export type Passenger = { name: string; documentId: string | null };
+export type Passenger = {
+  /** Full name (first + last), as printed everywhere. */
+  name: string;
+  documentId: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  /** Optional phone / WhatsApp (owner, 2026-12-23). */
+  phone?: string | null;
+};
 
 /** One ticket per booking line: a single booking, or every line of a paid cart. */
 export type TicketLine = {
@@ -67,7 +75,7 @@ export async function getTicketBundle(booking: BookingDetails): Promise<TicketBu
   const [{ data: rows, error }, { data: anchor, error: anchorError }, covers] = await Promise.all([
     db
       .from("booking_travellers")
-      .select("booking_id, name, document_id, position")
+      .select("booking_id, name, first_name, last_name, phone, document_id, position")
       .in("booking_id", ids)
       .order("position"),
     db.from("bookings").select("passengers_completed_at").eq("id", booking.id).maybeSingle(),
@@ -82,7 +90,13 @@ export async function getTicketBundle(booking: BookingDetails): Promise<TicketBu
     coverUrl: covers[l.slug] ?? null,
     passengers: (rows ?? [])
       .filter((r) => r.booking_id === l.bookingId)
-      .map((r) => ({ name: r.name, documentId: r.document_id })),
+      .map((r) => ({
+        name: r.name,
+        documentId: r.document_id,
+        firstName: r.first_name,
+        lastName: r.last_name,
+        phone: r.phone,
+      })),
   }));
   return { booking, lines, completedAt: anchor?.passengers_completed_at ?? null };
 }

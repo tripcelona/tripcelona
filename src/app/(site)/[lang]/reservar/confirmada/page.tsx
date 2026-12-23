@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { BookingSummary } from "@/components/booking/booking-summary";
+import { PassengerForm } from "@/components/booking/passenger-form";
 import { ClearCart } from "@/components/cart/clear-cart";
 import { TrackOnMount } from "@/components/tracking/tracking";
 import { Illustration } from "@/components/illustrations/illustration";
@@ -14,6 +15,7 @@ import { getTicketBundle } from "@/lib/booking/passengers";
 import { site } from "@/lib/site";
 import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
 import { MeetingPlace } from "@/components/tours/meeting-place";
+import { formatDateLong, formatTime } from "@/lib/tours/format";
 import { createT } from "@/lib/i18n/translate";
 import { isLocale } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
@@ -152,6 +154,37 @@ async function Confirmed({
       </p>
       <BookingSummary booking={booking} locale={locale} />
 
+      {/* Owner 2026-12-23: ask every passenger's name, surname and (optional)
+          WhatsApp right away, so each one gets their own ticket and QR. */}
+      {!bundle.completedAt && (
+        <section
+          id="datos-pasajeros"
+          className="mt-8 scroll-mt-24 rounded-3xl bg-secondary p-5 md:p-6"
+        >
+          <p className="text-sm font-semibold tracking-wide text-brand-secondary uppercase">
+            {t("Último paso")}
+          </p>
+          <h2 className="mt-1 text-display-sm">{t("Datos de cada pasajero")}</h2>
+          <p className="mt-1 mb-5 text-tertiary">
+            {t(
+              "Cada pasajero recibe su propio ticket con su nombre y su código QR. Escribe el nombre y los apellidos de cada uno.",
+            )}
+          </p>
+          <PassengerForm
+            bookingId={booking.id}
+            customerName={booking.customerName}
+            customerPhone={booking.phone}
+            lines={bundle.lines.map((l) => ({
+              bookingId: l.bookingId,
+              title: l.title,
+              when: `${formatDateLong(l.startsAt, locale)} · ${formatTime(l.startsAt, locale)}`,
+              travellers: l.travellers,
+              passengers: l.passengers,
+            }))}
+          />
+        </section>
+      )}
+
       <section
         id="pasajeros"
         className="mt-8 scroll-mt-24 rounded-3xl border-2 border-dashed border-yellow bg-yellow/5 p-5 md:p-6"
@@ -180,9 +213,7 @@ async function Confirmed({
             href={`/reservar/ticket?id=${booking.id}&editar=1`}
             className="font-medium text-brand-secondary underline"
           >
-            {bundle.completedAt
-              ? t("Editar pasajeros")
-              : t("Añadir el nombre de cada viajero al ticket (opcional)")}
+            {bundle.completedAt ? t("Editar pasajeros") : t("Añadir el nombre de cada pasajero")}
           </Link>
         </p>
       </section>

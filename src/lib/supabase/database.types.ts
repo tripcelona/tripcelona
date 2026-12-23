@@ -107,9 +107,12 @@ export type Database = {
           checked_in_by: string | null;
           created_at: string;
           document_id: string | null;
+          first_name: string | null;
           id: string;
+          last_name: string | null;
           name: string;
           notes: string | null;
+          phone: string | null;
           position: number;
           updated_at: string;
         };
@@ -121,9 +124,12 @@ export type Database = {
           checked_in_by?: string | null;
           created_at?: string;
           document_id?: string | null;
+          first_name?: string | null;
           id?: string;
+          last_name?: string | null;
           name: string;
           notes?: string | null;
+          phone?: string | null;
           position?: number;
           updated_at?: string;
         };
@@ -134,9 +140,12 @@ export type Database = {
           checked_in_by?: string | null;
           created_at?: string;
           document_id?: string | null;
+          first_name?: string | null;
           id?: string;
+          last_name?: string | null;
           name?: string;
           notes?: string | null;
+          phone?: string | null;
           position?: number;
           updated_at?: string;
         };
@@ -1274,6 +1283,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Enums"]["staff_role"];
       };
+      has_admin_access: { Args: { areas: string[] }; Returns: boolean };
       hit_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: boolean;

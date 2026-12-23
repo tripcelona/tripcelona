@@ -632,10 +632,21 @@ async function drawTicket(
   const nm = fit(holder, fonts.bold, 15, half - 12);
   page.drawText(nm.text, { x: left, y: Y(y + 22), size: nm.size, font: fonts.bold, color: INK });
   label(page, fonts, "Documento", left + half, Y(y));
-  page.drawText(pdfSafe(me.documentId || "-"), {
+  const docFit = fit(me.documentId || "-", fonts.bold, 13, innerW / 4 - 10);
+  page.drawText(docFit.text, {
     x: left + half,
     y: Y(y + 22),
-    size: 13,
+    size: docFit.size,
+    font: fonts.bold,
+    color: INK,
+  });
+  // Phone of this passenger (owner, 2026-12-23).
+  label(page, fonts, "Teléfono", left + half + innerW / 4, Y(y));
+  const tel = fit(me.phone || "-", fonts.bold, 13, innerW / 4);
+  page.drawText(tel.text, {
+    x: left + half + innerW / 4,
+    y: Y(y + 22),
+    size: tel.size,
     font: fonts.bold,
     color: INK,
   });
