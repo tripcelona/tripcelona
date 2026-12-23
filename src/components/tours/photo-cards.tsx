@@ -1,12 +1,11 @@
 "use client";
 
 /*
- * "Qué vas a vivir" from the owner's v2 mock: photo cards with a short
- * caption (the tour's highlights, in order): the first four photos only,
- * swipeable on a phone and a 2×2 grid from md up. Under them, one row of small
- * square thumbnails with every photo of the trip (swipe sideways when they
- * don't fit). Any card or thumbnail opens that exact photo in the full-screen
- * viewer (photo-viewer.tsx).
+ * "Qué vas a vivir" gallery (owner's layout, 2026-12-23): one big photo on top
+ * and a row of 4 small photos under it. When the trip has more photos than
+ * the 5 shown, the last small photo is darkened with "+N fotos" on it (N =
+ * photos not shown). Any photo opens that exact photo in the full-screen
+ * viewer (photo-viewer.tsx), where the arrows page through all of them.
  */
 import Image from "next/image";
 import { useRef } from "react";
@@ -15,106 +14,99 @@ import { PhotoCredit } from "@/components/ui/photo-credit";
 import type { TourImage } from "@/lib/tours/types";
 import { PhotoViewer, type PhotoViewerHandle } from "./photo-viewer";
 
-const CARDS = 4;
+const THUMBS = 4;
 
 export function PhotoCards({
   images,
   allImages,
-  captions,
   title,
 }: {
-  /** Photos for the cards (the cover is left out: it is already the hero). */
+  /** Photos for the gallery (the cover is left out: it is already the hero). */
   images: TourImage[];
-  /** Every photo of the trip, cover included, for the thumbnails and the viewer. */
+  /** Every photo of the trip, cover included, for the viewer (cover goes last). */
   allImages?: TourImage[];
-  captions: string[];
+  /** Kept for callers; the gallery has no captions any more. */
+  captions?: string[];
   title: string;
 }) {
   const t = useT();
   const viewer = useRef<PhotoViewerHandle>(null);
-  const all = allImages && allImages.length > 0 ? allImages : images;
+  // Viewer order = gallery order (big photo is 1/N), then the cover at the end.
+  const all = [...images, ...(allImages ?? []).filter((x) => !images.some((y) => y.url === x.url))];
   if (images.length === 0) return null;
 
-  const open = (index: number) => viewer.current?.open(index);
-  const openCard = (img: TourImage) =>
-    open(
-      Math.max(
-        0,
-        all.findIndex((x) => x.url === img.url),
-      ),
+  const [big, ...rest] = images;
+  const thumbs = rest.slice(0, THUMBS);
+  const hidden = all.length - 1 - thumbs.length;
+
+  const indexOf = (img: TourImage) =>
+    Math.max(
+      0,
+      all.findIndex((x) => x.url === img.url),
     );
+  const open = (img: TourImage) => viewer.current?.open(indexOf(img));
+  const label = (img: TourImage) =>
+    t("Foto {n} de {total}", { n: indexOf(img) + 1, total: all.length });
 
   return (
     <>
-      <ul
-        aria-label={t("Fotos: {title}", { title })}
-        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-1 pb-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
-      >
-        {images.slice(0, CARDS).map((img, i) => {
-          const caption = captions[i] ?? null;
-          return (
-            <li
-              key={img.url}
-              className="relative flex flex-[0_0_78%] snap-start flex-col overflow-hidden rounded-[18px] border border-[#E5EAEE] bg-white shadow-[0_10px_30px_rgba(4,34,75,0.10)] md:flex-auto"
-            >
-              <button
-                type="button"
-                onClick={() => openCard(img)}
-                aria-label={t("Foto {n} de {total}", {
-                  n: all.findIndex((x) => x.url === img.url) + 1,
-                  total: all.length,
-                })}
-                className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden bg-[#E3EDF8] md:aspect-[16/10]"
-              >
-                <Image
-                  src={img.url}
-                  alt={img.alt}
-                  fill
-                  loading="lazy"
-                  sizes="(min-width: 1024px) 340px, (min-width: 768px) 45vw, 78vw"
-                  className="object-cover object-[center_62%] transition-transform duration-600 group-hover:scale-[1.03] motion-reduce:transition-none"
-                />
-              </button>
-              <PhotoCredit
-                credit={img.credit}
-                link={false}
-                className="pointer-events-none top-3 right-3 bottom-auto"
-              />
-              {caption && (
-                <p className="px-5 pt-4 pb-5 text-[16px] leading-snug font-bold text-[#04224B]">
-                  {caption}
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <div className="relative overflow-hidden rounded-[20px] bg-[#E3EDF8] shadow-[0_10px_30px_rgba(4,34,75,0.10)]">
+        <button
+          type="button"
+          onClick={() => open(big)}
+          aria-label={label(big)}
+          className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden md:aspect-[16/10]"
+        >
+          <Image
+            src={big.url}
+            alt={big.alt}
+            fill
+            loading="lazy"
+            sizes="(min-width: 1024px) 700px, 100vw"
+            className="object-cover transition-transform duration-600 group-hover:scale-[1.02] motion-reduce:transition-none"
+          />
+        </button>
+        <PhotoCredit
+          credit={big.credit}
+          link={false}
+          className="pointer-events-none top-3 right-3 bottom-auto"
+        />
+      </div>
 
-      {all.length > 1 && (
+      {thumbs.length > 0 && (
         <ul
           aria-label={t("Fotos: {title}", { title })}
-          className="mt-4 -mx-4 flex touch-pan-x gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] md:mx-0 md:mt-6 md:px-0 [&::-webkit-scrollbar]:hidden"
+          className="mt-2 grid grid-cols-4 gap-2 md:mt-3 md:gap-3"
         >
-          {all.map((img, i) => (
-            <li key={img.url} className="shrink-0">
-              <button
-                type="button"
-                onClick={() => open(i)}
-                aria-label={t("Foto {n} de {total}", { n: i + 1, total: all.length })}
-                className="relative block size-16 overflow-hidden rounded-lg bg-[#E3EDF8] ring-1 ring-black/5 transition hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue md:size-[72px]"
-              >
-                <Image
-                  src={img.url}
-                  alt=""
-                  fill
-                  loading="lazy"
-                  quality={50}
-                  sizes="72px"
-                  className="object-cover"
-                />
-              </button>
-            </li>
-          ))}
+          {thumbs.map((img, i) => {
+            const more = i === thumbs.length - 1 && hidden > 0;
+            return (
+              <li key={img.url}>
+                <button
+                  type="button"
+                  onClick={() => open(img)}
+                  aria-label={
+                    more ? `${label(img)} · ${t("+{n} fotos", { n: hidden })}` : label(img)
+                  }
+                  className="group relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-xl bg-[#E3EDF8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue md:rounded-2xl"
+                >
+                  <Image
+                    src={img.url}
+                    alt=""
+                    fill
+                    loading="lazy"
+                    sizes="(min-width: 1024px) 170px, 25vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.05] motion-reduce:transition-none"
+                  />
+                  {more && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[15px] font-bold text-white md:text-lg">
+                      {t("+{n} fotos", { n: hidden })}
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 

@@ -25,7 +25,7 @@ import type { TourImage } from "@/lib/tours/types";
 export type PhotoViewerHandle = { open: (index: number) => void };
 
 const round =
-  "absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30 disabled:opacity-0 md:inline-flex";
+  "absolute top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur transition hover:bg-white/30 disabled:pointer-events-none disabled:opacity-0 md:size-11";
 
 export const PhotoViewer = forwardRef<PhotoViewerHandle, { images: TourImage[]; title: string }>(
   function PhotoViewer({ images, title }, ref) {
@@ -142,7 +142,7 @@ export const PhotoViewer = forwardRef<PhotoViewerHandle, { images: TourImage[]; 
           onClick={() => goTo(current - 1)}
           disabled={current === 0}
           aria-label={t("Foto anterior")}
-          className={`${round} left-4`}
+          className={`${round} left-3 md:left-4`}
         >
           <ChevronLeft aria-hidden size={24} />
         </button>
@@ -151,7 +151,7 @@ export const PhotoViewer = forwardRef<PhotoViewerHandle, { images: TourImage[]; 
           onClick={() => goTo(current + 1)}
           disabled={current >= total - 1}
           aria-label={t("Foto siguiente")}
-          className={`${round} right-4`}
+          className={`${round} right-3 md:right-4`}
         >
           <ChevronRight aria-hidden size={24} />
         </button>
