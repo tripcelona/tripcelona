@@ -22,8 +22,8 @@ export const fr: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Écrivez-nous ou appelez-nous et nous vous aidons à choisir excursion, date et point de départ.",
   España: "Espagne",
-  "Excursiones de un día cada domingo desde Barcelona: Andorra, nieve en el Pirineo, Carcassonne, Vall de Núria y Alquézar, en autocar y con guía.":
-    "Excursions d'une journée chaque dimanche depuis Barcelone : Andorre, neige dans les Pyrénées, Carcassonne, Vall de Núria et Alquézar, en autocar.",
+  "Excursiones de un día desde Barcelona en autocar y con guía: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en fin de semana.":
+    "Excursions d'une journée depuis Barcelone en autocar avec guide : neige en Andorre et à Grandvalira, Aigüestortes et Vall de Núria. Départs le week-end.",
   "Excursiones de un día desde Barcelona, cada domingo.":
     "Excursions d'une journée depuis Barcelone, chaque dimanche.",
   "Excursiones destacadas": "Excursions à la une",
@@ -157,8 +157,8 @@ export const fr: Dictionary = {
   "Presupuesto sin compromiso": "Devis sans engagement",
   "Excursiones de un día desde Barcelona | Tripcelona":
     "Excursions d'une journée depuis Barcelone | Tripcelona",
-  "Excursiones de un día en autocar desde Barcelona: Andorra, nieve en La Molina, Carcassonne, Vall de Núria y Alquézar. Salidas en grupo los domingos.":
-    "Excursions d'une journée en autocar depuis Barcelone : Andorre, neige à La Molina, Carcassonne, Vall de Núria et Alquézar. Départs en groupe le dimanche.",
+  "Excursiones de un día en autocar desde Barcelona: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en grupo con guía. Reserva online.":
+    "Excursions d'une journée en autocar depuis Barcelone : neige en Andorre et à Grandvalira, Aigüestortes et Vall de Núria. Départs en groupe avec guide.",
   Completo: "Complet",
   "Quedan {n}": "Plus que {n}",
   "{n} libres": "{n} libres",
@@ -254,8 +254,8 @@ export const fr: Dictionary = {
   Limpiar: "Effacer",
   "Ofertas de viajes: excursiones de un día desde Barcelona":
     "Offres de voyages : excursions d'une journée depuis Barcelone",
-  "Excursiones en grupo cada domingo desde Barcelona: Andorra, La Molina, Carcassonne, Vall de Núria y Alquézar. Filtra por destino, mes, duración y precio.":
-    "Excursions en groupe chaque dimanche depuis Barcelone : Andorre, La Molina, Carcassonne, Vall de Núria et Alquézar. Filtrez par destination, mois et prix.",
+  "Excursiones en grupo desde Barcelona: Andorra y Grandvalira, Aigüestortes y Vall de Núria. Filtra por destino, mes, duración y precio y reserva online.":
+    "Excursions en groupe depuis Barcelone : Andorre et Grandvalira, Aigüestortes et Vall de Núria. Filtrez par destination, mois et prix, réservez en ligne.",
   Excursiones: "Excursions",
   "Excursiones de un día cada domingo desde Plaça de Catalunya, Barcelona.":
     "Excursions d'une journée chaque dimanche depuis la Plaça de Catalunya, Barcelone.",
