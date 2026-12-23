@@ -718,9 +718,9 @@ export const ca: Dictionary = {
   "{n} reseñas en Google": "{n} ressenyes a Google",
   "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.":
     "Revisa bé el teu correu: t'hi enviarem el bitllet, que hauràs de mostrar el dia de l'excursió.",
-  "Cancelación gratuita hasta 14 días antes de la excursión.":
-    "Cancel·lació gratuïta fins a 14 dies abans de l'excursió.",
-  "A partir de entonces, no hay reembolso.": "A partir d'aleshores, no hi ha reemborsament.",
+  "Cancelación gratuita hasta 14 días antes del viaje.":
+    "Cancel·lació gratuïta fins a 14 dies abans del viatge.",
+  "Después, no podemos devolverte el dinero.": "Després, no et podem retornar els diners.",
   EXCELENTE: "EXCEL·LENT",
   "MUY BUENO": "MOLT BO",
   BUENO: "BO",
