@@ -99,6 +99,11 @@ export type PaymentRequestInput = {
   notificationUrl: string;
   okUrl: string;
   koUrl: string;
+  /**
+   * Ds_Merchant_PayMethods: "z" opens the Redsys page straight on Bizum.
+   * Left out, the page shows the card form as before.
+   */
+  payMethods?: "z";
 };
 
 export function buildPaymentRequest(creds: RedsysCredentials, input: PaymentRequestInput) {
@@ -120,6 +125,7 @@ export function buildPaymentRequest(creds: RedsysCredentials, input: PaymentRequ
     DS_MERCHANT_MERCHANTNAME: "Tripcelona",
   };
   if (input.holder) params.DS_MERCHANT_TITULAR = input.holder.slice(0, 60);
+  if (input.payMethods) params.DS_MERCHANT_PAYMETHODS = input.payMethods;
   const encoded = encodeParameters(params);
   return {
     Ds_SignatureVersion: SIGNATURE_VERSION,
@@ -146,6 +152,11 @@ export function buildRefundRequest(
     Ds_MerchantParameters: encoded,
     Ds_Signature: sign(creds.secretKey, input.order, encoded),
   };
+}
+
+/** Redsys reports Bizum payments with Ds_ProcessedPayMethod 68. */
+export function isBizumResult(params: Record<string, string> | null | undefined): boolean {
+  return !!params && field(params, "Ds_ProcessedPayMethod") === "68";
 }
 
 export type VerifiedResult = {

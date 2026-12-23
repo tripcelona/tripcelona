@@ -110,7 +110,18 @@ export async function paypalConfig(env?: PaymentEnv): Promise<PaypalConfig | nul
 
 /** Card gateways take card payments; PayPal is offered next to them when its keys are saved. */
 export type CardProvider = "redsys" | "paycomet" | "stripe";
-export type PaymentProvider = CardProvider | "paypal" | "transfer";
+export type PaymentProvider = CardProvider | "bizum" | "paypal" | "transfer";
+
+/**
+ * Bizum goes through the same Redsys merchant, terminal and signature, with
+ * Ds_Merchant_PayMethods "z" (owner, 2026-12-23). It is shown to customers
+ * when REDSYS_BIZUM is "on"; `forced` (?metodo=bizum) offers it anyway so it
+ * can be tried on the live site before it is switched on for everyone.
+ */
+export async function bizumAvailable(e: PaymentEnv, forced = false): Promise<boolean> {
+  if (!(await redsysConfig(e))) return false;
+  return forced || e.REDSYS_BIZUM === "on";
+}
 
 /**
  * The first card gateway offered to the customer (see cardProviders); null when
@@ -140,10 +151,14 @@ export async function cardProviders(e: PaymentEnv): Promise<CardProvider[]> {
   return list;
 }
 
-/** Every way the customer may pay: the card gateway(s), then PayPal and bank transfer when configured. */
-export async function availableProviders(env?: PaymentEnv): Promise<PaymentProvider[]> {
+/** Every way the customer may pay: the card gateway(s), then Bizum, PayPal and bank transfer when configured. */
+export async function availableProviders(
+  env?: PaymentEnv,
+  forceBizum = false,
+): Promise<PaymentProvider[]> {
   const e = env ?? (await paymentEnv());
   const list: PaymentProvider[] = await cardProviders(e);
+  if (await bizumAvailable(e, forceBizum)) list.push("bizum");
   if (await paypalConfig(e)) list.push("paypal");
   if (await transferConfig(e)) list.push("transfer");
   return list;
@@ -163,9 +178,10 @@ export async function stripeBackupAvailable(env?: PaymentEnv): Promise<boolean> 
 export async function payStepProviders(
   withStripeBackup: boolean,
   env?: PaymentEnv,
+  forceBizum = false,
 ): Promise<PaymentProvider[]> {
   const e = env ?? (await paymentEnv());
-  const list = await availableProviders(e);
+  const list = await availableProviders(e, forceBizum);
   if (withStripeBackup && !list.includes("stripe") && (await stripeBackupAvailable(e)))
     list.push("stripe");
   return list;
@@ -174,6 +190,7 @@ export async function payStepProviders(
 export type CheckoutGateway = {
   /** The card gateway, "choice" when the customer picks between two, or null. */
   card: CardProvider | "choice" | null;
+  bizum: boolean;
   paypal: boolean;
   /** Bank transfer to the company account (only offered for trips 3+ days away). */
   transfer: boolean;
@@ -185,6 +202,7 @@ export async function checkoutGateway(env?: PaymentEnv): Promise<CheckoutGateway
   const cards = await cardProviders(e);
   return {
     card: cards.length > 1 ? "choice" : (cards[0] ?? null),
+    bizum: await bizumAvailable(e),
     paypal: !!(await paypalConfig(e)),
     transfer: !!(await transferConfig(e)),
   };

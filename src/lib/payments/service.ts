@@ -67,7 +67,7 @@ export async function startPayment(
   chosen?: string,
 ): Promise<StartPaymentResult> {
   // Stripe is accepted as the backup gateway only when the customer picked it.
-  const available = await payStepProviders(chosen === "stripe");
+  const available = await payStepProviders(chosen === "stripe", undefined, chosen === "bizum");
   const provider = available.find((p) => p === chosen) ?? available[0];
   if (!provider) return { ok: false, reason: "not_configured" };
   const db = createAdminClient();
@@ -128,10 +128,11 @@ export async function startPayment(
   }
 
   const order = provider === "paycomet" ? newPaycometOrder() : newOrderId(); // Stripe reuses the same shape
+  // Bizum is a Redsys payment: same row provider, notification and refunds.
   const { error } = await db.from("payments").insert({
     booking_id: booking.id,
     cart_id: booking.cart_id,
-    provider,
+    provider: provider === "bizum" ? "redsys" : provider,
     provider_ref: order,
     amount_cents: totalCents,
   });
@@ -213,6 +214,7 @@ export async function startPayment(
     description,
     holder: booking.customer_name,
     ...urls,
+    ...(provider === "bizum" ? { payMethods: "z" as const } : {}),
   });
   return { ok: true, kind: "form", action: config.redirectUrl, fields };
 }

@@ -17,6 +17,7 @@ import { anonymiseBookingAction } from "@/lib/admin/privacy-actions";
 import { requireStaff } from "@/lib/auth/staff";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
+import { isBizumResult } from "@/lib/payments/redsys";
 
 export const metadata: Metadata = { title: "Reserva" };
 
@@ -54,7 +55,9 @@ export default async function BookingDetail({
   const [{ data: payments }, { data: emails }, { data: log }] = await Promise.all([
     db
       .from("payments")
-      .select("id, provider, provider_ref, amount_cents, status, created_at, refunded_at")
+      .select(
+        "id, provider, provider_ref, amount_cents, status, created_at, refunded_at, raw_event",
+      )
       .eq("booking_id", id)
       .order("created_at"),
     db
@@ -170,7 +173,9 @@ export default async function BookingDetail({
                   <td className={td}>{dateTime(p.created_at)}</td>
                   <td className={td}>
                     {p.provider === "redsys"
-                      ? "Tarjeta (Redsys)"
+                      ? isBizumResult(p.raw_event as Record<string, string> | null)
+                        ? "Bizum (Redsys)"
+                        : "Tarjeta (Redsys)"
                       : p.provider === "paycomet"
                         ? "Tarjeta (PAYCOMET)"
                         : p.provider === "stripe"

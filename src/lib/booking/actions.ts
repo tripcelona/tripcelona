@@ -7,7 +7,8 @@ const pendingPath = (form: FormData, id: string) => {
   const raw = String(form.get("locale") ?? "");
   // The payment method picked on the checkout is preselected on the pay step.
   const picked = form.get("metodo");
-  const method = picked === "paypal" || picked === "transfer" ? `&metodo=${picked}` : "";
+  const method =
+    picked === "bizum" || picked === "paypal" || picked === "transfer" ? `&metodo=${picked}` : "";
   return localizePath(`/reservar/pendiente?id=${id}${method}`, isLocale(raw) ? raw : "es");
 };
 import { readAttribution } from "@/lib/tracking/attribution-server";

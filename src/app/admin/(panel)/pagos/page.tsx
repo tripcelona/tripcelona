@@ -480,7 +480,7 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
             </SettingsRow>
             <SettingsRow
               label="Redsys"
-              description="Solo si usas Redsys en lugar de Stripe o PAYCOMET."
+              description="Pasarela de tarjeta del banco. Bizum usa el mismo comercio: el banco debe tenerlo activado en el terminal."
             >
               <Input
                 label="Código de comercio"
@@ -504,6 +504,16 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
                 <option value="">No cambiar</option>
                 <option value="test">Pruebas</option>
                 <option value="live">Real</option>
+              </Select>
+              <Select
+                name="REDSYS_BIZUM"
+                label="Bizum (mismo comercio y terminal de Redsys)"
+                defaultValue=""
+                hint={source("REDSYS_BIZUM")}
+              >
+                <option value="">No cambiar</option>
+                <option value="on">Activado: botón «Pagar con Bizum» en el checkout</option>
+                <option value="off">Desactivado</option>
               </Select>
               <Checkbox label="Quitar las claves de Redsys guardadas aquí" name="clear_redsys" />
             </SettingsRow>

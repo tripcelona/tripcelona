@@ -19,6 +19,7 @@ export const PAYMENT_FIELDS = [
   "REDSYS_TERMINAL",
   "REDSYS_SECRET_KEY",
   "REDSYS_ENV",
+  "REDSYS_BIZUM",
   "PAYPAL_CLIENT_ID",
   "PAYPAL_CLIENT_SECRET",
   "PAYPAL_ENV",
@@ -79,12 +80,13 @@ export async function savedPaymentValues(): Promise<Partial<Record<PaymentField,
   }
 }
 
-/** Bank-transfer settings Claude can keep in Supabase Vault ("app.<NAME>"). */
+/** Settings Claude can keep in Supabase Vault ("app.<NAME>"). */
 const VAULT_FIELDS = [
   "ENABLE_BANKING_APP_ID",
   "ENABLE_BANKING_PRIVATE_KEY",
   "TRANSFER_IBAN",
   "TRANSFER_HOLDER",
+  "REDSYS_BIZUM",
 ] as const satisfies readonly PaymentField[];
 
 /** Vault values for those settings; a value saved in the admin still wins. */
