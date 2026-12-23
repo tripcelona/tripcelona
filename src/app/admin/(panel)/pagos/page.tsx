@@ -279,8 +279,11 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
             {[
               [
                 "IBAN de cobro",
-                env.TRANSFER_IBAN ? (
-                  <span className="font-mono">{formatIban(env.TRANSFER_IBAN)}</span>
+                env.TRANSFER_IBAN || bankSync.accountIban ? (
+                  <span className="font-mono">
+                    {formatIban(env.TRANSFER_IBAN || bankSync.accountIban!)}
+                    {env.TRANSFER_IBAN ? "" : " (leído del banco)"}
+                  </span>
                 ) : (
                   "Falta (en «Claves de pago»)"
                 ),

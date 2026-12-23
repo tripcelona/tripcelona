@@ -26,6 +26,8 @@ export type BankSyncStatus = {
   lastError?: string | null;
   lastMatched?: number;
   expiryWarnedOn?: string;
+  /** IBAN of the linked account, read from the bank once (public, not a secret). */
+  accountIban?: string;
 };
 
 export const BANK_CALLBACK_PATH = "/api/banco/callback";
@@ -96,10 +98,32 @@ export type TransferConfig = { iban: string; holder: string };
  */
 export async function transferConfig(env?: PaymentEnv): Promise<TransferConfig | null> {
   const e = env ?? (await paymentEnv());
-  const iban = e.TRANSFER_IBAN?.replace(/\s+/g, "").toUpperCase();
+  // An IBAN typed in the admin wins; else the one read from the linked account.
+  const typed = e.TRANSFER_IBAN || (await getSyncStatus()).accountIban;
+  const iban = typed?.replace(/\s+/g, "").toUpperCase();
   if (!iban || !isIban(iban) || !enableBankingCreds(e)) return null;
   if (!bankLinkActive(await getBankLink())) return null;
   return { iban, holder: e.TRANSFER_HOLDER || "Tripcelona S.L." };
+}
+
+/**
+ * Read the linked account's IBAN once and keep it in settings.bank_sync, so
+ * the owner never has to type it. Runs again only after a new link.
+ */
+export async function rememberAccountIban(link: BankLink): Promise<string | null> {
+  const status = await getSyncStatus();
+  if (status.accountIban) return status.accountIban;
+  const creds = enableBankingCreds(await paymentEnv());
+  const uid = link.accounts[0];
+  if (!creds || !uid) return null;
+  const res = await ebFetch<{ account_id?: { iban?: string | null } | null }>(
+    creds,
+    `/accounts/${encodeURIComponent(uid)}/details`,
+  );
+  const iban = res.body?.account_id?.iban?.replace(/\s+/g, "").toUpperCase();
+  if (!iban || !isIban(iban)) return null;
+  await setSyncStatus({ accountIban: iban });
+  return iban;
 }
 
 /** One signed Enable Banking call; body null when unreachable. */
@@ -226,6 +250,7 @@ export async function finishBankLink(
   };
   await writeCredential("BANK_LINK", JSON.stringify(link), staffId);
   await writeCredential("BANK_LINK_STATE", null, staffId);
-  await setSyncStatus({ lastError: null, expiryWarnedOn: undefined });
+  await setSyncStatus({ lastError: null, expiryWarnedOn: undefined, accountIban: undefined });
+  await rememberAccountIban(link).catch(() => null);
   return { ok: true };
 }

@@ -11,6 +11,7 @@ import {
   enableBankingCreds,
   getBankLink,
   getSyncStatus,
+  rememberAccountIban,
   setSyncStatus,
 } from "./bank-link";
 import { transactionKey, type EbTransaction } from "./enable-banking";
@@ -119,6 +120,7 @@ const euros = (cents: number) => `${(cents / 100).toFixed(2).replace(".", ",")} 
 export async function syncBankTransfers({ force = false } = {}): Promise<SyncReport> {
   const link = await getBankLink();
   if (!bankLinkActive(link)) return { ran: false, reason: "not_linked" };
+  await rememberAccountIban(link!).catch(() => null);
   const pending = await pendingTransfers();
   if (!pending.length && !force) return { ran: false, reason: "nothing_pending", pending: 0 };
 
