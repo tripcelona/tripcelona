@@ -69,16 +69,15 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     (acc, d) => ({ taken: acc.taken + d.seats_taken, total: acc.total + d.capacity }),
     { taken: 0, total: 0 },
   );
-  const sales =
-    seesSales
-      ? (
-          await db
-            .from("bookings")
-            .select("total_cents, travellers, created_at")
-            .eq("status", "paid")
-            .gte("created_at", ago60)
-        ).data
-      : null;
+  const sales = seesSales
+    ? (
+        await db
+          .from("bookings")
+          .select("total_cents, travellers, created_at")
+          .eq("status", "paid")
+          .gte("created_at", ago60)
+      ).data
+    : null;
   const salesNow = sales?.filter((b) => b.created_at >= ago30) ?? null;
   const salesPrev = sales?.filter((b) => b.created_at < ago30) ?? [];
   const sum = (rows: { total_cents: number }[]) => rows.reduce((a, b) => a + b.total_cents, 0);
@@ -99,30 +98,28 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       })
     : null;
 
-  const bookings =
-    canAccess(staff, "reservas")
-      ? (
-          await db
-            .from("bookings")
-            .select(
-              "id, reference, customer_name, travellers, total_cents, status, created_at, tour_departures(starts_at, tours(title))",
-            )
-            .order("created_at", { ascending: false })
-            .limit(8)
-        ).data
-      : null;
+  const bookings = canAccess(staff, "reservas")
+    ? (
+        await db
+          .from("bookings")
+          .select(
+            "id, reference, customer_name, travellers, total_cents, status, created_at, tour_departures(starts_at, tours(title))",
+          )
+          .order("created_at", { ascending: false })
+          .limit(8)
+      ).data
+    : null;
 
-  const inbox =
-    canAccess(staff, "solicitudes")
-      ? await Promise.all([
-          db.from("tour_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
-          db
-            .from("leads")
-            .select("id", { count: "exact", head: true })
-            .eq("source", "contact")
-            .eq("status", "new"),
-        ]).then(([q, m]) => ({ quotes: q.count ?? 0, messages: m.count ?? 0 }))
-      : null;
+  const inbox = canAccess(staff, "solicitudes")
+    ? await Promise.all([
+        db.from("tour_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
+        db
+          .from("leads")
+          .select("id", { count: "exact", head: true })
+          .eq("source", "contact")
+          .eq("status", "new"),
+      ]).then(([q, m]) => ({ quotes: q.count ?? 0, messages: m.count ?? 0 }))
+    : null;
 
   // Owner only: the report reads payments and emails with the service role.
   const health =
@@ -133,14 +130,13 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       : undefined;
 
   // Owner only: the "Avisos" rules that match something right now.
-  const alerts =
-    canAccess(staff, "avisos")
-      ? await (async () => {
-          const admin = createAdminClient();
-          const [rules, data] = await Promise.all([loadAlertRules(admin), loadAlertData(admin)]);
-          return firingRules(rules, data);
-        })().catch(() => [])
-      : [];
+  const alerts = canAccess(staff, "avisos")
+    ? await (async () => {
+        const admin = createAdminClient();
+        const [rules, data] = await Promise.all([loadAlertRules(admin), loadAlertData(admin)]);
+        return firingRules(rules, data);
+      })().catch(() => [])
+    : [];
 
   // Owner only: SQL files the code expects but nobody has run in Supabase yet.
   const pendingSql =
