@@ -1,3 +1,4 @@
+import { isProductionDeploy } from "@/lib/deploy-env";
 import { localizePath, type Locale } from "@/lib/i18n/config";
 import "server-only";
 import { siteUrl } from "@/lib/seo/site-url";
@@ -28,7 +29,7 @@ export async function redsysConfig(env?: PaymentEnv): Promise<RedsysConfig | nul
 
   const urls = e.REDSYS_ENV === "live" ? REDSYS_URLS.live : REDSYS_URLS.test;
   const override =
-    process.env.VERCEL_ENV !== "production" ? process.env.REDSYS_BASE_URL?.replace(/\/$/, "") : "";
+    !isProductionDeploy() ? process.env.REDSYS_BASE_URL?.replace(/\/$/, "") : "";
   return {
     merchantCode,
     terminal,
@@ -54,7 +55,7 @@ export async function paycometConfig(env?: PaymentEnv): Promise<PaycometConfig |
   const password = e.PAYCOMET_PASSWORD;
   if (!apiKey || !terminal || !customerCode || !password) return null;
   const override =
-    process.env.VERCEL_ENV !== "production"
+    !isProductionDeploy()
       ? process.env.PAYCOMET_BASE_URL?.replace(/\/$/, "")
       : "";
   return { apiKey, terminal, customerCode, password, baseUrl: override || PAYCOMET_BASE_URL };
@@ -80,7 +81,7 @@ export async function stripeConfig(env?: PaymentEnv): Promise<StripeConfig | nul
   if (!secretKey || !webhookSecret) return null;
   if (stripeKeyProblem(secretKey)) return null;
   const override =
-    process.env.VERCEL_ENV !== "production" ? process.env.STRIPE_BASE_URL?.replace(/\/$/, "") : "";
+    !isProductionDeploy() ? process.env.STRIPE_BASE_URL?.replace(/\/$/, "") : "";
   return { secretKey, webhookSecret, baseUrl: override || STRIPE_BASE_URL };
 }
 
@@ -99,7 +100,7 @@ export async function paypalConfig(env?: PaymentEnv): Promise<PaypalConfig | nul
   if (!clientId || !clientSecret) return null;
   const live = e.PAYPAL_ENV !== "sandbox";
   const override =
-    process.env.VERCEL_ENV !== "production" ? process.env.PAYPAL_BASE_URL?.replace(/\/$/, "") : "";
+    !isProductionDeploy() ? process.env.PAYPAL_BASE_URL?.replace(/\/$/, "") : "";
   return {
     clientId,
     clientSecret,

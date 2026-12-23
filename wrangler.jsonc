@@ -1,0 +1,34 @@
+// Cloudflare Workers config for the fallback host (docs/launch/cloudflare.md).
+// Vercel ignores this file. Secrets are NOT here: add them with
+// `pnpm wrangler secret put NAME` or in the Cloudflare dashboard.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tripcelona",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "observability": { "enabled": true },
+  "services": [
+    // Self-reference, needed by the cache (must match "name").
+    { "binding": "WORKER_SELF_REFERENCE", "service": "tripcelona" },
+  ],
+  // Created automatically on first deploy if they don't exist.
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "tripcelona-opennext-cache" }],
+  "kv_namespaces": [{ "binding": "NEXT_TAG_CACHE_KV" }],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // next/image optimisation (Cloudflare Images).
+  "images": { "binding": "IMAGES" },
+  // Plain (non-secret) settings. Secrets: see docs/launch/cloudflare.md.
+  "vars": {
+    "DEPLOY_ENV": "production",
+    "NEXT_PUBLIC_SITE_URL": "https://www.tripcelona.com",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://urfxkhyelrwpjpvpsovy.supabase.co",
+  },
+}

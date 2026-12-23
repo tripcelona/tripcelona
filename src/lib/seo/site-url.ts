@@ -1,3 +1,5 @@
+import { isProductionDeploy } from "@/lib/deploy-env";
+
 /** The public address. Production falls back to it when NEXT_PUBLIC_SITE_URL is a vercel.app URL. */
 const PRODUCTION_ORIGIN = "https://www.tripcelona.com";
 
@@ -5,7 +7,7 @@ const PRODUCTION_ORIGIN = "https://www.tripcelona.com";
 export function siteUrl(): string {
   const url = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
   // *.vercel.app sits behind Vercel's login, so Google can't crawl it: never canonicalise there.
-  if (process.env.VERCEL_ENV === "production" && /\.vercel\.app$/.test(new URL(url).host))
+  if (isProductionDeploy() && /\.vercel\.app$/.test(new URL(url).host))
     return PRODUCTION_ORIGIN;
   return url;
 }

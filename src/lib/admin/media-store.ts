@@ -1,9 +1,9 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import sharp from "sharp";
 import { z } from "zod";
 import { MAX_EDGE } from "@/lib/media/pipeline";
+import { imageSize, loadSharp } from "@/lib/media/sharp";
 import type { createClient } from "@/lib/supabase/server";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -42,22 +42,33 @@ export async function storeImage(db: Db, file: unknown, rawAlt: unknown): Promis
     return { error: "Formato no admitido: usa JPG, PNG, WebP, AVIF o GIF." };
   if (file.size > MAX_BYTES) return { error: "La imagen pesa más de 10 MB." };
 
-  let out: { data: Buffer; info: { width: number; height: number } };
-  try {
-    out = await sharp(Buffer.from(await file.arrayBuffer()), { failOn: "error" })
-      .rotate()
-      .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 80 })
-      .toBuffer({ resolveWithObject: true });
-  } catch {
-    return { error: "No se pudo leer la imagen." };
+  let out: { data: Buffer; info: { width: number | null; height: number | null } };
+  let mime = "image/webp";
+  const sharp = await loadSharp();
+  const input = Buffer.from(await file.arrayBuffer());
+  if (sharp) {
+    try {
+      out = await sharp(input, { failOn: "error" })
+        .rotate()
+        .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toBuffer({ resolveWithObject: true });
+    } catch {
+      return { error: "No se pudo leer la imagen." };
+    }
+  } else {
+    // No sharp (Cloudflare Workers): keep the original; the image optimizer resizes on view.
+    const size = imageSize(input);
+    out = { data: input, info: { width: size?.width ?? null, height: size?.height ?? null } };
+    mime = file.type;
   }
+  const ext = mime.split("/")[1].replace("jpeg", "jpg");
 
   const now = new Date();
-  const path = `library/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${fileSlug(file.name)}-${randomBytes(3).toString("hex")}.webp`;
+  const path = `library/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${fileSlug(file.name)}-${randomBytes(3).toString("hex")}.${ext}`;
   const { error: upErr } = await db.storage
     .from("media")
-    .upload(path, out.data, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+    .upload(path, out.data, { contentType: mime, cacheControl: "31536000", upsert: false });
   if (upErr) return { error: `No se pudo subir: ${upErr.message}` };
 
   const { data, error } = await db
@@ -66,7 +77,7 @@ export async function storeImage(db: Db, file: unknown, rawAlt: unknown): Promis
       bucket: "media",
       path,
       alt: altText.data,
-      mime: "image/webp",
+      mime,
       width: out.info.width,
       height: out.info.height,
       size_bytes: out.data.length,

@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import { loadSharp } from "@/lib/media/sharp";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import {
@@ -42,6 +42,9 @@ export type SyncOptions = {
  */
 export async function syncLegacyMedia(db: Db, opts: SyncOptions = {}): Promise<MediaReport> {
   const loadOriginal = opts.loadOriginal ?? download;
+  const sharp = await loadSharp();
+  if (!sharp)
+    throw new Error("Este servidor no puede convertir imágenes: ejecuta `pnpm media:sync` en un ordenador.");
   let query = db
     .from("media")
     .select("id, bucket, path, alt, source_url")

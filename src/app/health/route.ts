@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { deployEnv } from "@/lib/deploy-env";
 
 export async function GET() {
   await connection(); // opt out of prerendering: always answer live
@@ -7,7 +8,7 @@ export async function GET() {
       status: "ok",
       service: "tripcelona-web",
       commit: process.env.VERCEL_GIT_COMMIT_SHA ?? "local",
-      env: process.env.VERCEL_ENV ?? "development",
+      env: deployEnv(),
       time: new Date().toISOString(),
     },
     { headers: { "Cache-Control": "no-store" } },

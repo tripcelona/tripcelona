@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import sharp from "sharp";
+import { loadSharp } from "@/lib/media/sharp";
 import { audit } from "@/lib/auth/audit";
 import { assertStaff } from "@/lib/auth/staff";
 import { ADMIN_LANG_COOKIE } from "@/lib/admin/i18n/translate";
@@ -25,15 +25,23 @@ export async function saveProfile(formData: FormData) {
     if (!TYPES.has(file.type))
       backWith(BACK, { error: "Formato no admitido: usa JPG, PNG, WebP, AVIF o GIF." });
     if (file.size > 10 * 1024 * 1024) backWith(BACK, { error: "La foto pesa más de 10 MB." });
-    try {
-      const out = await sharp(Buffer.from(await file.arrayBuffer()), { failOn: "error" })
-        .rotate()
-        .resize(256, 256, { fit: "cover", position: "attention" })
-        .webp({ quality: 80 })
-        .toBuffer();
-      avatar = `data:image/webp;base64,${out.toString("base64")}`;
-    } catch {
-      backWith(BACK, { error: "No se pudo leer la foto." });
+    const sharp = await loadSharp();
+    const input = Buffer.from(await file.arrayBuffer());
+    if (!sharp) {
+      // No sharp (Cloudflare Workers): keep the photo as sent, if it is small enough.
+      if (input.length > 512 * 1024) backWith(BACK, { error: "La foto pesa más de 512 KB." });
+      avatar = `data:${file.type};base64,${input.toString("base64")}`;
+    } else {
+      try {
+        const out = await sharp(input, { failOn: "error" })
+          .rotate()
+          .resize(256, 256, { fit: "cover", position: "attention" })
+          .webp({ quality: 80 })
+          .toBuffer();
+        avatar = `data:image/webp;base64,${out.toString("base64")}`;
+      } catch {
+        backWith(BACK, { error: "No se pudo leer la foto." });
+      }
     }
   }
 

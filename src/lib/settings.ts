@@ -1,3 +1,4 @@
+import { isProductionDeploy } from "@/lib/deploy-env";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { indexingAllowed } from "@/lib/seo/site-url";
@@ -129,7 +130,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
  */
 export async function indexingEnabled(): Promise<boolean> {
   if (indexingAllowed()) return true;
-  if (process.env.VERCEL_ENV !== "production") return false;
+  if (!isProductionDeploy()) return false;
   return (await getSiteSettings()).allowIndexing;
 }
 

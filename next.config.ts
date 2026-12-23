@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { deployEnv } from "./src/lib/deploy-env";
 import { securityHeaders } from "./src/lib/seo/security-headers";
 
 const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -21,8 +22,8 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders({
           supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
-          production: process.env.VERCEL_ENV === "production",
-          preview: process.env.VERCEL_ENV === "preview",
+          production: deployEnv() === "production",
+          preview: deployEnv() === "preview",
         }),
       },
       {
