@@ -861,4 +861,14 @@ export const fr: Dictionary = {
   "Descargar el ticket de {name} (PDF)": "Télécharger le billet de {name} (PDF)",
   "QR personal: muéstralo al subir al bus. Llega {n} minutos antes.":
     "QR personnel : montrez-le en montant dans le bus. Arrivez {n} minutes en avance.",
+  Apellidos: "Nom de famille",
+  "Pasajero {n}": "Passager {n}",
+  "WhatsApp / teléfono (opcional)": "WhatsApp / téléphone (facultatif)",
+  "Escribe el nombre.": "Écrivez le prénom.",
+  "Escribe los apellidos.": "Écrivez le nom de famille.",
+  "Escribe un teléfono válido o déjalo vacío.": "Écrivez un téléphone valide ou laissez vide.",
+  "Datos de cada pasajero": "Informations de chaque passager",
+  "Cada pasajero recibe su propio ticket con su nombre y su código QR. Escribe el nombre y los apellidos de cada uno.":
+    "Chaque passager reçoit son propre billet avec son nom et son QR code. Écrivez le prénom et le nom de chacun.",
+  "Añadir el nombre de cada pasajero": "Ajouter le nom de chaque passager",
 };

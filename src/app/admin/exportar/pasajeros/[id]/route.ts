@@ -12,7 +12,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/admin/exportar/
   const { data, error } = await db
     .from("bookings")
     .select(
-      "reference, customer_name, email, phone, travellers, pickup_note, notes, booking_travellers(name, document_id, position)",
+      "reference, customer_name, email, phone, travellers, pickup_note, notes, booking_travellers(name, document_id, phone, position)",
     )
     .eq("departure_id", id)
     .eq("status", "paid")
@@ -26,6 +26,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/admin/exportar/
         "Referencia",
         "Pasajero",
         "Documento",
+        "Teléfono pasajero",
         "Cliente",
         "Email",
         "Teléfono",
@@ -35,11 +36,12 @@ export async function GET(_request: Request, ctx: RouteContext<"/admin/exportar/
       ],
       (data ?? []).flatMap((b) => {
         const named = [...b.booking_travellers].sort((x, y) => x.position - y.position);
-        const people = named.length ? named : [{ name: "", document_id: null }];
+        const people = named.length ? named : [{ name: "", document_id: null, phone: null }];
         return people.map((p) => [
           b.reference,
           p.name,
           p.document_id,
+          p.phone,
           b.customer_name,
           b.email,
           b.phone,

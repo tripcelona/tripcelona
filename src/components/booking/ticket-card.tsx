@@ -254,8 +254,10 @@ export async function TicketCard({
                     {t("Pasajero")}
                   </dt>
                   <dd className="truncate font-semibold">{me.name}</dd>
-                  {me.documentId && (
-                    <dd className="truncate text-sm text-tertiary">{me.documentId}</dd>
+                  {(me.documentId || me.phone) && (
+                    <dd className="truncate text-sm text-tertiary">
+                      {[me.documentId, me.phone].filter(Boolean).join(" · ")}
+                    </dd>
                   )}
                 </div>
                 <div>

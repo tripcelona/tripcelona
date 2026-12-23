@@ -41,7 +41,7 @@ export default async function Checkin({
         .select(
           `id, reference, status, travellers, customer_name, phone,
            tour_departures!inner(id, starts_at, tours!inner(title, meeting_point)),
-           booking_travellers(id, name, document_id, position, checked_in_at)`,
+           booking_travellers(id, name, document_id, phone, position, checked_in_at)`,
         )
         .eq("reference", ref)
         .maybeSingle()
@@ -122,6 +122,7 @@ export default async function Checkin({
               <tr>
                 <th className={th}>Pasajero</th>
                 <th className={th}>Documento</th>
+                <th className={th}>Teléfono</th>
                 <th className={th}>Embarque</th>
               </tr>
             </thead>
@@ -130,6 +131,7 @@ export default async function Checkin({
                 <tr key={p.id} className={i + 1 === seat ? "bg-brand-primary" : undefined}>
                   <td className={`${td} font-medium`}>{p.name}</td>
                   <td className={td}>{p.document_id ?? "-"}</td>
+                  <td className={td}>{p.phone ?? "-"}</td>
                   <td className={td}>
                     <form action={setCheckin} className="flex items-center gap-2">
                       <input type="hidden" name="ref" value={b.reference} />

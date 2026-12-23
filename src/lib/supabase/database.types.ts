@@ -107,9 +107,12 @@ export type Database = {
           checked_in_by: string | null;
           created_at: string;
           document_id: string | null;
+          first_name: string | null;
           id: string;
+          last_name: string | null;
           name: string;
           notes: string | null;
+          phone: string | null;
           position: number;
           updated_at: string;
         };
@@ -121,6 +124,9 @@ export type Database = {
           checked_in_by?: string | null;
           created_at?: string;
           document_id?: string | null;
+          first_name?: string | null;
+          last_name?: string | null;
+          phone?: string | null;
           id?: string;
           name: string;
           notes?: string | null;
@@ -134,6 +140,9 @@ export type Database = {
           checked_in_by?: string | null;
           created_at?: string;
           document_id?: string | null;
+          first_name?: string | null;
+          last_name?: string | null;
+          phone?: string | null;
           id?: string;
           name?: string;
           notes?: string | null;

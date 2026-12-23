@@ -44,19 +44,41 @@ export async function savePassengers(
   const rows: {
     booking_id: string;
     name: string;
+    first_name: string;
+    last_name: string;
+    phone: string | null;
     document_id: string | null;
     position: number;
   }[] = [];
+  // Owner 2026-12-23: first name + surname per passenger (required, each gets
+  // their own ticket); phone / WhatsApp and ID document are optional.
   for (const line of bundle.lines) {
     for (let i = 0; i < line.travellers; i++) {
-      const nameKey = `name:${line.bookingId}:${i}`;
+      const firstKey = `first:${line.bookingId}:${i}`;
+      const lastKey = `last:${line.bookingId}:${i}`;
+      const phoneKey = `phone:${line.bookingId}:${i}`;
       const docKey = `doc:${line.bookingId}:${i}`;
-      const name = clean(form.get(nameKey)).slice(0, 120);
+      const first = clean(form.get(firstKey)).slice(0, 60);
+      const last = clean(form.get(lastKey)).slice(0, 80);
+      const phone = clean(form.get(phoneKey)).slice(0, 30);
       const doc = clean(form.get(docKey)).slice(0, 40);
-      values[nameKey] = name;
+      values[firstKey] = first;
+      values[lastKey] = last;
+      values[phoneKey] = phone;
       values[docKey] = doc;
-      if (name.length < 2) errors[nameKey] = "Escribe el nombre y apellidos.";
-      rows.push({ booking_id: line.bookingId, name, document_id: doc || null, position: i });
+      if (!first) errors[firstKey] = "Escribe el nombre.";
+      if (!last) errors[lastKey] = "Escribe los apellidos.";
+      if (phone && !/^\+?[\d\s().-]{6,25}$/.test(phone))
+        errors[phoneKey] = "Escribe un teléfono válido o déjalo vacío.";
+      rows.push({
+        booking_id: line.bookingId,
+        name: `${first} ${last}`.trim(),
+        first_name: first,
+        last_name: last,
+        phone: phone || null,
+        document_id: doc || null,
+        position: i,
+      });
     }
   }
   if (Object.keys(errors).length) {
