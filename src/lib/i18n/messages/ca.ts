@@ -73,6 +73,8 @@ export const ca: Dictionary = {
   Ripollès: "Ripollès",
   "La Garrotxa": "La Garrotxa",
   Aigüestortes: "Aigüestortes",
+  Andorra: "Andorra",
+  "Vall de Núria": "Vall de Núria",
   Tripcelona: "Tripcelona",
   Destinos: "Destinacions",
   Alquézar: "Alquézar",
