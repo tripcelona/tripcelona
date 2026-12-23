@@ -28,7 +28,7 @@ const chip =
 
 /**
  * Trust block near the payment (owner, 2026-12-18): "verified bank apps", the
- * ways to pay (PayPal, transfer, Stripe, Redsys) and the
+ * ways to pay (PayPal, transfer, Bizum, Stripe, Redsys) and the
  * Google Maps rating underneath.
  */
 export function PaymentTrust({
