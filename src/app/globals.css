@@ -160,6 +160,55 @@
   body:has([data-cookie-banner]) .tc-whatsapp-fab {
     display: none;
   }
+
+  /* Soft green pulse behind the WhatsApp button (owner, 2026-12-23): a calm
+     ring that grows out of the square and fades, like a slow heartbeat.
+     "suave" = one ring every 2.2 s; "latido" = a light double beat
+     (lub-dub) every 1.8 s. Hidden for people who ask for less motion. */
+  .tc-wa-pulse {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: #25d366;
+    pointer-events: none;
+    opacity: 0;
+    animation: tc-wa-pulse var(--tc-wa-cycle, 2.2s) cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+    animation-delay: var(--tc-wa-delay, 0s);
+  }
+  [data-pulse="suave"] .tc-wa-pulse {
+    --tc-wa-peak: 0.4;
+    --tc-wa-scale: 1.4;
+  }
+  [data-pulse="latido"] .tc-wa-pulse {
+    --tc-wa-cycle: 1.8s;
+    --tc-wa-peak: 0.5;
+    --tc-wa-scale: 1.45;
+  }
+  [data-pulse="latido"] .tc-wa-pulse + .tc-wa-pulse {
+    --tc-wa-delay: 0.32s;
+    --tc-wa-peak: 0.32;
+  }
+  [data-pulse="suave"] .tc-wa-pulse + .tc-wa-pulse {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc-wa-pulse {
+      display: none;
+    }
+  }
+}
+
+@keyframes tc-wa-pulse {
+  0% {
+    transform: scale(1);
+    opacity: var(--tc-wa-peak, 0.4);
+  }
+  60%,
+  100% {
+    transform: scale(var(--tc-wa-scale, 1.4));
+    opacity: 0;
+  }
 }
 
 @utility container-site {
