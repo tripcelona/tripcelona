@@ -8,11 +8,15 @@ export const TRACKING_SETTING = "tracking";
 /** The Integraciones form calls updateTag(TRACKING_TAG). */
 export const TRACKING_TAG = "tracking";
 
-/** Public pixel / tag ids. Cached a few minutes; refreshed at once when the media buyer saves. */
+/**
+ * Public pixel / tag ids. Cached for hours (refreshed at once when the media buyer saves):
+ * this read is in the root layout, so a shorter life would re-render every page that often
+ * (on 23/12/2026 "minutes" made every page rebuild each minute and used up Vercel's ISR quota).
+ */
 export async function getTrackingConfig(): Promise<TrackingConfig> {
   "use cache";
   cacheTag(TRACKING_TAG);
-  cacheLife("minutes");
+  cacheLife("hours");
   const { data, error } = await createPublicClient()
     .from("settings")
     .select("value")
