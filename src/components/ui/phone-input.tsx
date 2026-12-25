@@ -35,12 +35,18 @@ const PRIORITY: CountryCode[] = [
 /**
  * Grey hint in the number box (owner request): the first digit of a mobile
  * number of the chosen country four times, then a star for each remaining
- * digit. Spain: "6666 *****" (9 digits), so people see how many to type.
+ * digit. Spain: "666 6** ***" (9 digits), so people see how many to type.
  */
 function examplePlaceholder(country: CountryCode) {
   const digits = getExampleNumber(country, mobileExamples)?.nationalNumber ?? "";
   if (digits.length < 5) return "";
-  return `${digits[0].repeat(4)} ${"*".repeat(digits.length - 4)}`;
+  const mask = digits[0].repeat(4) + "*".repeat(digits.length - 4);
+  // Groups of 3 ("666 6** ***"); a last lone digit joins the group before it.
+  const groups = mask.match(/.{1,3}/g) ?? [mask];
+  if (groups.length > 1 && groups[groups.length - 1].length === 1) {
+    groups[groups.length - 2] += groups.pop();
+  }
+  return groups.join(" ");
 }
 
 function flag(code: string) {
@@ -209,7 +215,7 @@ export function PhoneInput({
         <span className="text-xl leading-none" aria-hidden>
           {flag(c)}
         </span>
-        <span className="min-w-0 flex-1 truncate">{nameOf(c)}</span>
+        <span className="min-w-0 flex-1 leading-snug">{nameOf(c)}</span>
         <span className="text-tertiary tabular-nums">+{getCountryCallingCode(c)}</span>
         {c === country && <Check className="size-4 text-brand-secondary" aria-hidden />}
       </button>
@@ -266,7 +272,7 @@ export function PhoneInput({
         <input type="hidden" name={name} value={full} />
 
         {open && (
-          <div className="absolute top-full left-0 z-50 mt-1.5 w-full overflow-hidden rounded-lg bg-primary shadow-lg ring-1 ring-secondary">
+          <div className="absolute top-full left-0 z-50 mt-1.5 w-60 max-w-full overflow-hidden rounded-lg bg-primary shadow-lg ring-1 ring-secondary">
             <div className="flex items-center gap-2 border-b border-secondary px-3">
               <Search className="size-4 text-quaternary" aria-hidden />
               <input
