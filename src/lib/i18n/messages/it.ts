@@ -873,4 +873,5 @@ export const it: Dictionary = {
   "Pasajero 1 (tú, quien reserva)": "Passeggero 1 (tu, chi prenota)",
   "Cada pasajero recibe su propio ticket con su nombre y su código QR.":
     "Ogni passeggero riceve il proprio biglietto con il suo nome e il suo codice QR.",
+  "Corregir los datos de los pasajeros": "Correggi i dati dei passeggeri",
 };
