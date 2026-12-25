@@ -28,6 +28,8 @@ export type BankSyncStatus = {
   expiryWarnedOn?: string;
   /** IBAN of the linked account, read from the bank once (public, not a secret). */
   accountIban?: string;
+  /** IBANs of every account the bank link can read (public, not secrets). */
+  linkedIbans?: string[];
 };
 
 export const BANK_CALLBACK_PATH = "/api/banco/callback";
@@ -107,23 +109,30 @@ export async function transferConfig(env?: PaymentEnv): Promise<TransferConfig |
 }
 
 /**
- * Read the linked account's IBAN once and keep it in settings.bank_sync, so
- * the owner never has to type it. Runs again only after a new link.
+ * Read the IBAN of every linked account once and keep them in
+ * settings.bank_sync, so the owner never has to type one and the admin can
+ * see which accounts the site watches. Runs again only after a new link.
+ * The IBAN shown to customers stays the one already chosen; only when none
+ * is set does the first linked account become it.
  */
 export async function rememberAccountIban(link: BankLink): Promise<string | null> {
   const status = await getSyncStatus();
-  if (status.accountIban) return status.accountIban;
+  if (status.linkedIbans?.length) return status.accountIban ?? null;
   const creds = enableBankingCreds(await paymentEnv());
-  const uid = link.accounts[0];
-  if (!creds || !uid) return null;
-  const res = await ebFetch<{ account_id?: { iban?: string | null } | null }>(
-    creds,
-    `/accounts/${encodeURIComponent(uid)}/details`,
-  );
-  const iban = res.body?.account_id?.iban?.replace(/\s+/g, "").toUpperCase();
-  if (!iban || !isIban(iban)) return null;
-  await setSyncStatus({ accountIban: iban });
-  return iban;
+  if (!creds || !link.accounts.length) return status.accountIban ?? null;
+  const ibans: string[] = [];
+  for (const uid of link.accounts) {
+    const res = await ebFetch<{ account_id?: { iban?: string | null } | null }>(
+      creds,
+      `/accounts/${encodeURIComponent(uid)}/details`,
+    );
+    const iban = res.body?.account_id?.iban?.replace(/\s+/g, "").toUpperCase();
+    if (iban && isIban(iban)) ibans.push(iban);
+  }
+  if (!ibans.length) return status.accountIban ?? null;
+  const accountIban = status.accountIban ?? ibans[0];
+  await setSyncStatus({ accountIban, linkedIbans: ibans });
+  return accountIban;
 }
 
 /** One signed Enable Banking call; body null when unreachable. */
@@ -250,7 +259,7 @@ export async function finishBankLink(
   };
   await writeCredential("BANK_LINK", JSON.stringify(link), staffId);
   await writeCredential("BANK_LINK_STATE", null, staffId);
-  await setSyncStatus({ lastError: null, expiryWarnedOn: undefined, accountIban: undefined });
+  await setSyncStatus({ lastError: null, expiryWarnedOn: undefined, linkedIbans: undefined });
   await rememberAccountIban(link).catch(() => null);
   return { ok: true };
 }
