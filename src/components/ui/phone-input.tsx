@@ -29,7 +29,7 @@ import { controlClasses } from "./field";
  * travellers most often come from. Every other country follows A-Z. */
 const PRIORITY: CountryCode[] = [
   "ES", "FR", "GB", "IT", "DE", "PT", "NL", "BE", "IE", "CH",
-  "US", "MA", "AD", "AR", "MX", "CO",
+  "US", "CN", "IN", "MA", "AD", "AR", "MX", "CO",
 ];
 
 /**
