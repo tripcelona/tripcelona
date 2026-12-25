@@ -9,7 +9,13 @@ import {
 import { baseMetadata, RootDocument, rootViewport } from "../root-shared";
 import "@/styles/admin-shadcn.css";
 
-export const metadata: Metadata = baseMetadata("es");
+export const metadata: Metadata = {
+  ...baseMetadata("es"),
+  // Installable on the owner's phone ("Añadir a pantalla de inicio") for booking notifications.
+  manifest: "/api/push/manifest",
+  appleWebApp: { capable: true, title: "Tripcelona", statusBarStyle: "default" },
+  icons: { apple: "/brand/apple-touch-icon.png" },
+};
 export const viewport = rootViewport;
 
 export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {

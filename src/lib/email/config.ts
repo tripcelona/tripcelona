@@ -1,7 +1,13 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-type Name = "RESEND_API_KEY" | "EMAIL_FROM" | "OWNER_EMAIL" | "CRON_SECRET";
+type Name =
+  | "RESEND_API_KEY"
+  | "EMAIL_FROM"
+  | "OWNER_EMAIL"
+  | "CRON_SECRET"
+  | "VAPID_PUBLIC_KEY"
+  | "VAPID_PRIVATE_KEY";
 const TTL = 5 * 60_000;
 const cache = new Map<Name, { value: string | null; at: number }>();
 

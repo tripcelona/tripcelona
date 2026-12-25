@@ -8,7 +8,7 @@ import { WhatsAppCta } from "@/components/tours/empty-state";
 import { ButtonLink } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getBookingDetails } from "@/lib/booking/details";
-import { payStepProviders } from "@/lib/payments/config";
+import { isPickableMethod, payStepProviders } from "@/lib/payments/config";
 import { PayForm } from "@/components/booking/pay-form";
 import { TransferInstructions } from "@/components/booking/transfer-instructions";
 import { transferConfig } from "@/lib/payments/bank-link";
@@ -128,18 +128,19 @@ async function Pending({
   const method = first(params.metodo);
   const failed = first(params.pago) === "error";
   const starts = booking.cart?.lines.map((l) => l.startsAt) ?? [booking.departure.startsAt];
-  const providers = (
+  const offered = (
     await payStepProviders(failed || method === "stripe", undefined, method === "bizum")
   ).filter((p) => p !== "transfer" || transferAllowed(starts));
-  const wanted =
-    method === "bizum" || method === "paypal" || method === "stripe" || method === "transfer"
-      ? method
-      : failed
-        ? "stripe"
-        : "";
+  const wanted = isPickableMethod(method) ? method : failed ? "stripe" : "";
+  const transfer = await pendingTransfer(booking.id, booking.reference);
+  // The method picked on the checkout is the only one shown (owner,
+  // 2026-12-25). After a failed payment, a pending transfer or "Elegir otro
+  // método" (?metodo=todos) every method is offered again.
+  const onlyPicked =
+    !failed && !first(params.pago) && !transfer && offered.some((p) => p === wanted);
+  const providers = onlyPicked ? offered.filter((p) => p === wanted) : offered;
   const preselected = providers.find((p) => p === wanted) ?? providers[0];
   const canPay = providers.length > 0;
-  const transfer = await pendingTransfer(booking.id, booking.reference);
   return (
     <>
       <ClearCart />
@@ -182,6 +183,16 @@ async function Pending({
           preselected={preselected}
         />
       ) : null}
+      {onlyPicked && offered.length > 1 && (
+        <p className="mt-3 text-sm">
+          <Link
+            href={`/reservar/pendiente?id=${booking.id}&metodo=todos`}
+            className="font-semibold text-brand-secondary underline-offset-4 hover:underline"
+          >
+            {t("Elegir otro método de pago")}
+          </Link>
+        </p>
+      )}
       {canPay ? (
         <PaymentTrust rating={await getGoogleRating()} className="mt-6" />
       ) : (

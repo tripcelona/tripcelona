@@ -11,6 +11,7 @@ export const PAYMENT_METHODS = [
 /** PayPal mark for the payment method choice (only shown when PayPal is configured). */
 export const PAYPAL_LOGO = "/brand/payments/paypal.png";
 export const BIZUM_LOGO = "/brand/payments/bizum.svg";
+export const STRIPE_LOGO = "/brand/payments/stripe.svg";
 
 /** Award badges, shown exactly as supplied by the owner. Tripadvisor removed (owner, 2026-12-23: no award name/year/link). */
 export const BADGES = [
@@ -34,7 +35,7 @@ export const TRUST_PAYMENT_LOGOS = [
   },
   {
     name: "Stripe",
-    src: "/brand/payments/stripe.svg",
+    src: STRIPE_LOGO,
     width: 360,
     height: 150,
     className: "h-5 w-auto",

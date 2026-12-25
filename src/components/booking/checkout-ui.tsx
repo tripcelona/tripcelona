@@ -3,7 +3,7 @@
 import { Check, Landmark, Lock } from "lucide-react";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
-import { BIZUM_LOGO, PAYMENT_METHODS, PAYPAL_LOGO } from "@/lib/brand-assets";
+import { BIZUM_LOGO, PAYMENT_METHODS, PAYPAL_LOGO, STRIPE_LOGO } from "@/lib/brand-assets";
 import { cn } from "@/lib/cn";
 import { useT } from "@/components/i18n/provider";
 import type { CardProvider, CheckoutGateway } from "@/lib/payments/config";
@@ -73,11 +73,10 @@ export function FormCard({ title, children }: { title: string; children: ReactNo
   );
 }
 
-const GATEWAY: Record<CardProvider | "choice", string> = {
-  choice: "Pago seguro con tarjeta",
-  stripe: "Pago seguro con Stripe",
-  redsys: "Pago seguro con Redsys",
-  paycomet: "Pago seguro con PAYCOMET",
+const GATEWAY: Record<CardProvider, string> = {
+  stripe: "Pago seguro con tarjeta",
+  redsys: "Pago seguro con tarjeta",
+  paycomet: "Pago seguro con tarjeta",
 };
 
 function Radio({ checked }: { checked: boolean }) {
@@ -114,151 +113,133 @@ function CardLogos() {
 }
 
 /**
- * The payment method card. Card payments go through one gateway
- * (PAYMENT_PROVIDER); when PayPal or bank transfer is set up the customer can
- * pick it instead, and that choice is carried to the pay step as `metodo`.
+ * The payment method card. Each card gateway (Redsys, Stripe) is its own
+ * option next to Bizum, PayPal and bank transfer (owner, 2026-12-25). The
+ * choice travels to the pay step as `metodo` through a hidden input that
+ * follows React state, so a form reset after a validation error can't send
+ * a stale radio value; the pay step then shows only that method.
  */
 export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
   const t = useT();
-  type Method = "card" | "bizum" | "paypal" | "transfer";
+  type Method = CardProvider | "bizum" | "paypal" | "transfer";
   const methods: Method[] = [
-    ...(gateway.card ? (["card"] as const) : []),
+    ...gateway.cards,
     ...(gateway.bizum ? (["bizum"] as const) : []),
     ...(gateway.paypal ? (["paypal"] as const) : []),
     ...(gateway.transfer ? (["transfer"] as const) : []),
   ];
-  const [method, setMethod] = useState<Method>(methods[0] ?? "card");
-  const cardText = gateway.card
-    ? t(GATEWAY[gateway.card])
-    : t("Pago con tarjeta no disponible ahora mismo");
-
-  if (methods.length <= 1 && method === "card")
-    return (
-      <fieldset className="mt-6">
-        <legend className="mb-3 text-sm font-semibold text-primary">{t("Método de pago")}</legend>
-        <div className="rounded-2xl bg-primary p-4 ring-2 ring-brand">
-          <div className="flex items-start gap-3">
-            <Radio checked />
-            <div>
-              <p className="font-semibold text-primary">{t("Tarjeta de crédito o débito")}</p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
-                <Lock aria-hidden className="size-3.5" />
-                {cardText}
-              </p>
-            </div>
-          </div>
-          <CardLogos />
-        </div>
-      </fieldset>
-    );
+  const [method, setMethod] = useState<Method | null>(methods[0] ?? null);
 
   const option = (checked: boolean) =>
     cn(
       "block cursor-pointer rounded-2xl bg-primary p-4 transition-shadow",
       checked ? "ring-2 ring-brand" : "ring-1 ring-secondary ring-inset hover:ring-primary",
     );
-  const input = (value: Method) => (
-    <input
-      type="radio"
-      name="metodo"
-      value={value}
-      checked={method === value}
-      onChange={() => setMethod(value)}
-      className="sr-only"
-    />
+  const row = (
+    value: Method,
+    title: ReactNode,
+    subtitle: ReactNode,
+    logo?: ReactNode,
+    below?: ReactNode,
+  ) => (
+    <label key={value} className={option(method === value)}>
+      <input
+        type="radio"
+        name="metodo_ui"
+        value={value}
+        checked={method === value}
+        onChange={() => setMethod(value)}
+        className="sr-only"
+      />
+      <span className="flex items-start justify-between gap-3">
+        <span className="flex items-start gap-3">
+          <Radio checked={method === value} />
+          <span>
+            <span className="block font-semibold text-primary">{title}</span>
+            <span className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
+              {subtitle}
+            </span>
+          </span>
+        </span>
+        {logo}
+      </span>
+      {below}
+    </label>
   );
+  const secure = (text: string) => (
+    <>
+      <Lock aria-hidden className="size-3.5 shrink-0" />
+      {t(text)}
+    </>
+  );
+
   return (
     <fieldset className="mt-6">
       <legend className="mb-3 text-sm font-semibold text-primary">{t("Método de pago")}</legend>
-      <div className="space-y-3">
-        {gateway.card && (
-          <label className={option(method === "card")}>
-            {input("card")}
-            <span className="flex items-start gap-3">
-              <Radio checked={method === "card"} />
-              <span>
-                <span className="block font-semibold text-primary">
-                  {t("Tarjeta de crédito o débito")}
-                </span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
-                  <Lock aria-hidden className="size-3.5" />
-                  {cardText}
-                </span>
-              </span>
-            </span>
-            <CardLogos />
-          </label>
-        )}
-        {gateway.bizum && (
-          <label className={option(method === "bizum")}>
-            {input("bizum")}
-            <span className="flex items-start justify-between gap-3">
-              <span className="flex items-start gap-3">
-                <Radio checked={method === "bizum"} />
-                <span>
-                  <span className="block font-semibold text-primary">Bizum</span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
-                    <Lock aria-hidden className="size-3.5" />
-                    {t("Paga con tu móvil, sin tarjeta")}
-                  </span>
-                </span>
-              </span>
-              <Image
-                src={BIZUM_LOGO}
-                alt="Bizum"
-                width={72}
-                height={45}
-                className="h-5 w-auto shrink-0"
-              />
-            </span>
-          </label>
-        )}
-        {gateway.paypal && (
-          <label className={option(method === "paypal")}>
-            {input("paypal")}
-            <span className="flex items-start justify-between gap-3">
-              <span className="flex items-start gap-3">
-                <Radio checked={method === "paypal"} />
-                <span>
-                  <span className="block font-semibold text-primary">PayPal</span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-sm text-tertiary">
-                    <Lock aria-hidden className="size-3.5" />
-                    {t("Pago seguro con tu cuenta PayPal")}
-                  </span>
-                </span>
-              </span>
-              <Image
-                src={PAYPAL_LOGO}
-                alt="PayPal"
-                width={72}
-                height={45}
-                className="h-7 w-auto shrink-0 rounded ring-1 ring-secondary ring-inset"
-              />
-            </span>
-          </label>
-        )}
-        {gateway.transfer && (
-          <label className={option(method === "transfer")}>
-            {input("transfer")}
-            <span className="flex items-start justify-between gap-3">
-              <span className="flex items-start gap-3">
-                <Radio checked={method === "transfer"} />
-                <span>
-                  <span className="block font-semibold text-primary">
-                    {t("Transferencia bancaria")}
-                  </span>
-                  <span className="mt-0.5 block text-sm text-tertiary">
-                    {t(
-                      "Te damos el IBAN y tu referencia. Guardamos tus plazas 48 h y confirmamos la reserva en cuanto llega el dinero.",
-                    )}
-                  </span>
-                </span>
-              </span>
-              <Landmark aria-hidden className="mt-1 size-6 shrink-0 text-fg-quaternary" />
-            </span>
-          </label>
-        )}
-      </div>
+      {method && <input type="hidden" name="metodo" value={method} />}
+      {methods.length === 0 ? (
+        <p className="text-sm text-tertiary">{t("Pago con tarjeta no disponible ahora mismo")}</p>
+      ) : (
+        <div className="space-y-3">
+          {methods.map((m) => {
+            if (m === "stripe")
+              return row(
+                m,
+                "Stripe",
+                secure(GATEWAY.stripe),
+                <Image
+                  src={STRIPE_LOGO}
+                  alt="Stripe"
+                  width={360}
+                  height={150}
+                  className="h-6 w-auto shrink-0"
+                />,
+              );
+            if (m === "redsys" || m === "paycomet")
+              return row(
+                m,
+                t("Tarjeta de crédito o débito"),
+                secure(GATEWAY[m]),
+                undefined,
+                <CardLogos />,
+              );
+            if (m === "bizum")
+              return row(
+                m,
+                "Bizum",
+                secure("Paga con tu móvil, sin tarjeta"),
+                <Image
+                  src={BIZUM_LOGO}
+                  alt="Bizum"
+                  width={72}
+                  height={45}
+                  className="h-5 w-auto shrink-0"
+                />,
+              );
+            if (m === "paypal")
+              return row(
+                m,
+                "PayPal",
+                secure("Pago seguro con tu cuenta PayPal"),
+                <Image
+                  src={PAYPAL_LOGO}
+                  alt="PayPal"
+                  width={72}
+                  height={45}
+                  className="h-7 w-auto shrink-0 rounded ring-1 ring-secondary ring-inset"
+                />,
+              );
+            return row(
+              m,
+              t("Transferencia bancaria"),
+              t(
+                "Te damos el IBAN y tu referencia. Guardamos tus plazas 48 h y confirmamos la reserva en cuanto llega el dinero.",
+              ),
+              <Landmark aria-hidden className="mt-1 size-6 shrink-0 text-fg-quaternary" />,
+            );
+          })}
+        </div>
+      )}
     </fieldset>
   );
 }

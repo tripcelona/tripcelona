@@ -1,5 +1,6 @@
 "use server";
 
+import { pushPaidBookings } from "@/lib/push/booking-push";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { audit } from "@/lib/auth/audit";
@@ -140,6 +141,8 @@ export async function createManualBooking(form: FormData) {
       })
       .eq("id", created.bookingId);
     if (input.notify === "on") await sendBookingEmail(created.bookingId, "confirmation");
+    // A booking taken by phone/WhatsApp counts too: the owner hears about every seat sold.
+    await pushPaidBookings([created.bookingId]);
   } else {
     // Keep the seats for 24 h while the customer pays through the link.
     await db

@@ -2,13 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { isLocale, localizePath } from "@/lib/i18n/config";
+import { isPickableMethod } from "@/lib/payments/config";
 
 const pendingPath = (form: FormData, id: string) => {
   const raw = String(form.get("locale") ?? "");
-  // The payment method picked on the checkout is preselected on the pay step.
+  // The payment method picked on the checkout is the only one the pay step
+  // shows (owner, 2026-12-25: Bizum -> only Bizum, PayPal -> only PayPal).
   const picked = form.get("metodo");
-  const method =
-    picked === "bizum" || picked === "paypal" || picked === "transfer" ? `&metodo=${picked}` : "";
+  const method = isPickableMethod(picked) ? `&metodo=${picked}` : "";
   return localizePath(`/reservar/pendiente?id=${id}${method}`, isLocale(raw) ? raw : "es");
 };
 import { readAttribution } from "@/lib/tracking/attribution-server";

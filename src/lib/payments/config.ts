@@ -188,8 +188,8 @@ export async function payStepProviders(
 }
 
 export type CheckoutGateway = {
-  /** The card gateway, "choice" when the customer picks between two, or null. */
-  card: CardProvider | "choice" | null;
+  /** The card gateways, in the order shown (Redsys first, then Stripe). */
+  cards: CardProvider[];
   bizum: boolean;
   paypal: boolean;
   /** Bank transfer to the company account (only offered for trips 3+ days away). */
@@ -201,12 +201,25 @@ export async function checkoutGateway(env?: PaymentEnv): Promise<CheckoutGateway
   const e = env ?? (await paymentEnv());
   const cards = await cardProviders(e);
   return {
-    card: cards.length > 1 ? "choice" : (cards[0] ?? null),
+    cards,
     bizum: await bizumAvailable(e),
     paypal: !!(await paypalConfig(e)),
     transfer: !!(await transferConfig(e)),
   };
 }
+
+/** Methods the checkout can hand to the pay step as ?metodo=. */
+export const PICKABLE_METHODS = [
+  "redsys",
+  "stripe",
+  "paycomet",
+  "bizum",
+  "paypal",
+  "transfer",
+] as const satisfies readonly PaymentProvider[];
+
+export const isPickableMethod = (v: unknown): v is PaymentProvider =>
+  typeof v === "string" && (PICKABLE_METHODS as readonly string[]).includes(v);
 
 /** Return pages keep the customer in the language they paid in. */
 export const paymentUrls = (bookingId: string, locale: Locale = "es") => ({

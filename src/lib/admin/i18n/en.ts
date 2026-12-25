@@ -1797,4 +1797,29 @@ export const adminEn: Record<string, string> = {
   "Marca al menos una pestaña.": "Tick at least one tab.",
   "Marca al menos una pestaña, o elige «Quitar acceso».":
     "Tick at least one tab, or pick “Remove access”.",
+  // Phone notifications (Avisos)
+  "Notificaciones en el móvil": "Phone notifications",
+  "Cada vez que alguien paga una reserva te llega un aviso al móvil: quién, cuántas plazas y cuántas quedan.":
+    "Every time someone pays for a booking you get a notification on your phone: who, how many seats and how many are left.",
+  "Comprobando…": "Checking…",
+  "Abre esta página en": "Open this page in",
+  Safari: "Safari",
+  "y pulsa el botón": "and tap the",
+  "(el cuadrado con la flecha ⬆️).": "button (the square with the arrow ⬆️).",
+  Elige: "Choose",
+  "y pulsa": "and tap",
+  Abre: "Open",
+  "desde el icono nuevo, entra en": "from the new icon, go to",
+  "Activar notificaciones": "Turn on notifications",
+  "Activar notificaciones en este móvil": "Turn on notifications on this phone",
+  "Activando…": "Turning on…",
+  "Este navegador no admite notificaciones. En iPhone usa Safari (iOS 16.4 o superior); en Android, Chrome.":
+    "This browser doesn't support notifications. On iPhone use Safari (iOS 16.4 or later); on Android, Chrome.",
+  "Las notificaciones están bloqueadas para Tripcelona. Actívalas en":
+    "Notifications are blocked for Tripcelona. Turn them on in",
+  "Ajustes → Notificaciones → Tripcelona": "Settings → Notifications → Tripcelona",
+  "y vuelve a abrir esta página.": "and open this page again.",
+  "✓ Activadas en este móvil": "✓ On for this phone",
+  "Enviar prueba": "Send a test",
+  Desactivar: "Turn off",
 };
