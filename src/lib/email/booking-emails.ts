@@ -125,7 +125,6 @@ export async function sendBookingEmail(
         {
           booking: `${base}/reservar/confirmada?id=${booking.id}`,
           calendar: `${base}/reservar/confirmada/calendario?id=${booking.id}`,
-          passengers: `${base}/reservar/ticket?id=${booking.id}&editar=1`,
           ticketPdf: ticketUrls(booking.id).pdf,
         },
         // The e-ticket card in the email body; without it, the plain facts.

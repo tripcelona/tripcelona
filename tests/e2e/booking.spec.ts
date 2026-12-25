@@ -27,9 +27,13 @@ test.describe("booking", () => {
     await page.getByRole("button", { name: "Reservar plaza" }).click();
     await page.waitForURL(/\/reservar\?/);
 
-    await page.locator("input[name=name]").fill("Prueba E2E");
+    // One block per seat (owner, 2026-12-25): name + surname each.
+    await page.locator("input[name=pax_first_0]").fill("Prueba");
+    await page.locator("input[name=pax_last_0]").fill("E2E");
+    await page.locator("input[name=pax_first_1]").fill("Segunda");
+    await page.locator("input[name=pax_last_1]").fill("Pasajera");
     await page.locator("input[name=email]").fill("e2e-booking@example.com");
-    await page.getByLabel("Teléfono", { exact: true }).fill("600000000");
+    await page.locator("input[type=tel]").first().fill("600000000");
     await page.locator("input[name=terms]").check();
     await page.getByRole("button", { name: "Confirmar y pagar" }).click();
     await page.waitForURL(/\/reservar\/pendiente/);
@@ -79,9 +83,10 @@ test.describe("booking", () => {
     await page.waitForURL(/\/reservar\?carrito=1/);
 
     await page.waitForLoadState("networkidle");
-    await page.locator("input[name=name]").fill("Carrito E2E");
+    await page.locator("input[name=pax_first_0]").fill("Carrito");
+    await page.locator("input[name=pax_last_0]").fill("E2E");
     await page.locator("input[name=email]").fill("e2e-cart@example.com");
-    await page.getByLabel("Teléfono", { exact: true }).fill("600000001");
+    await page.locator("input[type=tel]").first().fill("600000001");
     await page.locator("input[name=terms]").check();
     await page.getByRole("button", { name: "Confirmar y pagar" }).click();
     await page.waitForURL(/\/reservar\/pendiente/);

@@ -28,8 +28,24 @@ import { controlClasses } from "./field";
 /** Shown first, in this order (owner request): Spain, then the countries our
  * travellers most often come from. Every other country follows A-Z. */
 const PRIORITY: CountryCode[] = [
-  "ES", "FR", "GB", "IT", "DE", "PT", "NL", "BE", "IE", "CH",
-  "US", "CN", "IN", "MA", "AD", "AR", "MX", "CO",
+  "ES",
+  "FR",
+  "GB",
+  "IT",
+  "DE",
+  "PT",
+  "NL",
+  "BE",
+  "IE",
+  "CH",
+  "US",
+  "CN",
+  "IN",
+  "MA",
+  "AD",
+  "AR",
+  "MX",
+  "CO",
 ];
 
 /**
@@ -62,7 +78,8 @@ function splitValue(value: string | undefined, fallback: CountryCode) {
     const parsed = parsePhoneNumberFromString(intl);
     if (parsed) {
       return {
-        country: (parsed.country ?? countryForDial(parsed.countryCallingCode, fallback)) as CountryCode,
+        country: (parsed.country ??
+          countryForDial(parsed.countryCallingCode, fallback)) as CountryCode,
         national: parsed.nationalNumber,
       };
     }

@@ -29,13 +29,17 @@ export const checkoutSchema = z.object({
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type CheckoutField = keyof CheckoutInput;
 
+/** Field errors/values: the checkout fields plus pax_first_i / pax_last_i / pax_phone_i. */
+export type CheckoutFormRecord = Partial<Record<CheckoutField, string>> &
+  Record<string, string | undefined>;
+
 export type CheckoutState =
   | { status: "idle" }
   | {
       status: "error";
       message: string;
-      fieldErrors: Partial<Record<CheckoutField, string>>;
-      values: Partial<Record<CheckoutField, string>>;
+      fieldErrors: CheckoutFormRecord;
+      values: CheckoutFormRecord;
     };
 
 /** First error per field, for inline messages. */
@@ -78,11 +82,4 @@ export const cartCheckoutSchema = checkoutSchema
       ),
   });
 
-export type CartCheckoutState =
-  | { status: "idle" }
-  | {
-      status: "error";
-      message: string;
-      fieldErrors: Partial<Record<CheckoutField, string>>;
-      values: Partial<Record<CheckoutField, string>>;
-    };
+export type CartCheckoutState = CheckoutState;

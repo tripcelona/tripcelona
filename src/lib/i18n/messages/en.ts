@@ -855,8 +855,13 @@ export const en: Dictionary = {
   "Añadir el nombre de cada pasajero": "Add each passenger's name",
   "Escribe tu número de teléfono.": "Write your phone number.",
   "Escribe un número de teléfono válido.": "Write a valid phone number.",
-  "Revisa el número: le faltan o le sobran cifras.": "Check the number: it has too few or too many digits.",
-  "País": "Country",
+  "Revisa el número: le faltan o le sobran cifras.":
+    "Check the number: it has too few or too many digits.",
+  País: "Country",
   "Buscar país o prefijo": "Search country or code",
   "No hay resultados.": "No results.",
+  "Pasajero 1 (tú, quien reserva)": "Passenger 1 (you, the person booking)",
+  "Cada pasajero recibe su propio ticket con su nombre y su código QR.":
+    "Each passenger gets their own ticket with their name and QR code.",
+  "Corregir los datos de los pasajeros": "Correct the passenger details",
 };
