@@ -1,5 +1,6 @@
 import "server-only";
 import { sendBookingEmail } from "@/lib/email/booking-emails";
+import { pushPaidBookings } from "@/lib/push/booking-push";
 import { sendServerPurchase } from "@/lib/tracking/conversions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { localizePath, type Locale } from "@/lib/i18n/config";
@@ -620,6 +621,8 @@ async function applyVerifiedResult(result: VerifiedResult): Promise<Notification
     }
     // Meta / TikTok server-side Purchase (no-op without tokens or consent).
     await sendServerPurchase(ids);
+    // Phone notification for the owner/team (admin app on the home screen).
+    await pushPaidBookings(ids);
   } else if (typed === "failed") {
     await sendBookingEmail(payment.booking_id, "payment_failed");
   } else if (result.provider === "transfer") {
