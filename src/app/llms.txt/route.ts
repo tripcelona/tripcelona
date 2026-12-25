@@ -1,4 +1,5 @@
 import { getPublishedPosts } from "@/lib/content/queries";
+import { LLMS_CANCELLATION, llmsTourLine } from "@/lib/seo/llms";
 import { siteUrl } from "@/lib/seo/site-url";
 import { getSiteSettings } from "@/lib/settings";
 import { site } from "@/lib/site";
@@ -12,7 +13,6 @@ export async function GET() {
     getPublishedPosts().catch(() => []),
     getSiteSettings(),
   ]);
-  const euros = (c: number | null) => (c == null ? "" : ` ${Math.round(c / 100)} € / persona.`);
   const lines = [
     `# ${site.name}`,
     "",
@@ -22,12 +22,10 @@ export async function GET() {
     `- WhatsApp (solo mensajes, no atendemos llamadas): ${s.phoneDisplay} (https://wa.me/${s.phoneDisplay.replace(/\D/g, "")})`,
     ...(s.email ? [`- Email: ${s.email}`] : []),
     "- Idiomas de la web: español, inglés, francés, catalán e italiano",
+    `- Cancelación: ${LLMS_CANCELLATION}`,
     "",
     "## Excursiones",
-    ...tours.map(
-      (t) =>
-        `- [${t.title}](${base}/excursiones/${t.slug}): ${t.area ?? "Cataluña"}.${euros(t.priceFromCents)}${t.summary ? ` ${t.summary}` : ""}`,
-    ),
+    ...tours.map((t) => llmsTourLine(t, base)),
     "",
     "## Páginas",
     `- [Todas las excursiones y fechas](${base}/ofertas-de-viajes)`,
