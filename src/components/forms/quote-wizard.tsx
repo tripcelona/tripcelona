@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Select, Textarea } from "@/components/ui/field";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { cn } from "@/lib/cn";
 import { submitQuote } from "@/lib/forms/actions";
 import { QUOTE_CUSTOM, type FormState } from "@/lib/forms/schema";
@@ -302,10 +303,9 @@ export function QuoteWizard({
               defaultValue={v("email")}
               error={tr(errors.email)}
             />
-            <Input
+            <PhoneInput
               label={t("Teléfono / WhatsApp")}
               name="phone"
-              type="tel"
               autoComplete="tel"
               required
               defaultValue={v("phone")}

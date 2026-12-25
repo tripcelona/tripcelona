@@ -7,6 +7,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { track } from "@/lib/tracking/client";
 import { FormAlert } from "@/components/forms/form-bits";
 import { Checkbox, Input, Textarea } from "@/components/ui/field";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { buttonClasses } from "@/components/ui/button";
 import { startCartCheckout } from "@/lib/booking/actions";
 import type { CartCheckoutState } from "@/lib/booking/schema";
@@ -86,10 +87,9 @@ export function CartCheckout({
             defaultValue={values.name}
             error={errors.name ? t(errors.name) : undefined}
           />
-          <Input
+          <PhoneInput
             label={t("Teléfono")}
             name="phone"
-            type="tel"
             autoComplete="tel"
             required
             defaultValue={values.phone}

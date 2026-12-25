@@ -29,7 +29,7 @@ test.describe("booking", () => {
 
     await page.locator("input[name=name]").fill("Prueba E2E");
     await page.locator("input[name=email]").fill("e2e-booking@example.com");
-    await page.locator("input[name=phone]").fill("+34 600 000 000");
+    await page.getByLabel("Teléfono", { exact: true }).fill("600000000");
     await page.locator("input[name=terms]").check();
     await page.getByRole("button", { name: "Confirmar y pagar" }).click();
     await page.waitForURL(/\/reservar\/pendiente/);
@@ -81,7 +81,7 @@ test.describe("booking", () => {
     await page.waitForLoadState("networkidle");
     await page.locator("input[name=name]").fill("Carrito E2E");
     await page.locator("input[name=email]").fill("e2e-cart@example.com");
-    await page.locator("input[name=phone]").fill("+34 600 000 001");
+    await page.getByLabel("Teléfono", { exact: true }).fill("600000001");
     await page.locator("input[name=terms]").check();
     await page.getByRole("button", { name: "Confirmar y pagar" }).click();
     await page.waitForURL(/\/reservar\/pendiente/);

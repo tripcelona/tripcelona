@@ -5,6 +5,7 @@ import { useLocale, useT } from "@/components/i18n/provider";
 import { FormAlert } from "@/components/forms/form-bits";
 import { buttonClasses } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { savePassengers, type PassengerFormState } from "@/lib/booking/passenger-actions";
 
 export type PassengerFormLine = {
@@ -101,11 +102,9 @@ export function PassengerForm({
                     defaultValue={values[k("last")] ?? last}
                     error={errors[k("last")] ? t(errors[k("last")]) : undefined}
                   />
-                  <Input
+                  <PhoneInput
                     label={me ? t("Teléfono") : t("Teléfono (opcional)")}
                     name={k("phone")}
-                    type="tel"
-                    inputMode="tel"
                     autoComplete={me ? "tel" : "off"}
                     required={me}
                     defaultValue={

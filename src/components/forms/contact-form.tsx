@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useT } from "@/components/i18n/provider";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Textarea } from "@/components/ui/field";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { submitContact } from "@/lib/forms/actions";
 import type { FormState } from "@/lib/forms/schema";
 import { FormAlert, FormSuccess, Honeypot, PrivacyConsent } from "./form-bits";
@@ -46,10 +47,9 @@ export function ContactForm() {
           error={errors.email}
         />
       </div>
-      <Input
+      <PhoneInput
         label={t("Teléfono (opcional)")}
         name="phone"
-        type="tel"
         autoComplete="tel"
         defaultValue={v("phone")}
         error={errors.phone}
