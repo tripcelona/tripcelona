@@ -865,8 +865,12 @@ export const it: Dictionary = {
   "Añadir el nombre de cada pasajero": "Aggiungi il nome di ogni passeggero",
   "Escribe tu número de teléfono.": "Scrivi il tuo numero di telefono.",
   "Escribe un número de teléfono válido.": "Scrivi un numero di telefono valido.",
-  "Revisa el número: le faltan o le sobran cifras.": "Controlla il numero: mancano o ci sono troppe cifre.",
-  "País": "Paese",
+  "Revisa el número: le faltan o le sobran cifras.":
+    "Controlla il numero: mancano o ci sono troppe cifre.",
+  País: "Paese",
   "Buscar país o prefijo": "Cerca paese o prefisso",
   "No hay resultados.": "Nessun risultato.",
+  "Pasajero 1 (tú, quien reserva)": "Passeggero 1 (tu, chi prenota)",
+  "Cada pasajero recibe su propio ticket con su nombre y su código QR.":
+    "Ogni passeggero riceve il proprio biglietto con il suo nome e il suo codice QR.",
 };

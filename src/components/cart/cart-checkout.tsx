@@ -15,6 +15,7 @@ import { useCart } from "@/lib/cart/store";
 import { formatDateLong, formatPrice } from "@/lib/tours/format";
 import { cartTotal, useCartLines } from "./use-cart-lines";
 import { FormCard, PaymentMethodCard } from "@/components/booking/checkout-ui";
+import { CheckoutPassengers } from "@/components/booking/checkout-passengers";
 import type { CheckoutGateway } from "@/lib/payments/config";
 
 export function CartCheckout({
@@ -59,6 +60,8 @@ export function CartCheckout({
   }
 
   const blocked = lines.some((l) => l.problem);
+  // The same group goes on every trip: one block per seat of the biggest line.
+  const seats = Math.max(1, ...items.map((i) => i.travellers));
   const total = cartTotal(lines);
 
   return (
@@ -78,34 +81,38 @@ export function CartCheckout({
 
       <div className="space-y-6">
         {state.status === "error" && <FormAlert message={state.message} />}
-        <FormCard title="Detalles de facturación">
-          <Input
-            label={t("Nombre y apellidos")}
-            name="name"
-            autoComplete="name"
-            required
-            defaultValue={values.name}
-            error={errors.name ? t(errors.name) : undefined}
-          />
-          <PhoneInput
-            label={t("Teléfono")}
-            name="phone"
-            autoComplete="tel"
-            required
-            defaultValue={values.phone}
-            error={errors.phone ? t(errors.phone) : undefined}
-          />
-          <Input
-            label={t("Dirección de correo electrónico")}
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            defaultValue={values.email}
-            error={errors.email ? t(errors.email) : undefined}
-            hint={t(
-              "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.",
-            )}
+        <FormCard title="Datos de los pasajeros">
+          <p className="-mt-2 text-sm text-tertiary">
+            {t("Cada pasajero recibe su propio ticket con su nombre y su código QR.")}
+          </p>
+          <CheckoutPassengers
+            count={seats}
+            values={values}
+            errors={errors}
+            buyer={
+              <>
+                <PhoneInput
+                  label={t("Teléfono")}
+                  name="phone"
+                  autoComplete="tel"
+                  required
+                  defaultValue={values.phone}
+                  error={errors.phone ? t(errors.phone) : undefined}
+                />
+                <Input
+                  label={t("Dirección de correo electrónico")}
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  defaultValue={values.email}
+                  error={errors.email ? t(errors.email) : undefined}
+                  hint={t(
+                    "Revisa bien tu email: te enviaremos ahí tu billete, que tendrás que mostrar el día de la excursión.",
+                  )}
+                />
+              </>
+            }
           />
         </FormCard>
         <FormCard title="Información adicional">

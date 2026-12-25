@@ -12,6 +12,8 @@ const pendingPath = (form: FormData, id: string) => {
   return localizePath(`/reservar/pendiente?id=${id}${method}`, isLocale(raw) ? raw : "es");
 };
 import { readAttribution } from "@/lib/tracking/attribution-server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { readCheckoutPassengers, saveCheckoutPassengers } from "./checkout-passengers";
 import { createPendingBooking, createPendingCart } from "./create";
 import {
   cartCheckoutSchema,
@@ -39,14 +41,20 @@ function echo(form: FormData): Partial<Record<CheckoutField, string>> {
  * atomic seat hold, pending booking). Payment continues on the pending page.
  */
 export async function startCheckout(_prev: CheckoutState, form: FormData): Promise<CheckoutState> {
-  const parsed = checkoutSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) {
+  // One block per seat (owner, 2026-12-25): passenger 1 is the buyer.
+  const pax = readCheckoutPassengers(form, Number(form.get("travellers")) || 1);
+  const buyerName = `${pax.passengers[0].first} ${pax.passengers[0].last}`.trim();
+  const parsed = checkoutSchema.safeParse({ ...Object.fromEntries(form), name: buyerName });
+  const paxErrors = Object.keys(pax.errors).length > 0;
+  if (!parsed.success || paxErrors) {
     // A filled honeypot gets the same generic answer as any invalid form.
+    const rest = parsed.success ? {} : fieldErrors(parsed.error);
+    delete rest.name;
     return {
       status: "error",
       message: "Revisa los campos marcados.",
-      fieldErrors: fieldErrors(parsed.error),
-      values: echo(form),
+      fieldErrors: { ...rest, ...pax.errors },
+      values: { ...echo(form), ...pax.values },
     };
   }
   const input = parsed.data;
@@ -68,9 +76,14 @@ export async function startCheckout(_prev: CheckoutState, form: FormData): Promi
         result.reason === "not_enough_seats"
           ? { travellers: `Quedan ${result.seatsLeft} plazas.` }
           : {},
-      values: echo(form),
+      values: { ...echo(form), ...pax.values },
     };
   }
+  await saveCheckoutPassengers(
+    [{ id: result.bookingId, travellers: input.travellers }],
+    pax.passengers,
+    input.phone,
+  );
 
   // Unguessable id in the URL (references are sequential).
   redirect(pendingPath(form, result.bookingId));
@@ -91,16 +104,27 @@ export async function startCartCheckout(
       String(form.get(k) ?? ""),
     ]),
   );
-  const parsed = cartCheckoutSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) {
-    const errs = fieldErrors(parsed.error as never);
+  // The same group on every trip: as many blocks as the biggest line.
+  let seats = 1;
+  try {
+    const raw = JSON.parse(String(form.get("items") ?? "[]")) as { travellers?: number }[];
+    seats = Math.max(1, ...raw.map((i) => Number(i.travellers) || 1));
+  } catch {
+    // invalid items: the schema below reports it
+  }
+  const pax = readCheckoutPassengers(form, seats);
+  const buyerName = `${pax.passengers[0].first} ${pax.passengers[0].last}`.trim();
+  const parsed = cartCheckoutSchema.safeParse({ ...Object.fromEntries(form), name: buyerName });
+  if (!parsed.success || Object.keys(pax.errors).length) {
+    const errs = parsed.success ? {} : fieldErrors(parsed.error as never);
+    delete errs.name;
     return {
       status: "error",
       message:
-        parsed.error.issues.find((i) => i.path[0] === "items")?.message ??
+        (!parsed.success && parsed.error.issues.find((i) => i.path[0] === "items")?.message) ||
         "Revisa los campos marcados.",
-      fieldErrors: errs,
-      values,
+      fieldErrors: { ...errs, ...pax.errors },
+      values: { ...values, ...pax.values },
     };
   }
   const { items, name, email, phone, pickupNote } = parsed.data;
@@ -112,7 +136,17 @@ export async function startCartCheckout(
     attribution: await readAttribution(),
   });
   if (!result.ok) {
-    return { status: "error", message: result.message, fieldErrors: {}, values };
+    return {
+      status: "error",
+      message: result.message,
+      fieldErrors: {},
+      values: { ...values, ...pax.values },
+    };
   }
+  const { data: made } = await createAdminClient()
+    .from("bookings")
+    .select("id, travellers")
+    .in("id", result.bookingIds);
+  await saveCheckoutPassengers(made ?? [], pax.passengers, phone);
   redirect(pendingPath(form, result.anchorBookingId));
 }
