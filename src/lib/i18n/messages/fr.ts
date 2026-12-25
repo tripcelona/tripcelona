@@ -804,6 +804,7 @@ export const fr: Dictionary = {
     "Bonjour, j'ai une question sur l'excursion : {title}.",
   "Hola, tengo una pregunta sobre la excursión: {title} ({detail}).":
     "Bonjour, j'ai une question sur l'excursion : {title} ({detail}).",
+  "Elegir otro método de pago": "Choisir un autre moyen de paiement",
   "Elige cómo pagar": "Choisissez comment payer",
   "Pagar con PayPal": "Payer avec PayPal",
   "Pagar con Bizum": "Payer avec Bizum",

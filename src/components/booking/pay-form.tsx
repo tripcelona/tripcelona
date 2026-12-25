@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BIZUM_LOGO, PAYPAL_LOGO } from "@/lib/brand-assets";
+import { BIZUM_LOGO, PAYPAL_LOGO, STRIPE_LOGO } from "@/lib/brand-assets";
 import type { Locale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/translate";
 import type { PaymentProvider } from "@/lib/payments/config";
@@ -38,17 +38,31 @@ export function PayForm({
     <form method="post" action="/api/pagos/iniciar" className="group mt-6">
       <input type="hidden" name="bookingId" value={bookingId} />
       <input type="hidden" name="locale" value={locale} />
-      {providers.length > 1 && (
+      {providers.length === 1 && <input type="hidden" name="provider" value={provider} />}
+      {providers.length >= 1 && (
         <fieldset className="mb-4 space-y-2">
           <legend className="mb-2 text-sm font-semibold text-primary">
-            {t("Elige cómo pagar")}
+            {providers.length > 1 ? t("Elige cómo pagar") : t("Método de pago")}
           </legend>
           {providers.map((p) => (
             <label
               key={p}
-              className="flex cursor-pointer items-center gap-3 rounded-xl bg-primary p-3 ring-1 ring-secondary ring-inset has-[:checked]:ring-2 has-[:checked]:ring-brand"
+              className={
+                providers.length > 1
+                  ? "flex cursor-pointer items-center gap-3 rounded-xl bg-primary p-3 ring-1 ring-secondary ring-inset has-[:checked]:ring-2 has-[:checked]:ring-brand"
+                  : "flex items-center gap-3 rounded-xl bg-primary p-3 ring-2 ring-brand"
+              }
             >
-              <input type="radio" name="provider" value={p} defaultChecked={p === preselected} />
+              {providers.length > 1 ? (
+                <input type="radio" name="provider" value={p} defaultChecked={p === preselected} />
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex size-4 shrink-0 items-center justify-center rounded-full ring-1 ring-brand ring-inset"
+                >
+                  <span className="size-2 rounded-full bg-brand-solid" />
+                </span>
+              )}
               {p === "transfer" ? (
                 <span className="flex flex-1 items-center justify-between gap-3">
                   <span className="font-medium text-primary">
@@ -71,7 +85,12 @@ export function PayForm({
                 </span>
               ) : p === "paypal" ? (
                 <span className="flex flex-1 items-center justify-between gap-3">
-                  <span className="font-medium text-primary">PayPal</span>
+                  <span className="font-medium text-primary">
+                    PayPal
+                    <span className="block text-sm font-normal text-tertiary">
+                      {t("Pago seguro con tu cuenta PayPal")}
+                    </span>
+                  </span>
                   <Image
                     src={PAYPAL_LOGO}
                     alt=""
@@ -80,10 +99,22 @@ export function PayForm({
                     className="h-6 w-auto rounded ring-1 ring-secondary ring-inset"
                   />
                 </span>
+              ) : p === "stripe" ? (
+                <span className="flex flex-1 items-center justify-between gap-3">
+                  <span className="font-medium text-primary">
+                    Stripe
+                    <span className="block text-sm font-normal text-tertiary">
+                      {t("Pago seguro con tarjeta")}
+                    </span>
+                  </span>
+                  <Image src={STRIPE_LOGO} alt="" width={360} height={150} className="h-6 w-auto" />
+                </span>
               ) : (
                 <span className="font-medium text-primary">
                   {t("Tarjeta de crédito o débito")}
-                  <span className="block text-sm font-normal text-tertiary">{GATEWAY_NAME[p]}</span>
+                  <span className="block text-sm font-normal text-tertiary">
+                    {t("Pago seguro con tarjeta")}
+                  </span>
                 </span>
               )}
             </label>
