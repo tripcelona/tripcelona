@@ -309,8 +309,13 @@ def description(c):
     rows = [{"type": "tableRow", "content": [cell("tableHeader", c["k_dato"]), cell("tableHeader", c["k_det"])]}]
     rows += [{"type": "tableRow", "content": [cell("tableHeader", a), cell("tableCell", b)]} for a, b in c["rows"]]
     credit_items = [
-        {"type": "listItem", "content": [para(f"{alt}: {author}, {lic} ({src})")]}
-        for (_f, alt, author, lic, _lu, src) in PHOTOS
+        {"type": "listItem", "content": [{"type": "paragraph", "content": [
+            text(f"{alt}: {author}, "),
+            {"type": "text", "text": lic, "marks": [{"type": "link", "attrs": {"href": lu}}]},
+            text(" · "),
+            {"type": "text", "text": "Wikimedia Commons", "marks": [{"type": "link", "attrs": {"href": src}}]},
+        ]}]}
+        for (_f, alt, author, lic, lu, src) in PHOTOS
     ]
     return {
         "type": "doc",
