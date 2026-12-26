@@ -167,6 +167,21 @@ Resized to 1920px. Credited on the tour page under "Créditos de las fotos".
 - `public/photos/tours/banos-termales-llo-puigcerda/05-gargantas-del-segre.jpg`: Gargantas del Segre junto a Llo. Jack ma, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Llo_gorges_segre1.JPG
 - `public/photos/tours/banos-termales-llo-puigcerda/06-valle-cerdanya.jpg`: Puigcerdà y el valle de la Cerdanya. Pere López Brosa, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). Source: https://commons.wikimedia.org/wiki/File:Puigcerd%C3%A0_-_P1100350.jpg
 
+## Tour photos: Les Angles and La Molina (Wikimedia Commons)
+
+Resized to 1920px or smaller. Credited on each tour page under "Créditos de las fotos".
+
+- `public/photos/tours/les-angles-nieve-animales-tobogan/01-estacion-les-angles.jpg`: La estación de esquí de Les Angles y el Capcir nevado. Jack ma, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Angles_station1.JPG
+- `public/photos/tours/les-angles-nieve-animales-tobogan/02-pla-del-mir.jpg`: Telesilla del Pla del Mir en Les Angles. Jack ma, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Angles_pladelmir.JPG
+- `public/photos/tours/les-angles-nieve-animales-tobogan/03-pistas.jpg`: Pistas de Les Angles. Arnaugir, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Els_Angles_2.jpg
+- `public/photos/tours/les-angles-nieve-animales-tobogan/04-oso-nieve.jpg`: Oso pardo en la nieve (foto ilustrativa). USFWS Alaska, Dominio público (https://creativecommons.org/publicdomain/mark/1.0/). Source: https://commons.wikimedia.org/wiki/File:Kodiak_brown_bear_in_the_snow_(51943243350).jpg
+- `public/photos/tours/les-angles-nieve-animales-tobogan/05-lince.jpg`: Lince en la nieve (foto ilustrativa). Böhringer Friedrich, CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5). Source: https://commons.wikimedia.org/wiki/File:Lynx_lynx,_Luchs_02.JPG
+- `public/photos/tours/la-molina-nieve-pirineo/01-telesilla-la-molina.jpg`: Telesilla y pistas de La Molina con el Pirineo nevado. Antonio De Lorenzo, CC BY 2.5 (https://creativecommons.org/licenses/by/2.5). Source: https://commons.wikimedia.org/wiki/File:Molina_La2.JPG
+- `public/photos/tours/la-molina-nieve-pirineo/02-pistas-la-molina.jpg`: Pistas de La Molina con vistas a la Cerdanya. Antonio De Lorenzo, CC BY 2.5 (https://creativecommons.org/licenses/by/2.5). Source: https://commons.wikimedia.org/wiki/File:Molina_La3.JPG
+- `public/photos/tours/la-molina-nieve-pirineo/03-estacion-la-molina.jpg`: La estación de La Molina entre bosques. LauraHale, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Hill_conditions_La_Molina.JPG
+- `public/photos/tours/la-molina-nieve-pirineo/04-montanas-la-molina.jpg`: Montañas nevadas sobre La Molina. LauraHale, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:La_Molina_area_mountains.JPG
+- `public/photos/tours/la-molina-nieve-pirineo/05-pirineo-nevado.jpg`: Panorámica del Pirineo catalán nevado. Flickr 90664717@N00, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0). Source: https://commons.wikimedia.org/wiki/File:Pyrenees_Catalonia.jpg
+
 ## Site photos and home video
 
 The photos in `public/photos/` come from Wikimedia Commons under CC0, public

@@ -71,6 +71,7 @@ export const en: Dictionary = {
   "Andorra la Vella en Navidad": "Andorra la Vella at Christmas",
   "Baños termales de Llo y Puigcerdà": "Llo thermal baths and Puigcerdà",
   "Baños de Llo y Puigcerdà": "Llo baths and Puigcerdà",
+  "Les Angles: nieve, animales y tobogán": "Les Angles: snow, animals and toboggan",
   Ripollès: "Ripollès",
   "La Garrotxa": "La Garrotxa",
   Aigüestortes: "Aigüestortes",

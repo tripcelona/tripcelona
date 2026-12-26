@@ -674,6 +674,32 @@
         "license": "CC BY-SA 3.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
       }
+    },
+    "strip-capcir": {
+      "url": "/photos/tours/les-angles-nieve-animales-tobogan/01-estacion-les-angles.jpg",
+      "alt": "La estación de esquí de Les Angles y el Capcir nevado",
+      "width": 1920,
+      "height": 1440,
+      "credit": {
+        "author": "Jack ma",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Angles_station1.JPG",
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    "strip-la-molina": {
+      "url": "/photos/tours/la-molina-nieve-pirineo/01-telesilla-la-molina.jpg",
+      "alt": "Telesilla y pistas de La Molina con el Pirineo nevado",
+      "width": 1920,
+      "height": 1440,
+      "credit": {
+        "author": "Antonio De Lorenzo",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Molina_La2.JPG",
+        "source": "Wikimedia Commons",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+      }
     }
   },
   "aboutGallery": [
