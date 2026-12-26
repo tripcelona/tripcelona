@@ -9,14 +9,29 @@ type Json = Record<string, unknown>;
 
 const ORG_ID = () => `${siteUrl()}/#organization`;
 
+/** Registered company (footer + Aviso legal). No street address: online agency (owner 2026-12-05). */
+export const LEGAL_ENTITY = { name: "Tripcelona S.L.", taxID: "B05917125" } as const;
+
+/**
+ * Google Business Profile page derived from its "leave a review" link (g.page/r/<id>/review),
+ * so the knowledge-panel entity and the site are tied together in sameAs.
+ */
+export function businessProfileUrl(reviewUrl: string | null): string | null {
+  const m = reviewUrl?.match(/^https:\/\/g\.page\/r\/([A-Za-z0-9_-]+)/);
+  return m ? `https://g.page/r/${m[1]}` : null;
+}
+
 /** Brand entity for Google's knowledge panel and AI answers; contact data comes from Ajustes. */
 export function organizationJsonLd(s: SiteSettings): Json {
-  const sameAs = Object.values(s.socials);
+  const gbp = businessProfileUrl(s.reviewUrl);
+  const sameAs = [...Object.values(s.socials), ...(gbp ? [gbp] : [])];
   return {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
     "@id": ORG_ID(),
     name: site.name,
+    legalName: LEGAL_ENTITY.name,
+    taxID: LEGAL_ENTITY.taxID,
     url: siteUrl(),
     logo: `${siteUrl()}/brand/tripcelona-logo.png`,
     image: `${siteUrl()}/video/hero-poster-v3.jpg`,
