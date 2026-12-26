@@ -74,6 +74,8 @@ export const it: Dictionary = {
   "Baños termales de Llo y Puigcerdà": "Terme di Llo e Puigcerdà",
   "Baños de Llo y Puigcerdà": "Terme di Llo e Puigcerdà",
   "Les Angles: nieve, animales y tobogán": "Les Angles: neve, animali e slittino",
+  "Les Angles": "Les Angles",
+  "La Molina": "La Molina",
   Ripollès: "Ripollès",
   "La Garrotxa": "La Garrotxa",
   Aigüestortes: "Aigüestortes",
