@@ -661,6 +661,19 @@
         "license": "CC0",
         "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
       }
+    },
+    "strip-cerdanya": {
+      "url": "/photos/cerdanya/llo-vue2.jpg",
+      "alt": "El pueblo de Llo entre montañas, en la Cerdanya francesa",
+      "width": 1920,
+      "height": 1440,
+      "credit": {
+        "author": "Jack ma",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Llo_vue2.JPG",
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
     }
   },
   "aboutGallery": [

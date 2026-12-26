@@ -44,12 +44,17 @@ export const primaryNav: NavItem[] = [
 
 /** Hero search destinations: live-site labels, mapped to catalog area filters. */
 export const destinations = [
+  { label: "Andorra la Vella en Navidad", area: "andorra" },
+  { label: "Baños termales de Llo y Puigcerdà", area: "cerdanya" },
+] as const;
+
+/** Labels of destinations no longer offered, still used to caption their credited photos. */
+export const retiredDestinations = [
   { label: "Fageda d'en Jordà y Castellfollit", area: "la-garrotxa" },
   { label: "Queralbs y Vall de Núria", area: "ripolles" },
   { label: "Aigüestortes y Sant Maurici", area: "pallars" },
   { label: "Rupit y Tavertet", area: "osona" },
   { label: "Alquézar y las Pasarelas del Vero", area: "huesca" },
-  { label: "Andorra la Vella en Navidad", area: "andorra" },
 ] as const;
 
 export const footerColumns: { title: string; links: { label: string; href: string }[] }[] = [
@@ -57,14 +62,7 @@ export const footerColumns: { title: string; links: { label: string; href: strin
     title: "Destinos",
     links: [
       { label: "Andorra", href: "/excursiones/andorra-la-vella-mercado-de-navidad" },
-      {
-        label: "Aigüestortes",
-        href: "/excursiones/el-corazon-salvaje-del-pirineo-aiguestortes-y-el-lago-de-sant-maurici",
-      },
-      {
-        label: "Vall de Núria",
-        href: "/excursiones/el-reto-del-pirineo-exploracion-de-queralbs-y-el-mitico-vall-de-nuria",
-      },
+      { label: "Baños de Llo y Puigcerdà", href: "/excursiones/banos-termales-llo-puigcerda" },
     ],
   },
   {

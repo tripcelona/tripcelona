@@ -6,7 +6,7 @@ import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
 import { isLocale } from "@/lib/i18n/config";
 import { library, type LibraryPhoto } from "@/lib/photos/library";
-import { destinations } from "@/lib/site";
+import { destinations, retiredDestinations } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -25,7 +25,8 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = createT(lang);
-  const areaLabel = (area: string) => t(destinations.find((d) => d.area === area)?.label ?? area);
+  const areaLabel = (area: string) =>
+    t([...destinations, ...retiredDestinations].find((d) => d.area === area)?.label ?? area);
 
   const groups: { title: string; photos: LibraryPhoto[] }[] = [
     ...Object.entries(library.destinations).map(([area, list]) => ({

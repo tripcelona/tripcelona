@@ -71,6 +71,8 @@ export const it: Dictionary = {
   "Alquézar y las Pasarelas del Vero": "Alquézar e le Passerelle del Vero",
   "Village de Noël de Le Barcarès": "Villaggio di Natale di Le Barcarès",
   "Andorra la Vella en Navidad": "Andorra la Vella a Natale",
+  "Baños termales de Llo y Puigcerdà": "Terme di Llo e Puigcerdà",
+  "Baños de Llo y Puigcerdà": "Terme di Llo e Puigcerdà",
   Ripollès: "Ripollès",
   "La Garrotxa": "La Garrotxa",
   Aigüestortes: "Aigüestortes",
