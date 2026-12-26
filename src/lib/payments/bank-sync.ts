@@ -12,6 +12,7 @@ import {
   getBankLink,
   getSyncStatus,
   rememberAccountIban,
+  companyAccountUids,
   setSyncStatus,
 } from "./bank-link";
 import { transactionKey, type EbTransaction } from "./enable-banking";
@@ -61,8 +62,11 @@ async function readMovements(
   const creds = enableBankingCreds(await paymentEnv());
   const link = await getBankLink();
   if (!creds || !link) return { ok: false, list: [], error: "not_linked" };
+  await rememberAccountIban(link).catch(() => null);
+  const uids = await companyAccountUids(link);
+  if (!uids.length) return { ok: false, list: [], error: "company_account_not_linked" };
   const list: EbTransaction[] = [];
-  for (const uid of link.accounts) {
+  for (const uid of uids) {
     let key: string | undefined;
     for (let page = 0; page < 20; page++) {
       const qs = new URLSearchParams({ date_from: from });

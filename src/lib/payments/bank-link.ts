@@ -28,6 +28,8 @@ export type BankSyncStatus = {
   expiryWarnedOn?: string;
   /** IBAN of the linked account, read from the bank once (public, not a secret). */
   accountIban?: string;
+  /** Every account the bank link can read, with its IBAN (no secrets). */
+  linkedAccounts?: { uid: string; iban: string }[];
 };
 
 export const BANK_CALLBACK_PATH = "/api/banco/callback";
@@ -107,23 +109,44 @@ export async function transferConfig(env?: PaymentEnv): Promise<TransferConfig |
 }
 
 /**
- * Read the linked account's IBAN once and keep it in settings.bank_sync, so
- * the owner never has to type it. Runs again only after a new link.
+ * Read the IBAN of every linked account once and keep them in
+ * settings.bank_sync. The bank can hand over more accounts than the
+ * company's (e.g. a personal one): only the account whose IBAN is the one
+ * customers pay to is ever read for movements (see companyAccountUids).
+ * Runs again only after a new link.
  */
 export async function rememberAccountIban(link: BankLink): Promise<string | null> {
   const status = await getSyncStatus();
-  if (status.accountIban) return status.accountIban;
+  if (status.linkedAccounts?.length) return status.accountIban ?? null;
   const creds = enableBankingCreds(await paymentEnv());
-  const uid = link.accounts[0];
-  if (!creds || !uid) return null;
-  const res = await ebFetch<{ account_id?: { iban?: string | null } | null }>(
-    creds,
-    `/accounts/${encodeURIComponent(uid)}/details`,
-  );
-  const iban = res.body?.account_id?.iban?.replace(/\s+/g, "").toUpperCase();
-  if (!iban || !isIban(iban)) return null;
-  await setSyncStatus({ accountIban: iban });
-  return iban;
+  if (!creds || !link.accounts.length) return status.accountIban ?? null;
+  const linkedAccounts: { uid: string; iban: string }[] = [];
+  for (const uid of link.accounts) {
+    const res = await ebFetch<{ account_id?: { iban?: string | null } | null }>(
+      creds,
+      `/accounts/${encodeURIComponent(uid)}/details`,
+    );
+    const iban = res.body?.account_id?.iban?.replace(/\s+/g, "").toUpperCase();
+    if (iban && isIban(iban)) linkedAccounts.push({ uid, iban });
+  }
+  if (!linkedAccounts.length) return status.accountIban ?? null;
+  await setSyncStatus({ linkedAccounts });
+  return status.accountIban ?? null;
+}
+
+/**
+ * The linked accounts that are the company's: only those whose IBAN is the
+ * transfer IBAN (typed in the admin, else settings.bank_sync.accountIban).
+ * Never falls back to "all accounts", so a personal account is never read.
+ */
+export async function companyAccountUids(link: BankLink, env?: PaymentEnv): Promise<string[]> {
+  const e = env ?? (await paymentEnv());
+  const status = await getSyncStatus();
+  const target = (e.TRANSFER_IBAN || status.accountIban)?.replace(/\s+/g, "").toUpperCase();
+  if (!target) return [];
+  return (status.linkedAccounts ?? [])
+    .filter((a) => a.iban === target && link.accounts.includes(a.uid))
+    .map((a) => a.uid);
 }
 
 /** One signed Enable Banking call; body null when unreachable. */
@@ -250,7 +273,7 @@ export async function finishBankLink(
   };
   await writeCredential("BANK_LINK", JSON.stringify(link), staffId);
   await writeCredential("BANK_LINK_STATE", null, staffId);
-  await setSyncStatus({ lastError: null, expiryWarnedOn: undefined, accountIban: undefined });
+  await setSyncStatus({ lastError: null, expiryWarnedOn: undefined, linkedAccounts: undefined });
   await rememberAccountIban(link).catch(() => null);
   return { ok: true };
 }

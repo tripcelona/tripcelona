@@ -61,7 +61,7 @@ export function HeroVideo({ video }: { video: HeroVideoSources }) {
   return (
     <video
       ref={ref}
-      className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-700 motion-reduce:hidden"
+      className="pointer-events-none absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-700 motion-reduce:hidden"
       autoPlay
       muted
       loop
@@ -70,6 +70,9 @@ export function HeroVideo({ video }: { video: HeroVideoSources }) {
       disablePictureInPicture
       disableRemotePlayback
       data-no-motion
+      data-bg-video
+      controls={false}
+      tabIndex={-1}
     />
   );
 }

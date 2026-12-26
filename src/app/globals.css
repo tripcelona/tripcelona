@@ -442,3 +442,18 @@ select:not([multiple]):not([size]):not(.appearance-none) {
     font-weight: 400;
   }
 }
+
+/* Background clips (home hero): iOS Safari draws its own play/pause button
+   over an autoplaying inline <video> even without the controls attribute.
+   Hide every native WebKit media control so only the footage shows. */
+video[data-bg-video]::-webkit-media-controls,
+video[data-bg-video]::-webkit-media-controls-panel,
+video[data-bg-video]::-webkit-media-controls-play-button,
+video[data-bg-video]::-webkit-media-controls-start-playback-button,
+video[data-bg-video]::-webkit-media-controls-overlay-play-button,
+video[data-bg-video]::-webkit-media-controls-enclosure {
+  display: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+  opacity: 0 !important;
+}

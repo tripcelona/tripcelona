@@ -9,8 +9,7 @@
  * ticket PDFs and the fallback for Admin > Ajustes all derive from it.
  * The production value also lives in the `settings` table (phone/whatsapp).
  */
-// TEMP 2026-12-23: WhatsApp +34 672 43 50 80 is under review; restore it when the account is back.
-const PHONE = "+34 668 50 58 29";
+const PHONE = "+34 672 43 50 80";
 const PHONE_DIGITS = PHONE.replace(/[^\d]/g, "");
 
 export const site = {
@@ -37,8 +36,6 @@ export const primaryNav: NavItem[] = [
     href: "/ofertas-de-viajes",
     children: [{ label: "Agenda de eventos", href: "/eventos" }],
   },
-  // Christmas market trip (the /l/village-de-noel landing was removed 2026-12-07).
-  { label: "Village de Noël", href: "/excursiones/village-de-noel-le-barcares" },
   { label: "Sobre nosotros", href: "/sobre-nosotros" },
   { label: "Blog", href: "/blog" },
   { label: "FAQ", href: "/preguntas-frecuentes" },
@@ -52,7 +49,6 @@ export const destinations = [
   { label: "Aigüestortes y Sant Maurici", area: "pallars" },
   { label: "Rupit y Tavertet", area: "osona" },
   { label: "Alquézar y las Pasarelas del Vero", area: "huesca" },
-  { label: "Village de Noël de Le Barcarès", area: "le-barcares" },
   { label: "Andorra la Vella en Navidad", area: "andorra" },
 ] as const;
 

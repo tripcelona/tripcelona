@@ -264,7 +264,11 @@ export default async function Payments({ searchParams }: PageProps<"/admin/pagos
             <Alert variant="destructive">
               <AlertTriangle aria-hidden />
               <AlertTitle>Última lectura con error</AlertTitle>
-              <AlertDescription>{bankSync.lastError}</AlertDescription>
+              <AlertDescription>
+                {bankSync.lastError === "company_account_not_linked"
+                  ? "La cuenta de la empresa (el IBAN de cobro) no está entre las cuentas conectadas. Pulsa «Volver a conectar banco» y elige solo la cuenta de Tripcelona S.L."
+                  : bankSync.lastError}
+              </AlertDescription>
             </Alert>
           ) : bankLink && !bankOn ? (
             <Alert variant="warning">
