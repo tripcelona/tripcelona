@@ -156,6 +156,17 @@ Resized to 1600px. Credited on each tour page under "Créditos de las fotos".
 - `public/photos/tours/andorra-la-vella-mercado-de-navidad/05.jpg`: Balneario de Caldea junto al río Valira, Escaldes-Engordany. FrankAndProust, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en). Source: https://commons.wikimedia.org/wiki/File:Caldea_20231205_122111.jpg
 - `public/photos/tours/andorra-la-vella-mercado-de-navidad/06.jpg`: Esquiadores bajo las cumbres nevadas del Pirineo andorrano. Jrodriguez9, CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en). Source: https://commons.wikimedia.org/wiki/File:Andorra-snow-1940194.jpg
 
+## Tour photos: Baños termales de Llo + Puigcerdà (Wikimedia Commons)
+
+Resized to 1920px. Credited on the tour page under "Créditos de las fotos".
+
+- `public/photos/tours/banos-termales-llo-puigcerda/01-banos-de-llo.jpg`: Piscinas al aire libre de los Baños de Llo. A1AA1A, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). Source: https://commons.wikimedia.org/wiki/File:Bains_de_Llo.JPG
+- `public/photos/tours/banos-termales-llo-puigcerda/02-lago-puigcerda.jpg`: Cisnes en el lago de Puigcerdà en invierno. Sangifetge, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). Source: https://commons.wikimedia.org/wiki/File:SwansPuigcerd%C3%A0.jpg
+- `public/photos/tours/banos-termales-llo-puigcerda/03-plaza-puigcerda.jpg`: Plaça dels Herois y el campanario de Puigcerdà. Mariarosafg, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Pla%C3%A7a_dels_Herois,_Puigcerd%C3%A0.jpg
+- `public/photos/tours/banos-termales-llo-puigcerda/04-pueblo-de-llo.jpg`: El pueblo de Llo y su iglesia románica. Jack ma, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Llo_vue3.JPG
+- `public/photos/tours/banos-termales-llo-puigcerda/05-gargantas-del-segre.jpg`: Gargantas del Segre junto a Llo. Jack ma, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Llo_gorges_segre1.JPG
+- `public/photos/tours/banos-termales-llo-puigcerda/06-valle-cerdanya.jpg`: Puigcerdà y el valle de la Cerdanya. Pere López Brosa, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). Source: https://commons.wikimedia.org/wiki/File:Puigcerd%C3%A0_-_P1100350.jpg
+
 ## Site photos and home video
 
 The photos in `public/photos/` come from Wikimedia Commons under CC0, public

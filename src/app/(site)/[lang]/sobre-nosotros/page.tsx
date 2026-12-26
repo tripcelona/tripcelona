@@ -3,7 +3,7 @@ import { BadgeEuro, Clock, Compass, HeartHandshake, MapPinned, MessageCircle } f
 import Image from "next/image";
 import { PhotoCredit } from "@/components/ui/photo-credit";
 import { destinationPhotos, library, slotPhoto } from "@/lib/photos/library";
-import { destinations } from "@/lib/site";
+import { destinations, retiredDestinations } from "@/lib/site";
 import { catalogHref } from "@/lib/tours/filters";
 import { Suspense } from "react";
 import { PhotoGallery, type GalleryPhoto } from "@/components/home/photo-gallery";
@@ -56,7 +56,7 @@ async function AboutBody({ params }: { params: PageProps<"/[lang]/sobre-nosotros
     const tour = tours.find(
       (x) => destinationPhotos(x.areaSlug, x.slug) === destinationPhotos(p.area),
     );
-    const label = destinations.find((d) => d.area === p.area)?.label;
+    const label = [...destinations, ...retiredDestinations].find((d) => d.area === p.area)?.label;
     return [
       {
         url: p.url,
