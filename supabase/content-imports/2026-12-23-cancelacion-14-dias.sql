@@ -47,13 +47,13 @@ insert into content_translations(entity,entity_id,locale,field,value) values
 ('faq','b3bd5900-fc43-4341-b854-ff1b9c94cb51','it','answer',to_jsonb('Cancellazione gratuita fino a 14 giorni prima del viaggio. Dopo, non possiamo restituirti il denaro, qualunque sia il motivo, ma puoi cedere il tuo posto a un''altra persona.'::text))
 on conflict (entity,entity_id,locale,field) do update set value=excluded.value, updated_at=now();
 -- Tour FAQs (Aigüestortes keeps the WhatsApp number text as-is so the number swap SQL still works)
-update tour_faqs set answer='Sí. Cancelación gratuita hasta 14 días antes del viaje. Después, no podemos devolverte el dinero. Para cualquier duda, escríbenos por WhatsApp al +34 668 50 58 29 (solo mensajes).', updated_at=now() where id='3d6a868c-3f79-485d-b5d3-a5ac2663b856';
+update tour_faqs set answer='Sí. Cancelación gratuita hasta 14 días antes del viaje. Después, no podemos devolverte el dinero. Para cualquier duda, escríbenos por WhatsApp al +34 672 43 50 80 (solo mensajes).', updated_at=now() where id='3d6a868c-3f79-485d-b5d3-a5ac2663b856';
 update tour_faqs set answer='Sí. Cancelación gratuita hasta 14 días antes del viaje. Después, no podemos devolverte el dinero.', updated_at=now() where id='c298778b-d2f3-4c65-97b9-70878c6ae5f2';
 update content_translations set updated_at=now(), value = to_jsonb(case locale
-  when 'en' then 'Yes. Free cancellation up to 14 days before the trip. After that, we can''t refund your money. For any question, message us on WhatsApp at +34 668 50 58 29 (messages only).'
-  when 'fr' then 'Oui. Annulation gratuite jusqu''à 14 jours avant le voyage. Passé ce délai, nous ne pouvons pas vous rembourser. Pour toute question, écrivez-nous sur WhatsApp au +34 668 50 58 29 (messages uniquement).'
-  when 'ca' then 'Sí. Cancel·lació gratuïta fins a 14 dies abans del viatge. Després, no et podem retornar els diners. Per a qualsevol dubte, escriu-nos per WhatsApp al +34 668 50 58 29 (només missatges).'
-  when 'it' then 'Sì. Cancellazione gratuita fino a 14 giorni prima del viaggio. Dopo, non possiamo restituirti il denaro. Per qualsiasi dubbio, scrivici su WhatsApp al +34 668 50 58 29 (solo messaggi).' end)
+  when 'en' then 'Yes. Free cancellation up to 14 days before the trip. After that, we can''t refund your money. For any question, message us on WhatsApp at +34 672 43 50 80 (messages only).'
+  when 'fr' then 'Oui. Annulation gratuite jusqu''à 14 jours avant le voyage. Passé ce délai, nous ne pouvons pas vous rembourser. Pour toute question, écrivez-nous sur WhatsApp au +34 672 43 50 80 (messages uniquement).'
+  when 'ca' then 'Sí. Cancel·lació gratuïta fins a 14 dies abans del viatge. Després, no et podem retornar els diners. Per a qualsevol dubte, escriu-nos per WhatsApp al +34 672 43 50 80 (només missatges).'
+  when 'it' then 'Sì. Cancellazione gratuita fino a 14 giorni prima del viaggio. Dopo, non possiamo restituirti il denaro. Per qualsiasi dubbio, scrivici su WhatsApp al +34 672 43 50 80 (solo messaggi).' end)
 where entity='tour_faq' and entity_id='3d6a868c-3f79-485d-b5d3-a5ac2663b856' and field='answer';
 -- Blog posts
 update posts set content = replace(replace(content::text,
