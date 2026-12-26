@@ -46,6 +46,8 @@ export const primaryNav: NavItem[] = [
 export const destinations = [
   { label: "Andorra la Vella en Navidad", area: "andorra" },
   { label: "Baños termales de Llo y Puigcerdà", area: "cerdanya" },
+  { label: "Les Angles: nieve, animales y tobogán", area: "capcir" },
+  { label: "La Molina", area: "la-molina" },
 ] as const;
 
 /** Labels of destinations no longer offered, still used to caption their credited photos. */
@@ -63,6 +65,8 @@ export const footerColumns: { title: string; links: { label: string; href: strin
     links: [
       { label: "Andorra", href: "/excursiones/andorra-la-vella-mercado-de-navidad" },
       { label: "Baños de Llo y Puigcerdà", href: "/excursiones/banos-termales-llo-puigcerda" },
+      { label: "Les Angles", href: "/excursiones/les-angles-nieve-animales-tobogan" },
+      { label: "La Molina", href: "/excursiones/la-molina-nieve-pirineo" },
     ],
   },
   {
