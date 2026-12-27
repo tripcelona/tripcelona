@@ -129,8 +129,10 @@ export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
   const t = useT();
   type Method = CardProvider | "bizum" | "paypal" | "transfer";
   const methods: Method[] = [
-    ...gateway.cards,
+    // Order (owner, 2026-12-27): Redsys card, Bizum, Stripe (card or Apple Pay), PayPal.
+    ...gateway.cards.filter((c) => c !== "stripe"),
     ...(gateway.bizum ? (["bizum"] as const) : []),
+    ...gateway.cards.filter((c) => c === "stripe"),
     ...(gateway.paypal ? (["paypal"] as const) : []),
     ...(gateway.transfer ? (["transfer"] as const) : []),
   ];

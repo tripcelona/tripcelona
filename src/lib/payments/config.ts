@@ -152,14 +152,17 @@ export async function cardProviders(e: PaymentEnv): Promise<CardProvider[]> {
   return list;
 }
 
-/** Every way the customer may pay: the card gateway(s), then Bizum, PayPal and bank transfer when configured. */
+/** Every way the customer may pay: Redsys card, Bizum, Stripe, PayPal (and bank transfer when offered). */
 export async function availableProviders(
   env?: PaymentEnv,
   forceBizum = false,
 ): Promise<PaymentProvider[]> {
   const e = env ?? (await paymentEnv());
-  const list: PaymentProvider[] = await cardProviders(e);
+  // Order (owner, 2026-12-27): Redsys card, Bizum, Stripe (card or Apple Pay), PayPal.
+  const cards = await cardProviders(e);
+  const list: PaymentProvider[] = cards.filter((c) => c !== "stripe");
   if (await bizumAvailable(e, forceBizum)) list.push("bizum");
+  if (cards.includes("stripe")) list.push("stripe");
   if (await paypalConfig(e)) list.push("paypal");
   if (TRANSFER_OFFERED && (await transferConfig(e))) list.push("transfer");
   return list;
