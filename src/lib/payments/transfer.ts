@@ -1,3 +1,4 @@
+import { TRANSFER_OFFERED } from "./transfer-switch";
 import { creditCents, payerText, type EbTransaction } from "./enable-banking";
 
 /**
@@ -6,13 +7,19 @@ import { creditCents, payerText, type EbTransaction } from "./enable-banking";
  * "concepto", and the bank sync matches incoming money to it.
  */
 
+export { TRANSFER_OFFERED };
+
 /** How long seats stay held while we wait for the money. */
 export const TRANSFER_HOLD_HOURS = 48;
 /** Transfers are only offered when the trip is at least this far away. */
 export const TRANSFER_MIN_DAYS_BEFORE = 3;
 
-export function transferAllowed(startsAt: string[], now = Date.now()): boolean {
-  if (!startsAt.length) return false;
+export function transferAllowed(
+  startsAt: string[],
+  now = Date.now(),
+  offered = TRANSFER_OFFERED,
+): boolean {
+  if (!offered || !startsAt.length) return false;
   const first = Math.min(...startsAt.map((s) => new Date(s).getTime()));
   return first - now >= TRANSFER_MIN_DAYS_BEFORE * 24 * 3600 * 1000;
 }

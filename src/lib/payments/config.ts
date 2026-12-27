@@ -6,6 +6,7 @@ import { STRIPE_BASE_URL, type StripeCredentials } from "./stripe";
 import { PAYPAL_URLS, type PaypalCredentials } from "./paypal";
 import { paymentEnv, type PaymentEnv } from "./secrets";
 import { transferConfig } from "./bank-link";
+import { TRANSFER_OFFERED } from "./transfer-switch";
 import { REDSYS_URLS, type RedsysCredentials } from "./redsys";
 
 export type RedsysConfig = RedsysCredentials & {
@@ -160,7 +161,7 @@ export async function availableProviders(
   const list: PaymentProvider[] = await cardProviders(e);
   if (await bizumAvailable(e, forceBizum)) list.push("bizum");
   if (await paypalConfig(e)) list.push("paypal");
-  if (await transferConfig(e)) list.push("transfer");
+  if (TRANSFER_OFFERED && (await transferConfig(e))) list.push("transfer");
   return list;
 }
 
@@ -204,7 +205,7 @@ export async function checkoutGateway(env?: PaymentEnv): Promise<CheckoutGateway
     cards,
     bizum: await bizumAvailable(e),
     paypal: !!(await paypalConfig(e)),
-    transfer: !!(await transferConfig(e)),
+    transfer: TRANSFER_OFFERED && !!(await transferConfig(e)),
   };
 }
 

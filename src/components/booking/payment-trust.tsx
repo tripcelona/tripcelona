@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Landmark, ShieldCheck, Star } from "lucide-react";
 import { useLocale, useT } from "@/components/i18n/provider";
+import { TRANSFER_OFFERED } from "@/lib/payments/transfer-switch";
 import { GOOGLE_PROFILE_URL, PAYPAL_LOGO, TRUST_PAYMENT_LOGOS } from "@/lib/brand-assets";
 
 /** Redsys mark (Simple Icons, CC0) in its brand orange. */
@@ -56,10 +57,12 @@ export function PaymentTrust({
         <li className={chip}>
           <Image src={PAYPAL_LOGO} alt="PayPal" width={72} height={45} className="h-8 w-auto" />
         </li>
-        <li className={`${chip} text-xs font-semibold text-primary`}>
-          <Landmark aria-hidden className="size-4 text-brand-secondary" />
-          {t("Transferencia")}
-        </li>
+        {TRANSFER_OFFERED && (
+          <li className={`${chip} text-xs font-semibold text-primary`}>
+            <Landmark aria-hidden className="size-4 text-brand-secondary" />
+            {t("Transferencia")}
+          </li>
+        )}
         {TRUST_PAYMENT_LOGOS.map((m) => (
           <li key={m.name} className={chip}>
             <Image
