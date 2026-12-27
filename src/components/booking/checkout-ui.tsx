@@ -3,7 +3,13 @@
 import { Check, Landmark, Lock } from "lucide-react";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
-import { BIZUM_LOGO, PAYMENT_METHODS, PAYPAL_LOGO, STRIPE_LOGO } from "@/lib/brand-assets";
+import {
+  APPLE_PAY_LOGO,
+  BIZUM_LOGO,
+  PAYMENT_METHODS,
+  PAYPAL_LOGO,
+  STRIPE_LOGO,
+} from "@/lib/brand-assets";
 import { cn } from "@/lib/cn";
 import { useT } from "@/components/i18n/provider";
 import type { CardProvider, CheckoutGateway } from "@/lib/payments/config";
@@ -186,14 +192,23 @@ export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
               return row(
                 m,
                 "Stripe",
-                secure(GATEWAY.stripe),
-                <Image
-                  src={STRIPE_LOGO}
-                  alt="Stripe"
-                  width={360}
-                  height={150}
-                  className="h-6 w-auto shrink-0"
-                />,
+                secure("Tarjeta o Apple Pay"),
+                <span className="flex shrink-0 items-center gap-2">
+                  <Image
+                    src={APPLE_PAY_LOGO}
+                    alt="Apple Pay"
+                    width={512}
+                    height={210}
+                    className="h-5 w-auto"
+                  />
+                  <Image
+                    src={STRIPE_LOGO}
+                    alt="Stripe"
+                    width={360}
+                    height={150}
+                    className="h-6 w-auto shrink-0"
+                  />
+                </span>,
               );
             if (m === "redsys" || m === "paycomet")
               return row(

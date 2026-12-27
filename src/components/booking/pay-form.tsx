@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BIZUM_LOGO, PAYPAL_LOGO, STRIPE_LOGO } from "@/lib/brand-assets";
+import { BIZUM_LOGO, PAYPAL_LOGO, APPLE_PAY_LOGO, STRIPE_LOGO } from "@/lib/brand-assets";
 import type { Locale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/translate";
 import type { PaymentProvider } from "@/lib/payments/config";
@@ -104,10 +104,25 @@ export function PayForm({
                   <span className="font-medium text-primary">
                     Stripe
                     <span className="block text-sm font-normal text-tertiary">
-                      {t("Pago seguro con tarjeta")}
+                      {t("Tarjeta o Apple Pay")}
                     </span>
                   </span>
-                  <Image src={STRIPE_LOGO} alt="" width={360} height={150} className="h-6 w-auto" />
+                  <span className="flex shrink-0 items-center gap-2">
+                    <Image
+                      src={APPLE_PAY_LOGO}
+                      alt=""
+                      width={512}
+                      height={210}
+                      className="h-5 w-auto"
+                    />
+                    <Image
+                      src={STRIPE_LOGO}
+                      alt=""
+                      width={360}
+                      height={150}
+                      className="h-6 w-auto"
+                    />
+                  </span>
                 </span>
               ) : (
                 <span className="font-medium text-primary">

@@ -792,6 +792,7 @@ export const en: Dictionary = {
   "Elige cómo pagar": "Choose how to pay",
   "Pagar con PayPal": "Pay with PayPal",
   "Pagar con Bizum": "Pay with Bizum",
+  "Tarjeta o Apple Pay": "Card or Apple Pay",
   "Paga con tu móvil, sin tarjeta": "Pay with your phone, no card needed",
   "Pago seguro: con 3D Secure en la pasarela del banco o en PayPal.":
     "Secure payment: with 3D Secure on the bank's gateway, or on PayPal.",
