@@ -14,7 +14,7 @@ import { QUOTE_ERRORS, quoteDeparture } from "@/lib/booking/quote";
 import { checkoutGateway } from "@/lib/payments/config";
 import { transferAllowed } from "@/lib/payments/transfer";
 import { getGoogleRating } from "@/lib/content/queries";
-import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import { isDefaultPoint } from "@/lib/tours/meeting-place";
 import { MeetingPlace } from "@/components/tours/meeting-place";
 import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
 import { createT } from "@/lib/i18n/translate";
@@ -135,7 +135,7 @@ async function Checkout({
               <div className="flex justify-between gap-4 py-2.5">
                 <dt className="text-tertiary">{t("Punto de encuentro")}</dt>
                 <dd className="max-w-[60%] text-right">
-                  {isCatalunyaPoint(departure.tour.meetingPoint) ? (
+                  {isDefaultPoint(departure.tour.meetingPoint) ? (
                     <MeetingPlace t={t} />
                   ) : (
                     departure.tour.meetingPoint

@@ -11,7 +11,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/translate";
 import { formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
 import { site } from "@/lib/site";
-import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import { isDefaultPoint } from "@/lib/tours/meeting-place";
 import { MeetingPlace } from "@/components/tours/meeting-place";
 import { WhatsAppIcon } from "@/components/ui/icons";
 
@@ -317,7 +317,7 @@ export async function TicketCard({
                   {t("Punto de encuentro")}
                 </p>
                 <p className="mt-0.5 font-medium">
-                  {isCatalunyaPoint(line.meetingPoint) ? <MeetingPlace t={t} /> : meeting}
+                  {isDefaultPoint(line.meetingPoint) ? <MeetingPlace t={t} /> : meeting}
                 </p>
               </div>
               <a

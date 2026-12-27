@@ -1,5 +1,5 @@
 /*
- * "Barcelona al lado de Plaça de Catalunya" (translated): "Barcelona" plain,
+ * "Barcelona al lado de Plaça Universitat" (translated): "Barcelona" plain,
  * the rest a link to the approved pin, dotted underline only under the
  * square's name. Takes `t` so it renders in server and client components.
  * Inside another link (a trip card) pass link={false}: plain text, no dots.
@@ -9,7 +9,7 @@ import { MEETING_PIN_URL, SQUARE } from "@/lib/tours/meeting-place";
 type T = (text: string, vars?: Record<string, string | number>) => string;
 
 export function MeetingPlace({ t, link = true }: { t: T; link?: boolean }) {
-  const phrase = t("al lado de Plaça de Catalunya");
+  const phrase = t("al lado de Plaça Universitat");
   if (!link) return <>Barcelona {phrase}</>;
   return (
     <>

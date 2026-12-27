@@ -22,7 +22,7 @@ import {
   formatTime,
 } from "@/lib/tours/format";
 import { site } from "@/lib/site";
-import { PLACE_MARK, isCatalunyaPoint, splitAtPlace } from "@/lib/tours/meeting-place";
+import { PLACE_MARK, isDefaultPoint, splitAtPlace } from "@/lib/tours/meeting-place";
 import { MeetingPlace } from "@/components/tours/meeting-place";
 import type { TourDetail } from "@/lib/tours/types";
 
@@ -80,7 +80,7 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
         ? `${formatTime(next.startsAt, locale)} – ${formatTime(next.endsAt, locale)} h`
         : t("Salida {time}", { time: formatTime(next.startsAt, locale) }),
     },
-    isCatalunyaPoint(tour.meetingPoint)
+    isDefaultPoint(tour.meetingPoint)
       ? {
           icon: MapPin,
           label: t("Salida: {place}", { place: "Barcelona" }),
@@ -90,7 +90,7 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
     !next?.endsAt && minutes ? { icon: Timer, label: formatDuration(minutes) } : null,
     tour.difficulty ? { icon: Mountain, label: t(tour.difficulty) } : null,
   ].filter((f): f is { icon: typeof Clock; label: string; link?: boolean } => Boolean(f));
-  // "Barcelona" stays plain; "al lado de Plaça de Catalunya" links to the pin.
+  // "Barcelona" stays plain; "al lado de Plaça Universitat" links to the pin.
   const [departBefore, departAfter] = splitAtPlace(t("Salida: {place}", { place: PLACE_MARK }));
 
   return (

@@ -5,7 +5,7 @@ import { ContactForm } from "@/components/forms/contact-form";
 import { WhatsAppCta } from "@/components/tours/empty-state";
 import { getSiteSettings } from "@/lib/settings";
 import { site } from "@/lib/site";
-import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import { isDefaultPoint } from "@/lib/tours/meeting-place";
 import { MeetingPlace } from "@/components/tours/meeting-place";
 import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
@@ -91,7 +91,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
           )}
           <div>
             <h2 className="text-display-sm">{t("Punto de salida")}</h2>
-            {isCatalunyaPoint(s.meetingPoint) ? (
+            {isDefaultPoint(s.meetingPoint) ? (
               <p className="mt-1 text-blue">
                 <MeetingPlace t={t} />
               </p>

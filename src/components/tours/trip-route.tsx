@@ -37,7 +37,7 @@ export function TripRoute({
 }: {
   stops: Stop[];
   fallback: string;
-  /** The departure row (title naming Plaça de Catalunya) shows the shared meeting place. */
+  /** The departure row (title naming Plaça Universitat) shows the shared meeting place. */
   meetingLink?: boolean;
 }) {
   const t = useT();
