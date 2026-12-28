@@ -39,7 +39,11 @@ export function TourCard({
   const t = createT(locale);
   const next = departure ?? tour.departures.find((d) => d.status === "open") ?? null;
   const price = next?.priceCents ?? tour.priceFromCents;
-  const href = `/excursiones/${tour.slug}`;
+  // A card for a specific date opens the trip page with that date chosen, so
+  // "10 ene" on the card never turns into the 3 ene departure on the page.
+  const href = departure
+    ? `/excursiones/${tour.slug}?salida=${departure.id}`
+    : `/excursiones/${tour.slug}`;
   const fewSeats = next !== null && next.seatsLeft > 0 && next.seatsLeft <= 10;
   const minutes = tour.durationMinutes ?? (next ? departureMinutes(next) : null);
 
