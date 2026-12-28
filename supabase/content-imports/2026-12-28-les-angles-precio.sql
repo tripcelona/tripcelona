@@ -10,3 +10,4 @@ insert into public.content_translations select c.* from public.content_translati
 insert into public.tour_departures select d.* from public.tour_departures d where d.id='d3680166-cdd3-456c-ac16-798df2a22ca1' on conflict (id) do update set price_cents=3300, updated_at=now();
 commit;
 -- Also applied by hand the same day: FAQ a0e60c26…126 (5 langs) and blog viajes-organizados-desde-barcelona (5 langs): Les Angles 39 € -> 33 €.
+-- 2026-12-28 18:15 owner: 34 € instead of 33 € (tour, 31 Jan departure, FAQs, translations, winter FAQ, blog) via replace() upserts.
