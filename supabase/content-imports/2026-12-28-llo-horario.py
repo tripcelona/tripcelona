@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location("llo", HERE / "2026-12-26-llo-puig
 g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)
 
-TIMES = ["06:50", None, "11:00–13:30", "13:30", "14:00–16:30", "16:30", "~19:00"]
+TIMES = ["07:00", None, "11:00–13:30", "13:30", "14:00–16:30", "16:30", "~19:00"]
 
 O = {
     "es": dict(
@@ -25,7 +25,7 @@ O = {
         rows=[
             ("Precio", "49 € por persona"),
             ("Fecha", "Domingo 24 de enero de 2027"),
-            ("Horario", "Salida a las 06:50, vuelta a Barcelona hacia las 19:00"),
+            ("Horario", "Salida a las 07:00, vuelta a Barcelona hacia las 19:00"),
             ("Entrada a los baños", "Incluida"),
             ("Agua", "Termal, entre 34 y 39 °C, al aire libre"),
             ("Instalaciones", "Piscina exterior e interior, jacuzzi, chorros, sauna y hammam"),
@@ -50,7 +50,7 @@ O = {
             ("¿La entrada a los baños está incluida?", "Sí. Los 49 € incluyen el autocar, la entrada a los Baños de Llo y el coordinador a bordo."),
             ("¿Necesito documentación?", "Sí. Los baños están en Francia: lleva tu DNI, pasaporte o NIE/TIE en vigor."),
             ("¿Qué tengo que llevar?", "Bañador, toalla, chanclas y ropa de abrigo. La comida no está incluida: llévala o come en Puigcerdà."),
-            ("¿Cuándo es la próxima salida?", "El domingo 24 de enero de 2027. Salida a las 06:50 desde Plaça de Catalunya y vuelta hacia las 19:00."),
+            ("¿Cuándo es la próxima salida?", "El domingo 24 de enero de 2027. Salida a las 07:00 desde Plaça de Catalunya y vuelta hacia las 19:00."),
         ],
     ),
     "en": dict(
@@ -62,7 +62,7 @@ O = {
         rows=[
             ("Price", "€49 per person"),
             ("Date", "Sunday 24 January 2027"),
-            ("Times", "Departure 06:50, back in Barcelona around 19:00"),
+            ("Times", "Departure 07:00, back in Barcelona around 19:00"),
             ("Entry to the baths", "Included"),
             ("Water", "Thermal, 34 to 39 °C, open air"),
             ("Facilities", "Outdoor and indoor pool, jacuzzi, jets, sauna and hammam"),
@@ -87,7 +87,7 @@ O = {
             ("Is entry to the baths included?", "Yes. The €49 covers the coach, entry to the Llo baths and the coordinator on board."),
             ("Do I need ID?", "Yes. The baths are in France: bring your valid ID card, passport or NIE/TIE."),
             ("What should I bring?", "Swimsuit, towel, flip-flops and warm clothes. Food is not included: bring your own or eat in Puigcerdà."),
-            ("When is the next departure?", "Sunday 24 January 2027. Departure at 06:50 from Plaça de Catalunya, back around 19:00."),
+            ("When is the next departure?", "Sunday 24 January 2027. Departure at 07:00 from Plaça de Catalunya, back around 19:00."),
         ],
     ),
     "fr": dict(
@@ -99,7 +99,7 @@ O = {
         rows=[
             ("Prix", "49 € par personne"),
             ("Date", "Dimanche 24 janvier 2027"),
-            ("Horaires", "Départ à 6 h 50, retour à Barcelone vers 19 h"),
+            ("Horaires", "Départ à 7 h, retour à Barcelone vers 19 h"),
             ("Entrée aux bains", "Incluse"),
             ("Eau", "Thermale, entre 34 et 39 °C, en plein air"),
             ("Équipements", "Piscine extérieure et intérieure, jacuzzi, jets, sauna et hammam"),
@@ -124,7 +124,7 @@ O = {
             ("L'entrée aux bains est-elle incluse ?", "Oui. Les 49 € comprennent l'autocar, l'entrée aux Bains de Llo et le coordinateur à bord."),
             ("Ai-je besoin de papiers ?", "Oui. Les bains sont en France : apportez votre carte d'identité, passeport ou NIE/TIE en cours de validité."),
             ("Que dois-je apporter ?", "Maillot de bain, serviette, tongs et vêtements chauds. Le repas n'est pas inclus : apportez-le ou mangez à Puigcerdà."),
-            ("Quand est le prochain départ ?", "Le dimanche 24 janvier 2027. Départ à 6 h 50 de la Plaça de Catalunya, retour vers 19 h."),
+            ("Quand est le prochain départ ?", "Le dimanche 24 janvier 2027. Départ à 7 h de la Plaça de Catalunya, retour vers 19 h."),
         ],
     ),
     "ca": dict(
@@ -136,7 +136,7 @@ O = {
         rows=[
             ("Preu", "49 € per persona"),
             ("Data", "Diumenge 24 de gener de 2027"),
-            ("Horari", "Sortida a les 06:50, tornada a Barcelona cap a les 19:00"),
+            ("Horari", "Sortida a les 07:00, tornada a Barcelona cap a les 19:00"),
             ("Entrada als banys", "Inclosa"),
             ("Aigua", "Termal, entre 34 i 39 °C, a l'aire lliure"),
             ("Instal·lacions", "Piscina exterior i interior, jacuzzi, dolls, sauna i hammam"),
@@ -161,7 +161,7 @@ O = {
             ("L'entrada als banys està inclosa?", "Sí. Els 49 € inclouen l'autocar, l'entrada als Banys de Llo i el coordinador a bord."),
             ("Necessito documentació?", "Sí. Els banys són a França: porta el DNI, passaport o NIE/TIE vigent."),
             ("Què he de portar?", "Banyador, tovallola, xancletes i roba d'abric. El menjar no està inclòs: porta'l o dina a Puigcerdà."),
-            ("Quan és la propera sortida?", "El diumenge 24 de gener de 2027. Sortida a les 06:50 des de la Plaça de Catalunya i tornada cap a les 19:00."),
+            ("Quan és la propera sortida?", "El diumenge 24 de gener de 2027. Sortida a les 07:00 des de la Plaça de Catalunya i tornada cap a les 19:00."),
         ],
     ),
     "it": dict(
@@ -173,7 +173,7 @@ O = {
         rows=[
             ("Prezzo", "49 € a persona"),
             ("Data", "Domenica 24 gennaio 2027"),
-            ("Orari", "Partenza alle 06:50, rientro a Barcellona verso le 19:00"),
+            ("Orari", "Partenza alle 07:00, rientro a Barcellona verso le 19:00"),
             ("Ingresso alle terme", "Incluso"),
             ("Acqua", "Termale, tra 34 e 39 °C, all'aperto"),
             ("Strutture", "Piscina esterna e interna, jacuzzi, getti, sauna e hammam"),
@@ -198,7 +198,7 @@ O = {
             ("L'ingresso alle terme è incluso?", "Sì. I 49 € comprendono il pullman, l'ingresso alle terme di Llo e il coordinatore a bordo."),
             ("Servono documenti?", "Sì. Le terme sono in Francia: porta la carta d'identità, il passaporto o il NIE/TIE validi."),
             ("Cosa devo portare?", "Costume, asciugamano, infradito e abiti caldi. Il pranzo non è incluso: portalo o mangia a Puigcerdà."),
-            ("Quando è la prossima partenza?", "Domenica 24 gennaio 2027. Partenza alle 06:50 da Plaça de Catalunya, rientro verso le 19:00."),
+            ("Quando è la prossima partenza?", "Domenica 24 gennaio 2027. Partenza alle 07:00 da Plaça de Catalunya, rientro verso le 19:00."),
         ],
     ),
 }
@@ -232,14 +232,14 @@ def main():
     out = []
     for line in lines:
         if line.startswith("insert into public.tours "):
-            line = line.replace(", 'cerdanya', 660, ", ", 'cerdanya', 730, ").replace("duration_minutes=excluded.duration_minutes, ", "")
+            line = line.replace(", 'cerdanya', 660, ", ", 'cerdanya', 720, ").replace("duration_minutes=excluded.duration_minutes, ", "")
             line = line.replace("updated_at=now();", "duration_minutes=excluded.duration_minutes, updated_at=now();")
         if line.startswith("insert into public.tour_itinerary "):
             idx = len([o for o in out if o.startswith("insert into public.tour_itinerary ")])
             t = TIMES[idx]
             line = line.replace(f", {idx}, null, ", f", {idx}, {g.q(t)}, ", 1).replace("time_label=null", "time_label=excluded.time_label")
         out.append(line)
-    out.insert(-1, "update public.tour_departures set starts_at='2027-01-24 06:50 Europe/Madrid', ends_at='2027-01-24 19:00 Europe/Madrid' where id='85157a6d-f179-43e2-9e3e-e47a7e2e9b2b';")
+    out.insert(-1, "update public.tour_departures set starts_at='2027-01-24 07:00 Europe/Madrid', ends_at='2027-01-24 19:00 Europe/Madrid' where id='85157a6d-f179-43e2-9e3e-e47a7e2e9b2b';")
     print("\n".join(out))
 
 
