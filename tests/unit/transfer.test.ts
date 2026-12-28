@@ -48,9 +48,12 @@ describe("IBAN", () => {
 describe("transferAllowed", () => {
   const now = Date.parse("2026-12-18T12:00:00Z");
   it("needs 3 days before the first trip", () => {
-    expect(transferAllowed(["2026-12-22T07:00:00Z"], now)).toBe(true);
-    expect(transferAllowed(["2026-12-20T07:00:00Z"], now)).toBe(false);
-    expect(transferAllowed(["2026-12-27T07:00:00Z", "2026-12-20T07:00:00Z"], now)).toBe(false);
+    expect(transferAllowed(["2026-12-22T07:00:00Z"], now, true)).toBe(true);
+    expect(transferAllowed(["2026-12-22T07:00:00Z"], now)).toBe(false); // switched off 27/12
+    expect(transferAllowed(["2026-12-20T07:00:00Z"], now, true)).toBe(false);
+    expect(transferAllowed(["2026-12-27T07:00:00Z", "2026-12-20T07:00:00Z"], now, true)).toBe(
+      false,
+    );
   });
 });
 

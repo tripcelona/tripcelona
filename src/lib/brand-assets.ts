@@ -12,6 +12,8 @@ export const PAYMENT_METHODS = [
 export const PAYPAL_LOGO = "/brand/payments/paypal.png";
 export const BIZUM_LOGO = "/brand/payments/bizum.svg";
 export const STRIPE_LOGO = "/brand/payments/stripe.svg";
+/** Apple Pay runs inside Stripe Checkout (on in Stripe since 2026-12-27, domains registered). */
+export const APPLE_PAY_LOGO = "/brand/payments/apple-pay.svg";
 
 /** Award badges, shown exactly as supplied by the owner. Tripadvisor removed (owner, 2026-12-23: no award name/year/link). */
 export const BADGES = [
@@ -22,8 +24,8 @@ export const BADGES = [
  * Extra payment marks for the "verified bank apps" trust block (owner,
  * 2026-12-18). Bizum and Stripe logos from Wikimedia Commons. Only methods
  * that really work at checkout (owner, 2026-12-23): Bizum is live since
- * 2026-12-23 through Redsys; Apple Pay stays hidden (SVG kept in
- * public/brand/payments for when it goes live).
+ * 2026-12-23 through Redsys; Apple Pay is live inside Stripe Checkout
+ * since 2026-12-27.
  */
 export const TRUST_PAYMENT_LOGOS = [
   {
@@ -38,6 +40,13 @@ export const TRUST_PAYMENT_LOGOS = [
     src: STRIPE_LOGO,
     width: 360,
     height: 150,
+    className: "h-5 w-auto",
+  },
+  {
+    name: "Apple Pay",
+    src: APPLE_PAY_LOGO,
+    width: 512,
+    height: 210,
     className: "h-5 w-auto",
   },
 ] as const;

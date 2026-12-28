@@ -12,7 +12,7 @@ import { FeaturedIcon } from "@/components/uui/foundations/featured-icon/feature
 import { createT } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 import { site } from "@/lib/site";
-import { isCatalunyaPoint, meetingPlaceHref } from "@/lib/tours/meeting-place";
+import { isDefaultPoint, meetingPlaceHref } from "@/lib/tours/meeting-place";
 import { MeetingPlace } from "@/components/tours/meeting-place";
 import { Reveal } from "@/components/motion/reveal";
 import { ContactForm } from "@/components/forms/contact-form";
@@ -77,7 +77,7 @@ export function ContactSection({
         meetingPoint,
         `https://www.google.com/maps/search/${encodeURIComponent(meetingPoint)}`,
       ),
-      place: isCatalunyaPoint(meetingPoint),
+      place: isDefaultPoint(meetingPoint),
     },
   ];
   return (

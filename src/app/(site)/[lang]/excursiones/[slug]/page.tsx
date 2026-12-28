@@ -27,7 +27,7 @@ import { Accordion } from "@/components/ui/accordion";
 import { LinkedText } from "@/components/content/linked-text";
 import { ButtonLink } from "@/components/ui/button";
 import { site } from "@/lib/site";
-import { isCatalunyaPoint, meetingPlaceHref } from "@/lib/tours/meeting-place";
+import { isDefaultPoint, meetingPlaceHref } from "@/lib/tours/meeting-place";
 import { MeetingPlace } from "@/components/tours/meeting-place";
 import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
@@ -176,7 +176,7 @@ async function TourPageBody({
               <TripRoute
                 stops={tour.itinerary}
                 fallback={tour.area ?? tour.title}
-                meetingLink={isCatalunyaPoint(tour.meetingPoint)}
+                meetingLink={isDefaultPoint(tour.meetingPoint)}
               />
             </Section>
 
@@ -217,7 +217,7 @@ async function TourPageBody({
                   </InfoCard>
                   <InfoCard title={t("Punto de encuentro")} tinted>
                     <p className="text-sm text-secondary">
-                      {isCatalunyaPoint(tour.meetingPoint) ? (
+                      {isDefaultPoint(tour.meetingPoint) ? (
                         <MeetingPlace t={t} />
                       ) : (
                         tour.meetingPoint

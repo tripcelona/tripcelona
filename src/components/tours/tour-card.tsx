@@ -14,7 +14,7 @@ import {
 } from "@/lib/tours/format";
 import type { Departure, TourSummary } from "@/lib/tours/types";
 import { createT } from "@/lib/i18n/translate";
-import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import { isDefaultPoint } from "@/lib/tours/meeting-place";
 import { MeetingPlace } from "@/components/tours/meeting-place";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -138,7 +138,7 @@ export function TourCard({
               </IconDot>
               <span className="line-clamp-1">
                 <span className="sr-only">{t("Punto de encuentro")}: </span>
-                {isCatalunyaPoint(tour.meetingPoint) ? (
+                {isDefaultPoint(tour.meetingPoint) ? (
                   <MeetingPlace t={t} link={false} />
                 ) : (
                   tour.meetingPoint

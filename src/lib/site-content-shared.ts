@@ -71,7 +71,7 @@ export const HOME_DEFAULTS: HomeContent = {
     { title: "Guía local", body: "Te acompaña durante toda la excursión y conoce cada rincón." },
     {
       title: "Salida céntrica",
-      body: "Quedamos en la parada al lado de Plaça de Catalunya, metro L1/L3 Catalunya.",
+      body: "Quedamos en la parada al lado de Plaça Universitat, metro L1/L2 Universitat.",
     },
     {
       title: "Vuelves el mismo día",

@@ -38,7 +38,7 @@ import type { Departure, TourSummary } from "@/lib/tours/types";
 import type { LandingProps } from "../default-landing";
 import { Countdown } from "./countdown";
 import { createT } from "@/lib/i18n/translate";
-import { isCatalunyaPoint } from "@/lib/tours/meeting-place";
+import { isDefaultPoint } from "@/lib/tours/meeting-place";
 import { MeetingPlace } from "@/components/tours/meeting-place";
 
 /** The departure this page advertises (Sáb 12 dic 2026). */
@@ -190,8 +190,8 @@ export function VillageDeNoel({ tour, locale, meetingPoint }: LandingProps) {
       : "/ofertas-de-viajes";
   const meetingShort = meetingPoint.split(/[,(]/)[0]?.trim() || meetingPoint;
   const t = createT(locale);
-  const catalunya = isCatalunyaPoint(meetingPoint);
-  const place = catalunya ? <MeetingPlace t={t} /> : meetingPoint;
+  const defaultPoint = isDefaultPoint(meetingPoint);
+  const place = defaultPoint ? <MeetingPlace t={t} /> : meetingPoint;
   const banner = tour?.gallery?.[0] ?? tour?.image ?? null;
   const maxTravellers = Math.min(departure?.seatsLeft ?? 1, MAX_TRAVELLERS);
   const dayLabel = departure
@@ -231,7 +231,7 @@ export function VillageDeNoel({ tour, locale, meetingPoint }: LandingProps) {
                 {
                   icon: MapPin,
                   label: `Salida: ${meetingShort}`,
-                  node: catalunya ? <>Salida: {place}</> : null,
+                  node: defaultPoint ? <>Salida: {place}</> : null,
                 },
               ].map(({ icon: Icon, label, node }) => (
                 <li

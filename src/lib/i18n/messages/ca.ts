@@ -105,7 +105,7 @@ export const ca: Dictionary = {
   "Confirmación inmediata": "Confirmació immediata",
   "Cada fin de semana": "Cada cap de setmana",
   "Excursiones desde {price} por persona": "Excursions des de {price} per persona",
-  "Salidas desde Plaça de Catalunya": "Sortides des de la Plaça de Catalunya",
+  "Salidas desde Plaça Universitat": "Sortides des de la Plaça Universitat",
   "Ver próximas salidas": "Veure les properes sortides",
   "1 plaza libre": "1 plaça lliure",
   "{n} plazas libres": "{n} places lliures",
@@ -259,8 +259,8 @@ export const ca: Dictionary = {
   "Excursiones en grupo desde Barcelona: Andorra y Grandvalira, Aigüestortes y Vall de Núria. Filtra por destino, mes, duración y precio y reserva online.":
     "Excursions en grup des de Barcelona: Andorra i Grandvalira, Aigüestortes i Vall de Núria. Filtra per destinació, mes, durada i preu i reserva en línia.",
   Excursiones: "Excursions",
-  "Excursiones de un día cada domingo desde Plaça de Catalunya, Barcelona.":
-    "Excursions d'un dia cada diumenge des de la Plaça de Catalunya, Barcelona.",
+  "Excursiones de un día cada domingo desde Plaça Universitat, Barcelona.":
+    "Excursions d'un dia cada diumenge des de la Plaça Universitat, Barcelona.",
   Todos: "Tots",
   "1 excursión": "1 excursió",
   "{n} excursiones": "{n} excursions",
@@ -301,7 +301,7 @@ export const ca: Dictionary = {
   Dificultad: "Dificultat",
   "Salida desde": "Sortida des de",
   "Salida desde {place}": "Sortida des de {place}",
-  "al lado de Plaça de Catalunya": "al costat de la Plaça de Catalunya",
+  "al lado de Plaça Universitat": "al costat de la Plaça Universitat",
   "Confirmación por email": "Confirmació per correu",
   "Todas las fechas publicadas están completas.": "Totes les dates publicades estan completes.",
   "Estamos preparando nuevas fechas para esta excursión.":
@@ -768,16 +768,16 @@ export const ca: Dictionary = {
     "Reps el teu bitllet per correu electrònic a l'instant.",
   "El día antes te enviamos el horario, el programa y el punto de encuentro.":
     "El dia abans t'enviem l'horari, el programa i el punt de trobada.",
-  "Nos vemos en la parada de Plaça de Catalunya, ¡y a disfrutar!":
-    "Ens veiem a la parada de la Plaça de Catalunya, i a gaudir!",
+  "Nos vemos en la parada de Plaça Universitat, ¡y a disfrutar!":
+    "Ens veiem a la parada de la Plaça Universitat, i a gaudir!",
   "¿Listo para tu próxima escapada?": "A punt per a la teva propera escapada?",
   "Descubre nuestras excursiones y reserva tu plaza.":
     "Descobreix les nostres excursions i reserva la teva plaça.",
   "Excursiones de un día en grupo desde Barcelona por los rincones más bonitos de Cataluña. Guía, transporte y el mejor precio.":
     "Excursions d'un dia en grup des de Barcelona pels racons més bonics de Catalunya. Guia, transport i el millor preu.",
   // 2026-12-07 e-ticket redesign
-  "Quedamos en la parada al lado de Plaça de Catalunya, metro L1/L3 Catalunya.":
-    "Quedem a la parada al costat de la Plaça de Catalunya, Barcelona, metro L1/L3 Catalunya.",
+  "Quedamos en la parada al lado de Plaça Universitat, metro L1/L2 Universitat.":
+    "Quedem a la parada al costat de la Plaça Universitat, Barcelona, metro L1/L2 Universitat.",
   "No hemos podido preparar el pase para el móvil. Usa el PDF o este ticket, valen igual.":
     "No hem pogut preparar el passi per al mòbil. Fes servir el PDF o aquest tiquet, valen igual.",
   Embarque: "Embarcament",
@@ -799,6 +799,7 @@ export const ca: Dictionary = {
   "Elige cómo pagar": "Tria com pagar",
   "Pagar con PayPal": "Pagar amb PayPal",
   "Pagar con Bizum": "Pagar amb Bizum",
+  "Tarjeta o Apple Pay": "Targeta o Apple Pay",
   "Paga con tu móvil, sin tarjeta": "Paga amb el mòbil, sense targeta",
   "Pago seguro: con 3D Secure en la pasarela del banco o en PayPal.":
     "Pagament segur: amb 3D Secure a la passarel·la del banc o a PayPal.",
