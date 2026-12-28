@@ -32,6 +32,10 @@ def q(v) -> str:
     return "'" + str(v).replace("'", "''") + "'"
 
 
+def jb(v) -> str:
+    return "'" + json.dumps(v, ensure_ascii=False).replace("'", "''") + "'::jsonb"
+
+
 # (old, new) per locale; applied to every string of that locale.
 REPL = {
     "es": [
@@ -130,7 +134,7 @@ def main():
             val = fix(r["value"], r["locale"])
             out.append(
                 "insert into public.content_translations (entity, entity_id, locale, field, value, updated_at) values ("
-                f"{q(r['entity'])}, {q(eid)}, {q(r['locale'])}, {q(r['field'])}, {q(val)}, now()) "
+                f"{q(r['entity'])}, {q(eid)}, {q(r['locale'])}, {q(r['field'])}, {jb(val)}, now()) "
                 "on conflict (entity, entity_id, locale, field) do update set value=excluded.value, updated_at=now();"
             )
     out.append(f"update public.tour_departures set tour_id={q(NEW)} where id={q(DEP)};")
