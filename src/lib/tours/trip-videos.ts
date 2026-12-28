@@ -40,3 +40,10 @@ export const TRIP_VIDEOS: Record<
     ],
   },
 };
+
+// 10 Jan 2027 Andorra page (no Christmas market): same snow videos, without the Christmas one.
+const andorra = TRIP_VIDEOS["andorra-la-vella-mercado-de-navidad"];
+TRIP_VIDEOS["andorra-nieve-grandvalira-andorra-la-vella"] = {
+  ...andorra,
+  videos: andorra.videos.filter((v) => !v.label.includes("Navidad")),
+};
