@@ -26,6 +26,7 @@ import { getSiteSettings } from "@/lib/settings";
 import { getSiteContent } from "@/lib/site-content";
 import { library, slotPhoto } from "@/lib/photos/library";
 import { TourCard } from "@/components/tours/tour-card";
+import { filterDepartures, parseCatalogFilters } from "@/lib/tours/filters";
 import { getPublishedTours } from "@/lib/tours/queries";
 
 /**
@@ -67,11 +68,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     destinations.map((d) => [d.area, slotPhoto(`strip-${d.area}`)]),
   );
   const next = findNextTrip(tours);
-  const bySoonest = [...tours].sort(
-    (a, b) =>
-      (a.departures[0] ? Date.parse(a.departures[0].startsAt) : Infinity) -
-      (b.departures[0] ? Date.parse(b.departures[0].startsAt) : Infinity),
-  );
+  // One card per open departure: a trip with two dates shows twice.
+  const bySoonest = filterDepartures(tours, parseCatalogFilters({}));
 
   return (
     <>
@@ -109,9 +107,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         ) : (
           <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-            {bySoonest.map((tour, index) => (
-              <li key={tour.slug} className="flex">
-                <TourCard tour={tour} priority={index < 2} locale={locale} />
+            {bySoonest.map(({ tour, match }, index) => (
+              <li key={`${tour.slug}-${match?.id ?? "none"}`} className="flex">
+                <TourCard tour={tour} departure={match} priority={index < 2} locale={locale} />
               </li>
             ))}
           </ul>

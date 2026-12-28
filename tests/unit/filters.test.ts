@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { catalogHref, filterTours, parseCatalogFilters } from "@/lib/tours/filters";
+import {
+  catalogHref,
+  filterDepartures,
+  filterTours,
+  parseCatalogFilters,
+} from "@/lib/tours/filters";
 import type { Departure, TourSummary } from "@/lib/tours/types";
 
 function dep(
@@ -125,5 +130,30 @@ describe("catalogHref", () => {
     expect(
       catalogHref(parseCatalogFilters({ precio: "hasta-60", zona: "osona", orden: "precio" })),
     ).toBe("/ofertas-de-viajes?zona=osona&precio=hasta-60&orden=precio");
+  });
+});
+
+describe("filterDepartures", () => {
+  const a = tour("andorra", "andorra", [
+    dep("2027-01-03T07:00:00Z", "2027-01-03T20:30:00Z", 1),
+    dep("2027-01-10T07:00:00Z", "2027-01-10T20:30:00Z", 54),
+    dep("2026-12-27T07:00:00Z", null, 0),
+  ]);
+  const b = tour("llo", "cerdanya", [dep("2027-01-24T06:00:00Z", null)]);
+  const c = tour("sin-fecha", "x", []);
+
+  it("gives one card per open departure, by date, dateless last", () => {
+    const r = filterDepartures([c, b, a], parseCatalogFilters({}));
+    expect(r.map((x) => `${x.tour.slug}:${x.match?.startsAt.slice(0, 10) ?? "-"}`)).toEqual([
+      "andorra:2027-01-03",
+      "andorra:2027-01-10",
+      "llo:2027-01-24",
+      "sin-fecha:-",
+    ]);
+  });
+
+  it("keeps only departures that match the filters", () => {
+    const r = filterDepartures([a], parseCatalogFilters({ personas: "2" }));
+    expect(r.map((x) => x.match?.startsAt.slice(0, 10))).toEqual(["2027-01-10"]);
   });
 });

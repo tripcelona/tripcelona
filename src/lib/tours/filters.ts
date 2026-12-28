@@ -92,7 +92,25 @@ export function filterTours(tours: TourSummary[], f: CatalogFilters): CatalogRes
     if (departureFilter && !match) continue;
     results.push({ tour, match });
   }
+  return sortResults(results, f);
+}
 
+/**
+ * Same results with one entry per matching open departure, so a trip with two
+ * open dates shows as two cards (owner, 2026-12-28). Tours without one keep a
+ * single entry.
+ */
+export function filterDepartures(tours: TourSummary[], f: CatalogFilters): CatalogResult[] {
+  const out: CatalogResult[] = [];
+  for (const r of filterTours(tours, f)) {
+    const matches = r.tour.departures.filter((d) => departureMatches(d, f));
+    if (matches.length <= 1) out.push(r);
+    else for (const m of matches) out.push({ tour: r.tour, match: m });
+  }
+  return sortResults(out, f);
+}
+
+function sortResults(results: CatalogResult[], f: CatalogFilters): CatalogResult[] {
   const nextTime = (r: CatalogResult) =>
     r.match ? Date.parse(r.match.startsAt) : Number.POSITIVE_INFINITY;
   const price = (r: CatalogResult) =>
