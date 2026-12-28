@@ -7,6 +7,7 @@ import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { Suspense } from "react";
 import { DeparturePicker } from "@/components/booking/departure-picker";
 import { ByDeparture } from "@/components/booking/selected-departure";
+import { ALL_DATES } from "@/lib/booking/all-dates";
 import { TrackOnMount } from "@/components/tracking/tracking";
 import { RichText } from "@/components/content/rich-text";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -33,7 +34,13 @@ import { MeetingPlace } from "@/components/tours/meeting-place";
 import { createT } from "@/lib/i18n/translate";
 import { pageMeta } from "@/lib/i18n/seo";
 import { isLocale, localizePath, type Locale } from "@/lib/i18n/config";
-import { dateParts, formatDateLong, formatPrice, formatTime } from "@/lib/tours/format";
+import {
+  dateParts,
+  formatDateLong,
+  formatDateShort,
+  formatPrice,
+  formatTime,
+} from "@/lib/tours/format";
 import { WhatsAppTopic } from "@/components/layout/whatsapp-topic";
 import { getLiveDepartures } from "@/lib/booking/queries";
 import { getPublishedTours, getTourBySlug, getTourSlugs, relatedTours } from "@/lib/tours/queries";
@@ -414,13 +421,18 @@ function MobileBookingBar({ tour, locale }: { tour: TourDetail; locale: Locale }
   const price = next?.priceCents ?? tour.priceFromCents;
   // Follows the date the visitor chose (?salida= or the picker).
   const open = tour.departures.filter((d) => d.status === "open" && d.seatsLeft > 0);
-  const priceLine = (d: Departure | null) => (
+  // "sáb 3 ene · dom 10 ene" until the visitor picks one date.
+  const allDates = open
+    .slice(0, 3)
+    .map((d) => formatDateShort(d.startsAt, locale))
+    .join(" · ");
+  const priceLine = (d: Departure | null, label?: string) => (
     <p className="min-w-0">
       <b className={`${serif} block text-[24px] leading-none font-bold text-blue`}>
         {formatPrice(d?.priceCents ?? price ?? 0, locale)}
       </b>
       <small className="block truncate text-[12px] leading-tight text-[#545E67] first-letter:uppercase">
-        {d ? formatDateLong(d.startsAt, locale) : t("por persona")}
+        {label ?? (d ? formatDateLong(d.startsAt, locale) : t("por persona"))}
       </small>
     </p>
   );
@@ -438,8 +450,11 @@ function MobileBookingBar({ tour, locale }: { tour: TourDetail; locale: Locale }
         {price !== null ? (
           open.length > 1 ? (
             <ByDeparture
-              fallback={open[0]!.id}
-              variants={Object.fromEntries(open.map((d) => [d.id, priceLine(d)]))}
+              fallback={ALL_DATES}
+              variants={{
+                [ALL_DATES]: priceLine(open[0]!, allDates),
+                ...Object.fromEntries(open.map((d) => [d.id, priceLine(d)])),
+              }}
             />
           ) : (
             priceLine(next)

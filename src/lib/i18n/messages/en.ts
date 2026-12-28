@@ -194,6 +194,8 @@ export const en: Dictionary = {
   "Opiniones de clientes": "Customer reviews",
   "Últimas plazas": "Last seats",
   "Ver viaje": "View trip",
+  "{n} fechas disponibles": "{n} dates available",
+  "Salidas: {dates} a las {time}": "Departures: {dates} at {time}",
   "Próxima salida: {date} a las {time}": "Next departure: {date} at {time}",
   "Nuevas fechas próximamente": "New dates coming soon",
   Desde: "From",

@@ -27,6 +27,7 @@ import type { Locale } from "@/lib/i18n/config";
 export function TourCard({
   tour,
   departure,
+  dates = [],
   priority = false,
   locale = "es",
 }: {
@@ -34,6 +35,8 @@ export function TourCard({
   tour: TourSummary;
   /** Departure to highlight; defaults to the next upcoming one. */
   departure?: Departure | null;
+  /** All bookable dates of the trip: two or more show together on the badge. */
+  dates?: Departure[];
   priority?: boolean;
 }) {
   const t = createT(locale);
@@ -41,13 +44,19 @@ export function TourCard({
   const price = next?.priceCents ?? tour.priceFromCents;
   // A card for a specific date opens the trip page with that date chosen, so
   // "10 ene" on the card never turns into the 3 ene departure on the page.
-  const href = departure
-    ? `/excursiones/${tour.slug}?salida=${departure.id}`
-    : `/excursiones/${tour.slug}`;
+  // One date: the trip page opens with it chosen. Several: the visitor picks
+  // in "Elige fecha" on the trip page.
+  const multi = dates.length > 1;
+  const href =
+    departure && !multi
+      ? `/excursiones/${tour.slug}?salida=${departure.id}`
+      : `/excursiones/${tour.slug}`;
   const fewSeats = next !== null && next.seatsLeft > 0 && next.seatsLeft <= 10;
   const minutes = tour.durationMinutes ?? (next ? departureMinutes(next) : null);
 
   const date = next ? dateParts(next.startsAt, locale) : null;
+  // "3 · 10" under "ENE", or "31 ENE · 7 FEB" when the dates span months.
+  const badge = multi ? dateBadge(dates.slice(0, 3), locale) : null;
 
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl bg-primary ring-1 ring-secondary ring-inset transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0">
@@ -67,18 +76,34 @@ export function TourCard({
           link={false}
           className="top-auto right-3 bottom-3 max-w-[50%] text-[9px]"
         />
-        {date && (
+        {badge ? (
           <div
             aria-hidden
-            className="absolute top-3 left-3 flex min-w-12 flex-col items-center rounded-lg bg-primary/95 px-2 py-1 text-center shadow-sm ring-1 ring-black/5 backdrop-blur"
+            className="absolute top-3 left-3 flex min-w-12 flex-col items-center rounded-lg bg-primary/95 px-2.5 py-1 text-center shadow-sm ring-1 ring-black/5 backdrop-blur"
           >
-            <span className="text-[11px] font-medium tracking-[0.06em] text-brand-secondary uppercase">
-              {date.month}
-            </span>
-            <span className="text-lg leading-6 font-semibold tracking-tight text-primary">
-              {date.day}
+            {badge.month && (
+              <span className="text-[11px] font-medium tracking-[0.06em] text-brand-secondary uppercase">
+                {badge.month}
+              </span>
+            )}
+            <span className="text-lg leading-6 font-semibold tracking-tight whitespace-nowrap text-primary uppercase">
+              {badge.days}
             </span>
           </div>
+        ) : (
+          date && (
+            <div
+              aria-hidden
+              className="absolute top-3 left-3 flex min-w-12 flex-col items-center rounded-lg bg-primary/95 px-2 py-1 text-center shadow-sm ring-1 ring-black/5 backdrop-blur"
+            >
+              <span className="text-[11px] font-medium tracking-[0.06em] text-brand-secondary uppercase">
+                {date.month}
+              </span>
+              <span className="text-lg leading-6 font-semibold tracking-tight text-primary">
+                {date.day}
+              </span>
+            </div>
+          )
         )}
         {fewSeats && (
           <div className="absolute top-3 right-3">
@@ -110,7 +135,17 @@ export function TourCard({
             <IconDot accent>
               <Calendar aria-hidden className="size-3.5" />
             </IconDot>
-            {next ? (
+            {multi ? (
+              <span>
+                {t("Salidas: {dates} a las {time}", {
+                  dates: dates
+                    .slice(0, 3)
+                    .map((d) => formatDateShort(d.startsAt, locale))
+                    .join(" · "),
+                  time: formatTime(dates[0]!.startsAt, locale),
+                })}
+              </span>
+            ) : next ? (
               <span>
                 {t("Próxima salida: {date} a las {time}", {
                   date: formatDateShort(next.startsAt, locale),
@@ -186,4 +221,13 @@ function IconDot({ children, accent = false }: { children: ReactNode; accent?: b
       {children}
     </span>
   );
+}
+
+/** Badge text for several dates: one month on top, or "day month" pairs. */
+function dateBadge(dates: Departure[], locale: Locale): { month: string | null; days: string } {
+  const parts = dates.map((d) => dateParts(d.startsAt, locale));
+  const sameMonth = parts.every((p) => p.month === parts[0]!.month);
+  return sameMonth
+    ? { month: parts[0]!.month, days: parts.map((p) => p.day).join(" · ") }
+    : { month: null, days: parts.map((p) => `${p.day} ${p.month}`).join(" · ") };
 }

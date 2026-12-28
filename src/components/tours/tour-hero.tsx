@@ -17,6 +17,7 @@ import type { Locale } from "@/lib/i18n/config";
 import {
   departureMinutes,
   formatDateLong,
+  formatDateShort,
   formatDuration,
   formatPrice,
   formatTime,
@@ -26,6 +27,7 @@ import { PLACE_MARK, isDefaultPoint, splitAtPlace } from "@/lib/tours/meeting-pl
 import { MeetingPlace } from "@/components/tours/meeting-place";
 import type { Departure, TourDetail } from "@/lib/tours/types";
 import { ByDeparture } from "@/components/booking/selected-departure";
+import { ALL_DATES } from "@/lib/booking/all-dates";
 import type { ReactNode } from "react";
 
 const lora = Lora({
@@ -67,26 +69,42 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
   const cover = tour.image ?? tour.images[0] ?? null;
   const meeting = tour.meetingPoint ?? site.meetingPoint;
   const meetingShort = meeting.split(/[,(]/)[0]?.trim() || meeting;
-  // With several open dates, the date bits follow the one the visitor chose
-  // (?salida= from a home/Ofertas card, or a click in the picker).
-  const perDeparture = (render: (next: Departure | null) => ReactNode) =>
+  // With several open dates the hero first shows them all ("3 · 10 ENE"),
+  // then follows the one the visitor picks (?salida= or a click in the picker).
+  const perDeparture = (
+    render: (next: Departure | null) => ReactNode,
+    renderAll: () => ReactNode = () => render(first),
+  ) =>
     open.length > 1 ? (
       <ByDeparture
-        fallback={first!.id}
-        variants={Object.fromEntries(open.map((d) => [d.id, render(d)]))}
+        fallback={ALL_DATES}
+        variants={{
+          [ALL_DATES]: renderAll(),
+          ...Object.fromEntries(open.map((d) => [d.id, render(d)])),
+        }}
       />
     ) : (
       render(first)
     );
+  const allDates = open
+    .slice(0, 3)
+    .map((d) => formatDateShort(d.startsAt, locale))
+    .join(" · ");
+  const dayParts = (d: Departure, opts: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...opts, timeZone: TZ })
+      .format(new Date(d.startsAt))
+      .replace(".", "");
   // "Barcelona" stays plain; "al lado de Plaça Universitat" links to the pin.
   const [departBefore, departAfter] = splitAtPlace(t("Salida: {place}", { place: PLACE_MARK }));
 
-  const factsFor = (next: Departure | null) => {
+  const factsFor = (next: Departure | null, dateLabel?: string) => {
     const minutes = tour.durationMinutes ?? (next ? departureMinutes(next) : null);
     return [
       {
         icon: CalendarDays,
-        label: next ? formatDateLong(next.startsAt, locale) : t("Nuevas fechas próximamente"),
+        label:
+          dateLabel ??
+          (next ? formatDateLong(next.startsAt, locale) : t("Nuevas fechas próximamente")),
       },
       next && {
         icon: Clock,
@@ -105,6 +123,28 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
       tour.difficulty ? { icon: Mountain, label: t(tour.difficulty) } : null,
     ].filter((f): f is { icon: typeof Clock; label: string; link?: boolean } => Boolean(f));
   };
+
+  const factsList = (next: Departure | null, dateLabel?: string) => (
+    <ul className="mt-6 flex flex-wrap gap-2.5">
+      {factsFor(next, dateLabel).map(({ icon: Icon, label, link }) => (
+        <li
+          key={label}
+          className="flex items-center gap-2 rounded-xl bg-white/8 px-3 py-2 text-[13px] font-semibold first-letter:uppercase sm:px-3.5 sm:py-2.5 sm:text-sm"
+        >
+          <Icon aria-hidden className="size-[16px] shrink-0 text-yellow sm:size-[18px]" />
+          {link ? (
+            <span>
+              {departBefore}
+              <MeetingPlace t={t} />
+              {departAfter}
+            </span>
+          ) : (
+            label
+          )}
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <section
@@ -143,27 +183,35 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
               />
             )}
           </div>
-          {perDeparture((next) => {
-            if (!next) return null;
-            const dateFmt = (opts: Intl.DateTimeFormatOptions) =>
-              new Intl.DateTimeFormat(locale, { ...opts, timeZone: TZ }).format(
-                new Date(next.startsAt),
+          {perDeparture(
+            (next) =>
+              next && (
+                <DateChip
+                  day={dayParts(next, { day: "numeric" })}
+                  month={dayParts(next, { month: "short" })}
+                  year={dayParts(next, { year: "numeric" })}
+                />
+              ),
+            () => {
+              const months = new Set(open.slice(0, 3).map((d) => dayParts(d, { month: "short" })));
+              return months.size === 1 ? (
+                <DateChip
+                  day={open
+                    .slice(0, 3)
+                    .map((d) => dayParts(d, { day: "numeric" }))
+                    .join(" · ")}
+                  month={[...months][0]!}
+                  year={dayParts(first!, { year: "numeric" })}
+                />
+              ) : (
+                <DateChip
+                  day={dayParts(first!, { day: "numeric" })}
+                  month={dayParts(first!, { month: "short" })}
+                  year={dayParts(first!, { year: "numeric" })}
+                />
               );
-            return (
-              <figcaption
-                className={`${serif} absolute top-5 right-5 z-[3] flex items-center gap-2.5 rounded-2xl bg-yellow px-3.5 py-2.5 text-[#04224B] shadow-[0_14px_30px_rgba(0,0,0,0.3)] lg:top-auto lg:right-auto lg:bottom-12 lg:-left-6 lg:rounded-[20px] lg:px-[18px] lg:py-3.5`}
-              >
-                <span className="text-[32px] leading-none font-bold lg:text-[42px]">
-                  {dateFmt({ day: "numeric" })}
-                </span>
-                <span className="font-sans text-[11px] leading-tight font-bold tracking-[0.1em] uppercase lg:text-[12px]">
-                  {dateFmt({ month: "short" }).replace(".", "")}
-                  <br />
-                  {dateFmt({ year: "numeric" })}
-                </span>
-              </figcaption>
-            );
-          })}
+            },
+          )}
         </figure>
 
         <div className="relative z-[3] -mt-48 pb-12 lg:order-1 lg:mt-0 lg:pb-0">
@@ -216,27 +264,10 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
               {tour.summary}
             </p>
           )}
-          {perDeparture((next) => (
-            <ul className="mt-6 flex flex-wrap gap-2.5">
-              {factsFor(next).map(({ icon: Icon, label, link }) => (
-                <li
-                  key={label}
-                  className="flex items-center gap-2 rounded-xl bg-white/8 px-3 py-2 text-[13px] font-semibold first-letter:uppercase sm:px-3.5 sm:py-2.5 sm:text-sm"
-                >
-                  <Icon aria-hidden className="size-[16px] shrink-0 text-yellow sm:size-[18px]" />
-                  {link ? (
-                    <span>
-                      {departBefore}
-                      <MeetingPlace t={t} />
-                      {departAfter}
-                    </span>
-                  ) : (
-                    label
-                  )}
-                </li>
-              ))}
-            </ul>
-          ))}
+          {perDeparture(
+            (next) => factsList(next),
+            () => factsList(first, allDates),
+          )}
           <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-4">
             {perDeparture((next) => {
               const price = next?.priceCents ?? tour.priceFromCents;
@@ -280,9 +311,32 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
                   </p>
                 </>
               ),
+            () => (
+              <p className="mt-3 text-sm text-[#B5C3D7]">
+                {t("{n} fechas disponibles", { n: open.length })} · {t("Pago seguro con tarjeta")}
+              </p>
+            ),
           )}
         </div>
       </div>
     </section>
+  );
+}
+
+/** The yellow date chip on the hero photo ("10 ENE 2027", or "3 · 10 ENE 2027"). */
+function DateChip({ day, month, year }: { day: string; month: string; year: string }) {
+  return (
+    <figcaption
+      className={`${serif} absolute top-5 right-5 z-[3] flex items-center gap-2.5 rounded-2xl bg-yellow px-3.5 py-2.5 text-[#04224B] shadow-[0_14px_30px_rgba(0,0,0,0.3)] lg:top-auto lg:right-auto lg:bottom-12 lg:-left-6 lg:rounded-[20px] lg:px-[18px] lg:py-3.5`}
+    >
+      <span className="text-[32px] leading-none font-bold whitespace-nowrap lg:text-[42px]">
+        {day}
+      </span>
+      <span className="font-sans text-[11px] leading-tight font-bold tracking-[0.1em] uppercase lg:text-[12px]">
+        {month}
+        <br />
+        {year}
+      </span>
+    </figcaption>
   );
 }

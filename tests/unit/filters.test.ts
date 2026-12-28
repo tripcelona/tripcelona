@@ -142,18 +142,18 @@ describe("filterDepartures", () => {
   const b = tour("llo", "cerdanya", [dep("2027-01-24T06:00:00Z", null)]);
   const c = tour("sin-fecha", "x", []);
 
-  it("gives one card per open departure, by date, dateless last", () => {
+  it("gives one card per trip with all its bookable dates, dateless last", () => {
     const r = filterDepartures([c, b, a], parseCatalogFilters({}));
-    expect(r.map((x) => `${x.tour.slug}:${x.match?.startsAt.slice(0, 10) ?? "-"}`)).toEqual([
-      "andorra:2027-01-03",
-      "andorra:2027-01-10",
-      "llo:2027-01-24",
-      "sin-fecha:-",
-    ]);
+    expect(
+      r.map(
+        (x) =>
+          `${x.tour.slug}:${(x.dates ?? []).map((d) => d.startsAt.slice(5, 10)).join("+") || "-"}`,
+      ),
+    ).toEqual(["andorra:01-03+01-10", "llo:01-24", "sin-fecha:-"]);
   });
 
   it("keeps only departures that match the filters", () => {
     const r = filterDepartures([a], parseCatalogFilters({ personas: "2" }));
-    expect(r.map((x) => x.match?.startsAt.slice(0, 10))).toEqual(["2027-01-10"]);
+    expect(r.map((x) => x.dates?.map((d) => d.startsAt.slice(0, 10)))).toEqual([["2027-01-10"]]);
   });
 });
