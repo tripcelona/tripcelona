@@ -30,7 +30,7 @@ export async function generateMetadata({
   return pageMeta(lang, "/ofertas-de-viajes", {
     title: t("Ofertas de viajes: excursiones de un día desde Barcelona"),
     description: t(
-      "Excursiones en grupo desde Barcelona: Andorra y Grandvalira, Aigüestortes y Vall de Núria. Filtra por destino, mes, duración y precio y reserva online.",
+      "Excursiones en grupo desde Barcelona: nieve en Andorra y Les Angles, baños termales de Llo y Puigcerdà. Filtra por destino, mes y precio y reserva online.",
     ),
   });
 }

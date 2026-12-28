@@ -22,8 +22,8 @@ export const ca: Dictionary = {
   "Escríbenos por email o llámanos y te ayudamos a elegir excursión, fecha y punto de salida.":
     "Escriu-nos o truca'ns i t'ajudem a triar excursió, data i punt de sortida.",
   España: "Espanya",
-  "Excursiones de un día desde Barcelona en autocar y con guía: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en fin de semana.":
-    "Excursions d'un dia des de Barcelona amb autocar i guia: neu a Andorra i Grandvalira, Aigüestortes i Vall de Núria. Sortides el cap de setmana.",
+  "Excursiones de un día desde Barcelona en autocar y con guía: nieve en Andorra y Les Angles, baños termales de Llo y Puigcerdà. Salidas en fin de semana.":
+    "Excursions d'un dia des de Barcelona amb autocar i guia: neu a Andorra i els Angles, banys termals de Llo i Puigcerdà. Sortides el cap de setmana.",
   "Excursiones de un día desde Barcelona, cada domingo.":
     "Excursions d'un dia des de Barcelona, cada diumenge.",
   "Excursiones destacadas": "Excursions destacades",
@@ -159,8 +159,8 @@ export const ca: Dictionary = {
   "Presupuesto sin compromiso": "Pressupost sense compromís",
   "Excursiones de un día desde Barcelona | Tripcelona":
     "Excursions d'un dia des de Barcelona | Tripcelona",
-  "Excursiones de un día en autocar desde Barcelona: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en grupo con guía. Reserva online.":
-    "Excursions d'un dia amb autocar des de Barcelona: neu a Andorra i Grandvalira, Aigüestortes i Vall de Núria. Sortides en grup amb guia. Reserva en línia.",
+  "Excursiones de un día en autocar desde Barcelona: nieve en Andorra y Les Angles, baños termales de Llo y Puigcerdà. Salidas en grupo con guía.":
+    "Excursions d'un dia amb autocar des de Barcelona: neu a Andorra i els Angles, banys termals de Llo i Puigcerdà. Sortides en grup amb guia. Reserva en línia.",
   Completo: "Complet",
   "Quedan {n}": "En queden {n}",
   "{n} libres": "{n} lliures",
@@ -256,8 +256,8 @@ export const ca: Dictionary = {
   Limpiar: "Netejar",
   "Ofertas de viajes: excursiones de un día desde Barcelona":
     "Ofertes de viatges: excursions d'un dia des de Barcelona",
-  "Excursiones en grupo desde Barcelona: Andorra y Grandvalira, Aigüestortes y Vall de Núria. Filtra por destino, mes, duración y precio y reserva online.":
-    "Excursions en grup des de Barcelona: Andorra i Grandvalira, Aigüestortes i Vall de Núria. Filtra per destinació, mes, durada i preu i reserva en línia.",
+  "Excursiones en grupo desde Barcelona: nieve en Andorra y Les Angles, baños termales de Llo y Puigcerdà. Filtra por destino, mes y precio y reserva online.":
+    "Excursions en grup des de Barcelona: neu a Andorra i els Angles, banys termals de Llo i Puigcerdà. Filtra per destinació, mes i preu i reserva en línia.",
   Excursiones: "Excursions",
   "Excursiones de un día cada domingo desde Plaça Universitat, Barcelona.":
     "Excursions d'un dia cada diumenge des de la Plaça Universitat, Barcelona.",
