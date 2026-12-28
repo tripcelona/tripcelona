@@ -206,6 +206,20 @@ O = {
 for loc, over in O.items():
     g.L[loc].update(over)
 
+# 2026-12-27 owner rule: departure point is Plaça Universitat (pin unchanged).
+def _uni(v):
+    if isinstance(v, str):
+        return v.replace("L1/L3 Catalunya", "L1/L2 Universitat").replace("Plaça de Catalunya", "Plaça Universitat")
+    if isinstance(v, list):
+        return [_uni(x) for x in v]
+    if isinstance(v, tuple):
+        return tuple(_uni(x) for x in v)
+    return v
+
+for loc in g.L:
+    g.L[loc] = {k: _uni(v) for k, v in g.L[loc].items()}
+g.MAP_URL = "https://www.google.com/maps/search/?api=1&query=41.38620,2.16530"
+
 
 def main():
     import contextlib
