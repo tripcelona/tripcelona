@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { Suspense } from "react";
 import { DeparturePicker } from "@/components/booking/departure-picker";
+import { ByDeparture } from "@/components/booking/selected-departure";
 import { TrackOnMount } from "@/components/tracking/tracking";
 import { RichText } from "@/components/content/rich-text";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -36,7 +37,7 @@ import { dateParts, formatDateLong, formatPrice, formatTime } from "@/lib/tours/
 import { WhatsAppTopic } from "@/components/layout/whatsapp-topic";
 import { getLiveDepartures } from "@/lib/booking/queries";
 import { getPublishedTours, getTourBySlug, getTourSlugs, relatedTours } from "@/lib/tours/queries";
-import type { TourDetail } from "@/lib/tours/types";
+import type { Departure, TourDetail } from "@/lib/tours/types";
 
 // Cache Components needs at least one param at build time; "_" renders the
 // 404 page when there are no published tours yet (fresh database).
@@ -411,6 +412,18 @@ function MobileBookingBar({ tour, locale }: { tour: TourDetail; locale: Locale }
   const t = createT(locale);
   const next = tour.departures.find((d) => d.status === "open") ?? null;
   const price = next?.priceCents ?? tour.priceFromCents;
+  // Follows the date the visitor chose (?salida= or the picker).
+  const open = tour.departures.filter((d) => d.status === "open" && d.seatsLeft > 0);
+  const priceLine = (d: Departure | null) => (
+    <p className="min-w-0">
+      <b className={`${serif} block text-[24px] leading-none font-bold text-blue`}>
+        {formatPrice(d?.priceCents ?? price ?? 0, locale)}
+      </b>
+      <small className="block truncate text-[12px] leading-tight text-[#545E67] first-letter:uppercase">
+        {d ? formatDateLong(d.startsAt, locale) : t("por persona")}
+      </small>
+    </p>
+  );
   return (
     <div
       data-fixed-action-bar
@@ -423,14 +436,14 @@ function MobileBookingBar({ tour, locale }: { tour: TourDetail; locale: Locale }
       )}
       <div className="container-detail flex items-center justify-between gap-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
         {price !== null ? (
-          <p className="min-w-0">
-            <b className={`${serif} block text-[24px] leading-none font-bold text-blue`}>
-              {formatPrice(price, locale)}
-            </b>
-            <small className="block truncate text-[12px] leading-tight text-[#545E67] first-letter:uppercase">
-              {next ? formatDateLong(next.startsAt, locale) : t("por persona")}
-            </small>
-          </p>
+          open.length > 1 ? (
+            <ByDeparture
+              fallback={open[0]!.id}
+              variants={Object.fromEntries(open.map((d) => [d.id, priceLine(d)]))}
+            />
+          ) : (
+            priceLine(next)
+          )
         ) : (
           <p className="text-sm text-tertiary">{t("Nuevas fechas próximamente")}</p>
         )}

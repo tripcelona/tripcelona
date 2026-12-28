@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import {
+  setSelectedDeparture,
+  useSelectedDeparture,
+} from "@/components/booking/selected-departure";
 import { buttonClasses } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { cn } from "@/lib/cn";
@@ -22,7 +26,9 @@ export function DeparturePicker({ departures }: { departures: Departure[] }) {
   const t = useT();
   const locale = useLocale();
   const firstOpen = departures.find((d) => d.status === "open" && d.seatsLeft > 0);
-  const [selected, setSelected] = useState(firstOpen?.id ?? "");
+  // The date chosen on a home/Ofertas card (?salida=) wins over the first open one.
+  const openIds = departures.filter((d) => d.status === "open" && d.seatsLeft > 0).map((d) => d.id);
+  const selected = useSelectedDeparture(openIds, firstOpen?.id ?? "");
   const [travellers, setTravellers] = useState(1);
   const current = departures.find((d) => d.id === selected);
   const maxForSelected = Math.min(current?.seatsLeft ?? MAX_TRAVELLERS, MAX_TRAVELLERS);
@@ -30,7 +36,7 @@ export function DeparturePicker({ departures }: { departures: Departure[] }) {
   if (!firstOpen) return null;
 
   const choose = (d: Departure) => {
-    setSelected(d.id);
+    setSelectedDeparture(d.id);
     setTravellers((n) => Math.min(n, Math.min(d.seatsLeft, MAX_TRAVELLERS)));
   };
 
