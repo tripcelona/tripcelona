@@ -30,7 +30,7 @@ export function baseMetadata(locale: Locale): Metadata {
       template: "%s | Tripcelona",
     },
     description: t(
-      "Excursiones de un día desde Barcelona en autocar y con guía: nieve en Andorra y Grandvalira, Aigüestortes y Vall de Núria. Salidas en fin de semana.",
+      "Excursiones de un día desde Barcelona en autocar y con guía: nieve en Andorra y Les Angles, baños termales de Llo y Puigcerdà. Salidas en fin de semana.",
     ),
     // Admin and driver app are never indexed; the public layout overrides this.
     robots: { index: false, follow: false },

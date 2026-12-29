@@ -75,7 +75,8 @@ async function authorized(req: Request) {
 }
 
 export async function GET(req: Request) {
-  if (!(await authorized(req))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await authorized(req)))
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
     return NextResponse.json(await status());
   } catch (e) {
@@ -84,7 +85,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!(await authorized(req))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await authorized(req)))
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
     const actions: Record<string, unknown>[] = [];
     const cfgs = await stripe("GET", "/v1/payment_method_configurations?limit=20");
