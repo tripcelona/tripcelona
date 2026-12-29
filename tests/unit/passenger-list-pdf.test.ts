@@ -4,32 +4,34 @@ import { passengerListPdf, type PassengerRow } from "@/lib/admin/passenger-list-
 
 const row = (i: number): PassengerRow => ({
   name: `Viajera número ${i} con un nombre bastante largo para recortar`,
-  document: i % 2 ? "12345678Z" : null,
   phone: "+34 600 000 000",
+  email: i % 2 ? "nuria.puig.ferrer.con.email.muy.largo@gmail.com" : null,
   reference: `TC-${1000 + i}`,
-  customer: "Núria Puig i Ferrer",
-  pickup: i === 1 ? "Estació del Nord — andén 3" : null,
+  paid: "21/12 19:01",
   boarded: i % 3 === 0,
 });
 
 describe("passenger list PDF", () => {
-  it("draws a table that spills onto more pages when long", async () => {
+  it("draws a table that fits 70 per page and spills onto a second page", async () => {
     const bytes = await passengerListPdf({
       tourTitle: "La ruta del fuego: Fageda d’en Jordà",
       when: "sábado 6 de diciembre de 2026 · 08:00",
+      meetingPoint: "Barcelona al lado de Plaça Universitat",
       capacity: 55,
-      rows: Array.from({ length: 55 }, (_, i) => row(i + 1)),
+      rows: Array.from({ length: 75 }, (_, i) => row(i + 1)),
       generatedAt: "21/11/26 17:00",
     });
     const doc = await PDFDocument.load(bytes);
     expect(doc.getPageCount()).toBeGreaterThan(1);
-    expect(doc.getPage(0).getWidth()).toBeGreaterThan(doc.getPage(0).getHeight());
+    expect(doc.getPageCount()).toBe(2);
+    expect(doc.getPage(0).getHeight()).toBeGreaterThan(doc.getPage(0).getWidth());
   });
 
   it("renders an empty departure", async () => {
     const bytes = await passengerListPdf({
       tourTitle: "Rupit",
       when: "hoy",
+      meetingPoint: null,
       capacity: 10,
       rows: [],
       generatedAt: "-",

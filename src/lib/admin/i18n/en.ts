@@ -1822,4 +1822,10 @@ export const adminEn: Record<string, string> = {
   "✓ Activadas en este móvil": "✓ On for this phone",
   "Enviar prueba": "Send a test",
   Desactivar: "Turn off",
+  "✓ embarcado": "✓ boarded",
+  PDF: "PDF",
+  "Lista completa del viaje (PDF)": "Full trip list (PDF)",
+  Completo: "Full",
+  "No hay salidas programadas.": "No departures scheduled.",
+  "Excursiones realizadas": "Past trips",
 };

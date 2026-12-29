@@ -1,9 +1,21 @@
 import { ownerOnly, stamp } from "@/lib/admin/csv";
-import { passengerListPdf, type PassengerRow } from "@/lib/admin/passenger-list-pdf";
+import { loadSeatRows } from "@/lib/admin/departure-passengers";
+import { passengerListPdf } from "@/lib/admin/passenger-list-pdf";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateLong, formatTime } from "@/lib/tours/format";
 
-/** Passenger list of one departure as a PDF table (paid bookings, one row per traveller). */
+const paidFmt = new Intl.DateTimeFormat("es-ES", {
+  day: "2-digit",
+  month: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Madrid",
+});
+
+/**
+ * "Lista completa del viaje" of one departure as a PDF: one row per paid
+ * passenger, numbered in the order they paid (same order as the admin page).
+ */
 export async function GET(
   _request: Request,
   ctx: RouteContext<"/admin/exportar/pasajeros/[id]/pdf">,
@@ -14,55 +26,28 @@ export async function GET(
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("Not found", { status: 404 });
 
   const db = await createClient();
-  const [{ data: departure }, { data: bookings, error }] = await Promise.all([
-    db
-      .from("tour_departures")
-      .select("starts_at, capacity, tours(title, slug)")
-      .eq("id", id)
-      .maybeSingle(),
-    db
-      .from("bookings")
-      .select(
-        "reference, customer_name, phone, travellers, pickup_note, booking_travellers(name, document_id, position, checked_in_at)",
-      )
-      .eq("departure_id", id)
-      .eq("status", "paid")
-      .order("customer_name"),
-  ]);
+  const { data: departure } = await db
+    .from("tour_departures")
+    .select("starts_at, capacity, meeting_point, tours(title, slug, meeting_point)")
+    .eq("id", id)
+    .maybeSingle();
   if (!departure) return new Response("Not found", { status: 404 });
-  if (error) return new Response("Error", { status: 500 });
-
-  const rows: PassengerRow[] = (bookings ?? []).flatMap((b) => {
-    const named = [...b.booking_travellers].sort((x, y) => x.position - y.position);
-    // Travellers not named yet still take a seat: one placeholder row each.
-    const unnamed = Math.max(b.travellers - named.length, 0);
-    const base = {
-      phone: b.phone,
-      reference: b.reference,
-      customer: b.customer_name,
-      pickup: b.pickup_note,
-    };
-    return [
-      ...named.map((p) => ({
-        ...base,
-        name: p.name,
-        document: p.document_id,
-        boarded: !!p.checked_in_at,
-      })),
-      ...Array.from({ length: unnamed }, (_, i) => ({
-        ...base,
-        name: named.length === 0 && i === 0 ? b.customer_name : `Acompañante de ${b.customer_name}`,
-        document: null,
-        boarded: false,
-      })),
-    ];
-  });
+  const seats = await loadSeatRows(db, id).catch(() => null);
+  if (!seats) return new Response("Error", { status: 500 });
 
   const pdf = await passengerListPdf({
     tourTitle: departure.tours.title,
     when: `${formatDateLong(departure.starts_at)} · ${formatTime(departure.starts_at)}`,
+    meetingPoint: departure.meeting_point || departure.tours.meeting_point,
     capacity: departure.capacity,
-    rows,
+    rows: seats.map((s) => ({
+      name: s.name,
+      phone: s.phone,
+      email: s.email,
+      reference: s.reference,
+      paid: paidFmt.format(new Date(s.paidAt)).replace(",", ""),
+      boarded: s.boarded,
+    })),
     generatedAt: new Intl.DateTimeFormat("es-ES", {
       dateStyle: "short",
       timeStyle: "short",

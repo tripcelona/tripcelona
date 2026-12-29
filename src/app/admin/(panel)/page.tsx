@@ -23,6 +23,7 @@ import { cn } from "@/lib/cn";
 import { Alert } from "@/components/admin/alert";
 import { ButtonLink } from "@/components/admin/button";
 import { DeparturesCalendar, type CalendarDeparture } from "@/components/admin/departures-calendar";
+import { TripsList, type TripRow } from "@/components/admin/trips-list";
 import { TourPerformance, type TourPerf } from "@/components/admin/tour-performance";
 import { canAccess } from "@/lib/auth/access";
 import { requireStaff } from "@/lib/auth/staff";
@@ -52,6 +53,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     .limit(12);
 
   const now = new Date();
+  const trips = canAccess(staff, "reservas") ? await loadTrips(db, now) : null;
   const in30 = new Date(now.getTime() + 30 * 864e5).toISOString();
   const ago30 = new Date(now.getTime() - 30 * 864e5).toISOString();
   const ago60 = new Date(now.getTime() - 60 * 864e5).toISOString();
@@ -225,6 +227,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         </div>
       </div>
       <Flash ok={aviso} />
+      {trips && <TripsList upcoming={trips.upcoming} past={trips.past} />}
       {pendingSql.length > 0 && (
         <Alert tone="error" title="Falta ejecutar SQL en Supabase" className="mb-6">
           La web ya usa estos cambios de base de datos, pero aún no están en Supabase. Ábrelos en la
@@ -649,4 +652,39 @@ function HealthPanel({ report }: { report: HealthReport | null }) {
       )}
     </Panel>
   );
+}
+
+/**
+ * Trips for the home list: departures still to come (nearest first; a trip
+ * that left today stays here until the evening), then past departures that
+ * sold seats (most recent first). Cancelled dates and empty drafts are left out.
+ */
+async function loadTrips(
+  db: Awaited<ReturnType<typeof createClient>>,
+  now: Date,
+): Promise<{ upcoming: TripRow[]; past: TripRow[] }> {
+  const { data } = await db
+    .from("tour_departures")
+    .select("id, starts_at, capacity, seats_taken, status, tours(title, status)")
+    .neq("status", "cancelled")
+    .order("starts_at");
+  const cut = new Date(now.getTime() - 18 * 3600e3).toISOString();
+  const row = (d: NonNullable<typeof data>[number]): TripRow => ({
+    id: d.id,
+    title: d.tours?.title ?? "",
+    startsAt: d.starts_at,
+    capacity: d.capacity,
+    taken: d.seats_taken,
+  });
+  const all = data ?? [];
+  return {
+    upcoming: all
+      .filter((d) => d.starts_at >= cut && (d.tours?.status === "published" || d.seats_taken > 0))
+      .map(row),
+    past: all
+      .filter((d) => d.starts_at < cut && d.seats_taken > 0)
+      .reverse()
+      .slice(0, 10)
+      .map(row),
+  };
 }
