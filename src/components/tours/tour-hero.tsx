@@ -166,7 +166,7 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
                 src={mobileCover}
                 alt={cover?.alt || ""}
                 width={900}
-                height={1406}
+                height={1110}
                 priority
                 sizes="100vw"
                 className="h-full w-full object-cover object-top lg:hidden"
