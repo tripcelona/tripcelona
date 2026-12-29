@@ -9,15 +9,15 @@ export function fillLevel(taken: number, capacity: number): "open" | "filling" |
 }
 
 const PILL = {
-  open: "bg-green-50 text-green-700 ring-green-200",
+  open: "bg-gray-50 text-gray-700 ring-gray-300",
   filling: "bg-orange-50 text-orange-700 ring-orange-300",
-  almost: "bg-red-50 text-red-700 ring-red-300",
-  full: "bg-red-600 text-white ring-red-600",
+  almost: "bg-green-50 text-green-700 ring-green-300",
+  full: "bg-green-600 text-white ring-green-600",
 } as const;
 
 /**
- * "4/54" seats sold: green while there is room, orange from 70 %, red from
- * 90 %, and solid red with "Completo" (orange) once full.
+ * "4/54" seats sold: grey while there is room, orange from 70 %, green from
+ * 90 %, and solid green with "Completo" once full (owner 2026-12-29: full = good news).
  */
 export function SeatsPill({
   taken,
@@ -39,7 +39,7 @@ export function SeatsPill({
       >
         {taken}/{capacity}
       </span>
-      {level === "full" && <span className="text-xs font-semibold text-orange-600">Completo</span>}
+      {level === "full" && <span className="text-xs font-semibold text-green-700">Completo</span>}
     </span>
   );
 }
