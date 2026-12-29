@@ -23,6 +23,7 @@ import { cn } from "@/lib/cn";
 import { Alert } from "@/components/admin/alert";
 import { ButtonLink } from "@/components/admin/button";
 import { DeparturesCalendar, type CalendarDeparture } from "@/components/admin/departures-calendar";
+import { fillLevel } from "@/components/admin/seats-pill";
 import { TripsList, type TripRow } from "@/components/admin/trips-list";
 import { TourPerformance, type TourPerf } from "@/components/admin/tour-performance";
 import { canAccess } from "@/lib/auth/access";
@@ -37,27 +38,43 @@ import { formatDateShort, formatPrice } from "@/lib/tours/format";
 
 export const metadata: Metadata = { title: "Panel" };
 
+type Fired = { rule: AlertRule; ev: AlertEvaluation }[];
+
 export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const staff = await requireStaff();
   const { aviso, mes } = await searchParams;
   const db = await createClient();
-  const calendar = await loadCalendar(db, typeof mes === "string" ? mes : undefined);
   const seesSales = canAccess(staff, "reservas") || canAccess(staff, "analitica");
-  const performance = seesSales ? await loadPerformance(db) : null;
-
-  const { data: departures } = await db
-    .from("tour_departures")
-    .select("id, starts_at, capacity, seats_taken, status, tours(id, title)")
-    .gte("starts_at", new Date().toISOString())
-    .order("starts_at")
-    .limit(12);
-
   const now = new Date();
-  const trips = canAccess(staff, "reservas") ? await loadTrips(db, now) : null;
   const in30 = new Date(now.getTime() + 30 * 864e5).toISOString();
   const ago30 = new Date(now.getTime() - 30 * 864e5).toISOString();
   const ago60 = new Date(now.getTime() - 60 * 864e5).toISOString();
-  const [{ data: soon }, { count: publishedTours }] = await Promise.all([
+  const isOwner = staff.role === "owner";
+
+  // Every block's data in one parallel round (they used to load one after the other).
+  const [
+    calendar,
+    performance,
+    { data: departures },
+    trips,
+    { data: soon },
+    { count: publishedTours },
+    sales,
+    bookings,
+    inbox,
+    health,
+    alerts,
+    pendingSql,
+  ] = await Promise.all([
+    loadCalendar(db, typeof mes === "string" ? mes : undefined),
+    seesSales ? loadPerformance(db) : null,
+    db
+      .from("tour_departures")
+      .select("id, starts_at, capacity, seats_taken, status, tours(id, title)")
+      .gte("starts_at", now.toISOString())
+      .order("starts_at")
+      .limit(12),
+    canAccess(staff, "reservas") ? loadTrips(db, now) : null,
     db
       .from("tour_departures")
       .select("id, starts_at, capacity, seats_taken, tours(id, title)")
@@ -66,20 +83,56 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       .lte("starts_at", in30)
       .order("starts_at"),
     db.from("tours").select("id", { count: "exact", head: true }).eq("status", "published"),
-  ]);
-  const seats = (soon ?? []).reduce(
-    (acc, d) => ({ taken: acc.taken + d.seats_taken, total: acc.total + d.capacity }),
-    { taken: 0, total: 0 },
-  );
-  const sales = seesSales
-    ? (
-        await db
+    seesSales
+      ? db
           .from("bookings")
           .select("total_cents, travellers, created_at")
           .eq("status", "paid")
           .gte("created_at", ago60)
-      ).data
-    : null;
+          .then((r) => r.data)
+      : null,
+    canAccess(staff, "reservas")
+      ? db
+          .from("bookings")
+          .select(
+            "id, reference, customer_name, travellers, total_cents, status, created_at, tour_departures(starts_at, tours(title))",
+          )
+          .order("created_at", { ascending: false })
+          .limit(8)
+          .then((r) => r.data)
+      : null,
+    canAccess(staff, "solicitudes")
+      ? Promise.all([
+          db.from("tour_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
+          db
+            .from("leads")
+            .select("id", { count: "exact", head: true })
+            .eq("source", "contact")
+            .eq("status", "new"),
+        ]).then(([q, m]) => ({ quotes: q.count ?? 0, messages: m.count ?? 0 }))
+      : null,
+    // Owner only: the report reads payments and emails with the service role.
+    isOwner
+      ? loadHealthInput(createAdminClient(), 24)
+          .then(assessHealth)
+          .catch(() => null)
+      : undefined,
+    // Owner only: the "Avisos" rules that match something right now.
+    canAccess(staff, "avisos")
+      ? (async () => {
+          const admin = createAdminClient();
+          const [rules, data] = await Promise.all([loadAlertRules(admin), loadAlertData(admin)]);
+          return firingRules(rules, data);
+        })().catch(() => [] as Fired)
+      : ([] as Fired),
+    // Owner only: SQL files the code expects but nobody has run in Supabase yet.
+    isOwner ? pendingMigrations(createAdminClient()).catch(() => []) : [],
+  ]);
+
+  const seats = (soon ?? []).reduce(
+    (acc, d) => ({ taken: acc.taken + d.seats_taken, total: acc.total + d.capacity }),
+    { taken: 0, total: 0 },
+  );
   const salesNow = sales?.filter((b) => b.created_at >= ago30) ?? null;
   const salesPrev = sales?.filter((b) => b.created_at < ago30) ?? [];
   const sum = (rows: { total_cents: number }[]) => rows.reduce((a, b) => a + b.total_cents, 0);
@@ -99,50 +152,6 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         return { date, cents: sum(rows), bookings: rows.length, prev: sum(prevRows) };
       })
     : null;
-
-  const bookings = canAccess(staff, "reservas")
-    ? (
-        await db
-          .from("bookings")
-          .select(
-            "id, reference, customer_name, travellers, total_cents, status, created_at, tour_departures(starts_at, tours(title))",
-          )
-          .order("created_at", { ascending: false })
-          .limit(8)
-      ).data
-    : null;
-
-  const inbox = canAccess(staff, "solicitudes")
-    ? await Promise.all([
-        db.from("tour_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
-        db
-          .from("leads")
-          .select("id", { count: "exact", head: true })
-          .eq("source", "contact")
-          .eq("status", "new"),
-      ]).then(([q, m]) => ({ quotes: q.count ?? 0, messages: m.count ?? 0 }))
-    : null;
-
-  // Owner only: the report reads payments and emails with the service role.
-  const health =
-    staff.role === "owner"
-      ? await loadHealthInput(createAdminClient(), 24)
-          .then(assessHealth)
-          .catch(() => null)
-      : undefined;
-
-  // Owner only: the "Avisos" rules that match something right now.
-  const alerts = canAccess(staff, "avisos")
-    ? await (async () => {
-        const admin = createAdminClient();
-        const [rules, data] = await Promise.all([loadAlertRules(admin), loadAlertData(admin)]);
-        return firingRules(rules, data);
-      })().catch(() => [])
-    : [];
-
-  // Owner only: SQL files the code expects but nobody has run in Supabase yet.
-  const pendingSql =
-    staff.role === "owner" ? await pendingMigrations(createAdminClient()).catch(() => []) : [];
 
   const occupancy = seats.total ? Math.round((seats.taken / seats.total) * 100) : null;
   const short = (iso: string) =>
@@ -657,7 +666,7 @@ function HealthPanel({ report }: { report: HealthReport | null }) {
 /**
  * Trips for the home list: departures still to come (nearest first; a trip
  * that left today stays here until the evening), then past departures that
- * sold seats (most recent first). Cancelled dates and empty drafts are left out.
+ * sold seats (most recent first). Full upcoming trips go below the open ones. Cancelled dates and empty drafts are left out.
  */
 async function loadTrips(
   db: Awaited<ReturnType<typeof createClient>>,
@@ -678,9 +687,16 @@ async function loadTrips(
   });
   const all = data ?? [];
   return {
+    // Full trips drop below the ones that still have seats (each group by date).
     upcoming: all
       .filter((d) => d.starts_at >= cut && (d.tours?.status === "published" || d.seats_taken > 0))
-      .map(row),
+      .map(row)
+      .sort(
+        (x, y) =>
+          Number(fillLevel(x.taken, x.capacity) === "full") -
+            Number(fillLevel(y.taken, y.capacity) === "full") ||
+          x.startsAt.localeCompare(y.startsAt),
+      ),
     past: all
       .filter((d) => d.starts_at < cut && d.seats_taken > 0)
       .reverse()

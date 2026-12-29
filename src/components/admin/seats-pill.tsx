@@ -1,6 +1,24 @@
 import { cn } from "@/lib/cn";
 
-/** "4/54" seats sold, green while open, red with "Completo" when full. */
+/** How full a departure is: drives the seat pill colour and the trips order. */
+export function fillLevel(taken: number, capacity: number): "open" | "filling" | "almost" | "full" {
+  if (capacity <= 0) return "open";
+  if (taken >= capacity) return "full";
+  const pct = taken / capacity;
+  return pct >= 0.9 ? "almost" : pct >= 0.7 ? "filling" : "open";
+}
+
+const PILL = {
+  open: "bg-green-50 text-green-700 ring-green-200",
+  filling: "bg-orange-50 text-orange-700 ring-orange-300",
+  almost: "bg-red-50 text-red-700 ring-red-300",
+  full: "bg-red-600 text-white ring-red-600",
+} as const;
+
+/**
+ * "4/54" seats sold: green while there is room, orange from 70 %, red from
+ * 90 %, and solid red with "Completo" (orange) once full.
+ */
 export function SeatsPill({
   taken,
   capacity,
@@ -10,20 +28,18 @@ export function SeatsPill({
   capacity: number;
   className?: string;
 }) {
-  const full = capacity > 0 && taken >= capacity;
+  const level = fillLevel(taken, capacity);
   return (
     <span className={cn("inline-flex flex-col items-end gap-0.5", className)}>
       <span
         className={cn(
           "rounded-full px-3 py-1 text-sm font-semibold tabular-nums ring-1 ring-inset",
-          full
-            ? "bg-red-50 text-red-700 ring-red-200"
-            : "bg-green-50 text-green-700 ring-green-200",
+          PILL[level],
         )}
       >
         {taken}/{capacity}
       </span>
-      {full && <span className="text-xs font-semibold text-red-700">Completo</span>}
+      {level === "full" && <span className="text-xs font-semibold text-orange-600">Completo</span>}
     </span>
   );
 }
