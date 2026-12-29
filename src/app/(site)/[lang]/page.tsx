@@ -107,9 +107,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         ) : (
           <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-            {bySoonest.map(({ tour, match }, index) => (
-              <li key={`${tour.slug}-${match?.id ?? "none"}`} className="flex">
-                <TourCard tour={tour} departure={match} priority={index < 2} locale={locale} />
+            {bySoonest.map(({ tour, match, dates }, index) => (
+              <li key={tour.slug} className="flex">
+                <TourCard
+                  tour={tour}
+                  departure={match}
+                  dates={dates}
+                  priority={index < 2}
+                  locale={locale}
+                />
               </li>
             ))}
           </ul>

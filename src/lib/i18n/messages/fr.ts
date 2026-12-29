@@ -201,6 +201,8 @@ export const fr: Dictionary = {
   "Opiniones de clientes": "Avis des clients",
   "Últimas plazas": "Dernières places",
   "Ver viaje": "Voir le voyage",
+  "{n} fechas disponibles": "{n} dates disponibles",
+  "Salidas: {dates} a las {time}": "Départs : {dates} à {time}",
   "Próxima salida: {date} a las {time}": "Prochain départ : {date} à {time}",
   "Nuevas fechas próximamente": "Nouvelles dates prochainement",
   Desde: "À partir de",

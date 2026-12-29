@@ -74,7 +74,12 @@ function departureMatches(d: Departure, f: CatalogFilters): boolean {
   return true;
 }
 
-export type CatalogResult = { tour: TourSummary; match: Departure | null };
+export type CatalogResult = {
+  tour: TourSummary;
+  match: Departure | null;
+  /** Every matching bookable date, for the card's date badge (filterDepartures). */
+  dates?: Departure[];
+};
 
 /**
  * Applies filters. With no date/size/price/duration filter every tour in the
@@ -96,18 +101,16 @@ export function filterTours(tours: TourSummary[], f: CatalogFilters): CatalogRes
 }
 
 /**
- * Same results with one entry per matching open departure, so a trip with two
- * open dates shows as two cards (owner, 2026-12-28). Tours without one keep a
- * single entry.
+ * Same results, one card per trip, carrying all its matching bookable dates so
+ * the card badge reads "3 · 10 ENE" and the visitor picks the date on the trip
+ * page (owner, 2026-12-28 evening; replaces one card per date). Trips that
+ * differ in anything but the date are separate tours, so they keep their own card.
  */
 export function filterDepartures(tours: TourSummary[], f: CatalogFilters): CatalogResult[] {
-  const out: CatalogResult[] = [];
-  for (const r of filterTours(tours, f)) {
-    const matches = r.tour.departures.filter((d) => departureMatches(d, f));
-    if (matches.length <= 1) out.push(r);
-    else for (const m of matches) out.push({ tour: r.tour, match: m });
-  }
-  return sortResults(out, f);
+  return filterTours(tours, f).map((r) => ({
+    ...r,
+    dates: r.tour.departures.filter((d) => departureMatches(d, f) && d.seatsLeft > 0),
+  }));
 }
 
 function sortResults(results: CatalogResult[], f: CatalogFilters): CatalogResult[] {

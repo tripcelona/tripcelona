@@ -199,6 +199,8 @@ export const it: Dictionary = {
   "Opiniones de clientes": "Recensioni dei clienti",
   "Últimas plazas": "Ultimi posti",
   "Ver viaje": "Vedi il viaggio",
+  "{n} fechas disponibles": "{n} date disponibili",
+  "Salidas: {dates} a las {time}": "Partenze: {dates} alle {time}",
   "Próxima salida: {date} a las {time}": "Prossima partenza: {date} alle {time}",
   "Nuevas fechas próximamente": "Nuove date in arrivo",
   Desde: "Da",

@@ -198,6 +198,8 @@ export const ca: Dictionary = {
   "Opiniones de clientes": "Opinions de clients",
   "Últimas plazas": "Últimes places",
   "Ver viaje": "Veure el viatge",
+  "{n} fechas disponibles": "{n} dates disponibles",
+  "Salidas: {dates} a las {time}": "Sortides: {dates} a les {time}",
   "Próxima salida: {date} a las {time}": "Propera sortida: {date} a les {time}",
   "Nuevas fechas próximamente": "Noves dates properament",
   Desde: "Des de",
