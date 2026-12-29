@@ -8,6 +8,7 @@
  */
 import { CalendarDays, Clock, Info, MapPin, Mountain, Timer } from "lucide-react";
 import Image from "next/image";
+import { HERO_MOBILE_IMAGES } from "@/lib/tours/hero-mobile";
 import { Lora } from "next/font/google";
 import Link from "@/components/i18n/link";
 import { ButtonLink } from "@/components/ui/button";
@@ -65,6 +66,7 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
   const first = open[0] ?? null;
   const [head, tail] = splitTitle(tour.title);
   const cover = tour.image ?? tour.images[0] ?? null;
+  const mobileCover = cover ? (HERO_MOBILE_IMAGES[tour.slug] ?? null) : null;
   const meeting = tour.meetingPoint ?? site.meetingPoint;
   const meetingShort = meeting.split(/[,(]/)[0]?.trim() || meeting;
   // With several open dates, the date bits follow the one the visitor chose
@@ -119,6 +121,17 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
             className="pointer-events-none absolute -inset-10 left-[10%] hidden bg-[radial-gradient(closest-side,rgba(252,185,44,0.28),transparent)] lg:block"
           />
           <div className="relative h-[72vh] min-h-[480px] overflow-hidden lg:h-auto lg:min-h-0 lg:rounded-[28px] lg:shadow-[0_30px_70px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.12)]">
+            {mobileCover && (
+              <Image
+                src={mobileCover}
+                alt={cover?.alt || ""}
+                width={900}
+                height={1406}
+                priority
+                sizes="100vw"
+                className="h-full w-full object-cover object-top lg:hidden"
+              />
+            )}
             {cover ? (
               <Image
                 src={cover.url}
@@ -127,7 +140,7 @@ export function TourHero({ tour, locale }: { tour: TourDetail; locale: Locale })
                 height={1125}
                 priority
                 sizes="(min-width: 1024px) 480px, 100vw"
-                className="h-full w-full object-cover object-[center_45%] lg:aspect-[4/5] lg:max-h-[620px] lg:object-[center_40%]"
+                className={`${mobileCover ? "hidden lg:block " : ""}h-full w-full object-cover object-[center_45%] lg:aspect-[4/5] lg:max-h-[620px] lg:object-[center_40%]`}
               />
             ) : (
               <div className="h-full w-full bg-[#003882] lg:aspect-[4/5]" />
