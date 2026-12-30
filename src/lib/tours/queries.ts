@@ -6,6 +6,7 @@ import { defaultLocale, type Locale } from "@/lib/i18n/config";
 import { loadOverlay, str, strList } from "@/lib/i18n/overlay";
 import { mediaUrl } from "./media";
 import { destinationPhotos } from "@/lib/photos/library";
+import { listedTours } from "./unlisted";
 import type { Departure, TourDetail, TourImage, TourSummary } from "./types";
 
 /** Cache tag every tour read carries; admin publishes call revalidateTag(TOURS_TAG). */
@@ -109,8 +110,13 @@ function strings(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 }
 
-/** All published tours with upcoming departures. Cached; refreshed hourly or on publish. */
+/** Published tours shown in the site's lists: all but the unlisted ones. */
 export async function getPublishedTours(locale: Locale = defaultLocale): Promise<TourSummary[]> {
+  return listedTours(await getAllPublishedTours(locale));
+}
+
+/** All published tours, unlisted included. Cached; refreshed hourly or on publish. */
+export async function getAllPublishedTours(locale: Locale = defaultLocale): Promise<TourSummary[]> {
   "use cache";
   cacheTag(TOURS_TAG);
   cacheLife("hours");

@@ -63,7 +63,7 @@ export const footerColumns: { title: string; links: { label: string; href: strin
   {
     title: "Destinos",
     links: [
-      { label: "Andorra", href: "/excursiones/andorra-la-vella-mercado-de-navidad" },
+      { label: "Andorra", href: "/excursiones/andorra-nieve-grandvalira-andorra-la-vella" },
       { label: "Baños de Llo y Puigcerdà", href: "/excursiones/banos-termales-llo-puigcerda" },
       { label: "Les Angles", href: "/excursiones/les-angles-nieve-animales-tobogan" },
     ],
