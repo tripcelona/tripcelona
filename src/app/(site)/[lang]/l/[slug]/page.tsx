@@ -8,7 +8,7 @@ import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { isLocale } from "@/lib/i18n/config";
 import { getLandingPreview, getPublishedLanding } from "@/lib/landings/queries";
 import { getSiteSettings } from "@/lib/settings";
-import { getPublishedTours } from "@/lib/tours/queries";
+import { getAllPublishedTours } from "@/lib/tours/queries";
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
@@ -46,7 +46,7 @@ async function LandingBody({
     landing = preview ? await getLandingPreview(slug, preview) : null;
   }
   if (!landing) notFound();
-  const [tours, settings] = await Promise.all([getPublishedTours(locale), getSiteSettings()]);
+  const [tours, settings] = await Promise.all([getAllPublishedTours(locale), getSiteSettings()]);
   const tour = landing.tourSlug ? (tours.find((x) => x.slug === landing.tourSlug) ?? null) : null;
   const Design = DESIGNS[landing.slug] ?? DefaultLanding;
   return (
