@@ -7,5 +7,6 @@
  * only cover unimportant parts such as the ground).
  */
 export const HERO_MOBILE_IMAGES: Record<string, string> = {
-  "banos-termales-llo-puigcerda": "/photos/tours/banos-termales-llo-puigcerda/00-piscina-nieve-movil-v3.jpg",
+  "banos-termales-llo-puigcerda":
+    "/photos/tours/banos-termales-llo-puigcerda/00-piscina-nieve-movil-v3.jpg",
 };
