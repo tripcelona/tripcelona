@@ -94,7 +94,7 @@ insert into public.content_translations (entity, entity_id, locale, field, value
 ('faq','59107c8e-abf9-4dc4-9b30-8b997bb5cf81','it','question',$j$"Cosa succede se perdo il pullman del ritorno?"$j$::jsonb),
 ('faq','59107c8e-abf9-4dc4-9b30-8b997bb5cf81','it','answer',$j$"Se non siete al punto di incontro all'ora concordata per il ritorno, dovrete rientrare per conto vostro. Aspettiamo al massimo 10 minuti."$j$::jsonb),
 ('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','it','question',$j$"Come posso contattarvi?"$j$::jsonb),
-('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','it','answer',$j$"Scriveteci a contact.achrafmsr@gmail.com o chiamateci al +34 666 69 69 54 (anche su WhatsApp)."$j$::jsonb),
+('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','it','answer',$j$"Scriveteci a contact.achrafmsr@gmail.com o chiamateci al +34 672 43 50 80 (anche su WhatsApp)."$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','it','title',$j$"Cosa portare a un'escursione di un giorno: la lista completa"$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','it','excerpt',$j$"Zaino, abbigliamento a strati, cibo e calzature: la lista pratica di tutto ciò che serve per un'escursione di un giorno in montagna da Barcellona."$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','it','seo_title',$j$"Cosa portare a un'escursione di un giorno: lista completa"$j$::jsonb),

@@ -94,7 +94,7 @@ insert into public.content_translations (entity, entity_id, locale, field, value
 ('faq','59107c8e-abf9-4dc4-9b30-8b997bb5cf81','ca','question',$j$"Què passa si perdo l'autobús de tornada?"$j$::jsonb),
 ('faq','59107c8e-abf9-4dc4-9b30-8b997bb5cf81','ca','answer',$j$"Si no sou al punt de trobada a l'hora acordada per a la tornada, haureu de tornar pel vostre compte. Esperem un màxim de 10 minuts."$j$::jsonb),
 ('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','ca','question',$j$"Com puc contactar amb vosaltres?"$j$::jsonb),
-('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','ca','answer',$j$"Escriviu-nos a contact.achrafmsr@gmail.com o truqueu-nos al +34 666 69 69 54 (també per WhatsApp)."$j$::jsonb),
+('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','ca','answer',$j$"Escriviu-nos a contact.achrafmsr@gmail.com o truqueu-nos al +34 672 43 50 80 (també per WhatsApp)."$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','ca','title',$j$"Què portar a una excursió d'un dia: la llista completa"$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','ca','excerpt',$j$"Motxilla, roba per capes, menjar i calçat: la llista pràctica de tot el que necessiteu per a una excursió d'un dia a la muntanya des de Barcelona."$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','ca','seo_title',$j$"Què portar a una excursió d'un dia: llista completa"$j$::jsonb),

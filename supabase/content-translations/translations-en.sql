@@ -94,7 +94,7 @@ insert into public.content_translations (entity, entity_id, locale, field, value
 ('faq','59107c8e-abf9-4dc4-9b30-8b997bb5cf81','en','question',$j$"What happens if I miss the return bus?"$j$::jsonb),
 ('faq','59107c8e-abf9-4dc4-9b30-8b997bb5cf81','en','answer',$j$"If you are not at the meeting point at the agreed return time, you will have to make your own way back. We wait a maximum of 10 minutes."$j$::jsonb),
 ('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','en','question',$j$"How can I contact you?"$j$::jsonb),
-('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','en','answer',$j$"Write to us at contact.achrafmsr@gmail.com or call us on +34 666 69 69 54 (also on WhatsApp)."$j$::jsonb),
+('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','en','answer',$j$"Write to us at contact.achrafmsr@gmail.com or call us on +34 672 43 50 80 (also on WhatsApp)."$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','en','title',$j$"What to bring on a day trip: the complete list"$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','en','excerpt',$j$"Backpack, layered clothing, food and footwear: the practical list of everything you need for a day trip to the mountains from Barcelona."$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','en','seo_title',$j$"What to bring on a day trip: complete list"$j$::jsonb),
