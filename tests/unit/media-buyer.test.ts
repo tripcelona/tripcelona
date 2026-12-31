@@ -68,13 +68,13 @@ describe("conversions API payloads", () => {
   it("hashes email and phone and keeps the shared event id", async () => {
     const { metaPurchaseEvent, tiktokPurchaseEvent, normalisePhone } =
       await import("@/lib/tracking/conversions");
-    expect(normalisePhone("666 69 69 54")).toBe("34666696954");
+    expect(normalisePhone("600 11 22 33")).toBe("34600112233");
     expect(normalisePhone("+33 6 12 34 56 78")).toBe("33612345678");
     const facts = {
       eventId: "b1",
       reference: "TC-2026-0001",
       email: " Ana@Example.com ",
-      phone: "666696954",
+      phone: "600112233",
       valueCents: 7000,
       items: [{ id: "andorra", name: "Andorra", quantity: 2, priceCents: 3500 }],
       attribution: { consent: true, fbp: "fb.1.1.1", ttclid: "tt" },
@@ -82,7 +82,7 @@ describe("conversions API payloads", () => {
     const meta = metaPurchaseEvent(facts, 1_700_000_000_000);
     expect(meta.event_id).toBe("b1");
     expect(meta.user_data.em).toEqual([sha("ana@example.com")]);
-    expect(meta.user_data.ph).toEqual([sha("34666696954")]);
+    expect(meta.user_data.ph).toEqual([sha("34600112233")]);
     expect(meta.custom_data).toMatchObject({
       value: 70,
       currency: "EUR",

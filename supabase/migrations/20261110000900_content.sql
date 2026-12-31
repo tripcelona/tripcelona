@@ -121,7 +121,7 @@ grant execute on function public.hit_rate_limit(text, integer, integer) to servi
 -- Values observed on the live site (2026-11-10). Email stays null until the
 -- owner sets a company address (PRD §5.5: the live one is a personal Gmail).
 insert into public.settings (key, value) values
-  ('whatsapp', '"+34 666 69 69 54"'::jsonb),
+  ('whatsapp', '"+34 672 43 50 80"'::jsonb),
   ('email', 'null'::jsonb),
   ('socials', '{}'::jsonb),
   ('banner', '{"active": false, "text": "", "href": ""}'::jsonb),
@@ -134,5 +134,5 @@ insert into public.settings (key, value) values
   ('quote_note', to_jsonb('Grupos desde 8 personas. Descuento del 10% a partir de 15 personas y del 15% a partir de 30.'::text))
 on conflict (key) do nothing;
 -- phone may be missing on a fresh production database (seed.sql is dev only).
-insert into public.settings (key, value) values ('phone', '"+34 666 69 69 54"'::jsonb)
+insert into public.settings (key, value) values ('phone', '"+34 672 43 50 80"'::jsonb)
 on conflict (key) do nothing;

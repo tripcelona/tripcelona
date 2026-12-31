@@ -94,7 +94,7 @@ insert into public.content_translations (entity, entity_id, locale, field, value
 ('faq','59107c8e-abf9-4dc4-9b30-8b997bb5cf81','fr','question',$j$"Que se passe-t-il si je rate l'autocar du retour ?"$j$::jsonb),
 ('faq','59107c8e-abf9-4dc4-9b30-8b997bb5cf81','fr','answer',$j$"Si vous n'êtes pas au point de rendez-vous à l'heure convenue pour le retour, vous devrez rentrer par vos propres moyens. Nous attendons 10 minutes au maximum."$j$::jsonb),
 ('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','fr','question',$j$"Comment puis-je vous contacter ?"$j$::jsonb),
-('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','fr','answer',$j$"Écrivez-nous à contact.achrafmsr@gmail.com ou appelez-nous au +34 666 69 69 54 (également sur WhatsApp)."$j$::jsonb),
+('faq','3278a963-b9c1-44ca-99d2-f76c579d6128','fr','answer',$j$"Écrivez-nous à contact.achrafmsr@gmail.com ou appelez-nous au +34 672 43 50 80 (également sur WhatsApp)."$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','fr','title',$j$"Que prendre pour une excursion d'une journée : la liste complète"$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','fr','excerpt',$j$"Sac à dos, vêtements en couches, nourriture et chaussures : la liste pratique de tout ce dont vous avez besoin pour une excursion d'une journée à la montagne depuis Barcelone."$j$::jsonb),
 ('post','4b46ce44-57b7-4fc2-98f2-d2d129e61337','fr','seo_title',$j$"Que prendre pour une excursion d'une journée : liste complète"$j$::jsonb),

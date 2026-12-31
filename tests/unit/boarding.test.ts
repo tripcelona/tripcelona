@@ -3,9 +3,9 @@ import { whatsappTicketHref } from "@/lib/tickets/display";
 
 describe("WhatsApp ticket link", () => {
   it("adds +34 to Spanish mobiles and keeps international numbers", () => {
-    expect(whatsappTicketHref("666 69 69 54", "hola")).toBe("https://wa.me/34666696954?text=hola");
+    expect(whatsappTicketHref("600 11 22 33", "hola")).toBe("https://wa.me/34600112233?text=hola");
     expect(whatsappTicketHref("+33 6 12 34 56 78", "x")).toBe("https://wa.me/33612345678?text=x");
-    expect(whatsappTicketHref("0034666696954", "x")).toBe("https://wa.me/34666696954?text=x");
+    expect(whatsappTicketHref("0034600112233", "x")).toBe("https://wa.me/34600112233?text=x");
     expect(whatsappTicketHref(null, "x")).toBeNull();
     expect(whatsappTicketHref("123", "x")).toBeNull();
   });
