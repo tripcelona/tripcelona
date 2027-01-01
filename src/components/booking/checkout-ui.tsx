@@ -237,7 +237,7 @@ export function PaymentMethodCard({ gateway }: { gateway: CheckoutGateway }) {
               return row(
                 m,
                 "PayPal",
-                secure("Pago seguro con tu cuenta PayPal"),
+                secure("No necesitas cuenta PayPal: paga con tarjeta"),
                 <Image
                   src={PAYPAL_LOGO}
                   alt="PayPal"

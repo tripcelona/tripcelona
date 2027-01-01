@@ -101,7 +101,9 @@ export function AutoSwitchPay({
             {paypal ? t("Pagar con PayPal") : t("Pagar con tarjeta de otra forma")}
           </span>
           {paypal ? (
-            <span className="block text-xs text-tertiary">{t("Con tu cuenta PayPal")}</span>
+            <span className="block text-xs text-tertiary">
+              {t("No necesitas cuenta PayPal: paga con tarjeta")}
+            </span>
           ) : (
             <span className="mt-1 flex items-center gap-2.5">
               <Image
@@ -150,7 +152,9 @@ export function AutoSwitchPay({
               <span className="block text-sm font-semibold text-primary sm:text-base">
                 {t("Pagar con PayPal")}
               </span>
-              <span className="block text-xs text-tertiary">{t("Con tu cuenta PayPal")}</span>
+              <span className="block text-xs text-tertiary">
+                {t("No necesitas cuenta PayPal: paga con tarjeta")}
+              </span>
             </span>
             <ChevronsRight
               aria-hidden

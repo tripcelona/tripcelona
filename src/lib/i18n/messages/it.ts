@@ -891,8 +891,8 @@ export const it: Dictionary = {
   "Te llevamos al pago seguro en {n} s…": "Ti portiamo al pagamento sicuro tra {n} s…",
   "Te llevamos al pago seguro…": "Ti portiamo al pagamento sicuro…",
   "Tarjeta de crédito, débito o Apple Pay": "Carta di credito, debito o Apple Pay",
-  "Con tu cuenta PayPal": "Con il tuo conto PayPal",
   "Comprobando el pago con tu banco…": "Verifica del pagamento con la tua banca…",
   "o": "oppure",
   "Ver todos los métodos de pago": "Vedi tutti i metodi di pagamento",
+  "No necesitas cuenta PayPal: paga con tarjeta": "Non serve un conto PayPal: paga con carta",
 };

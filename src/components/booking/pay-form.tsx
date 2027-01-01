@@ -88,7 +88,7 @@ export function PayForm({
                   <span className="font-medium text-primary">
                     PayPal
                     <span className="block text-sm font-normal text-tertiary">
-                      {t("Pago seguro con tu cuenta PayPal")}
+                      {t("No necesitas cuenta PayPal: paga con tarjeta")}
                     </span>
                   </span>
                   <Image

@@ -54,7 +54,9 @@ export function buildOrderRequest(payment: {
         experience_context: {
           brand_name: "Tripcelona",
           locale: PAYPAL_LOCALES[payment.locale] ?? "es-ES",
-          landing_page: "LOGIN",
+          // Card form first: no PayPal account needed (owner, 2027-01-01);
+          // PayPal users can still log in from that page.
+          landing_page: "GUEST_CHECKOUT",
           shipping_preference: "NO_SHIPPING",
           user_action: "PAY_NOW",
           payment_method_preference: "IMMEDIATE_PAYMENT_REQUIRED",
