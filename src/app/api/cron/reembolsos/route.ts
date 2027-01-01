@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { updateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { appSecret } from "@/lib/email/config";
 import { audit } from "@/lib/auth/audit";
 import { refundBooking } from "@/lib/payments/service";
@@ -59,6 +59,7 @@ export async function GET(req: Request) {
     await audit(null, "booking.refund_queued", "bookings", r.booking_id, result);
     done.push({ id: r.id, ...result });
   }
-  if (done.length) updateTag(TOURS_TAG);
+  // updateTag only works in server actions; a route handler revalidates.
+  if (done.length) revalidateTag(TOURS_TAG, "max");
   return NextResponse.json({ processed: done });
 }
