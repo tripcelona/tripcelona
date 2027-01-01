@@ -893,4 +893,5 @@ export const it: Dictionary = {
   "Pagar con otro método": "Paga con un altro metodo",
   "Tarjeta de crédito, débito o Apple Pay": "Carta di credito, debito o Apple Pay",
   "Con tu cuenta PayPal": "Con il tuo conto PayPal",
+  "Comprobando el pago con tu banco…": "Verifica del pagamento con la tua banca…",
 };

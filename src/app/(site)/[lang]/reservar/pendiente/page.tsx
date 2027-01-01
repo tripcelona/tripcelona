@@ -10,6 +10,7 @@ import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getBookingDetails } from "@/lib/booking/details";
 import { isPickableMethod, nextGateway, payStepProviders } from "@/lib/payments/config";
 import { AutoSwitchPay } from "@/components/booking/auto-switch-pay";
+import { BankCheck } from "@/components/booking/bank-check";
 import { PayForm } from "@/components/booking/pay-form";
 import { TransferInstructions } from "@/components/booking/transfer-instructions";
 import { transferConfig } from "@/lib/payments/bank-link";
@@ -142,20 +143,29 @@ async function Pending({
   const providers = onlyPicked ? offered.filter((p) => p === wanted) : offered;
   const preselected = providers.find((p) => p === wanted) ?? providers[0];
   const canPay = providers.length > 0;
-  // A gateway that just failed sends the customer on to the next one by
-  // itself (owner, 2027-01-01). ?elegir=1 ("Elegir otro método") stops it.
+  // After a Redsys (card or Bizum) failure the customer is sent on to Stripe
+  // by itself (owner, 2027-01-01), but ONLY once the bank's own notification
+  // has confirmed the refusal, so nobody can be charged twice. Until it
+  // arrives the page re-checks every 3 s (5 tries, ?intento=n); with no answer
+  // every method is shown as before. ?elegir=1 ("Pagar con otro método") stops it.
   const failedVia = first(params.fallo);
-  const autoNext =
-    failed && !transfer && first(params.elegir) !== "1"
-      ? nextGateway(failedVia, offered)
-      : undefined;
+  const redsysTry =
+    failed &&
+    (failedVia === "redsys" || failedVia === "bizum") &&
+    !transfer &&
+    first(params.elegir) !== "1";
+  const bank = redsysTry ? await lastRedsysStatus(booking.id) : null;
+  const tries = Number(first(params.intento)) || 0;
+  const checking = bank === "pending" && tries < 5;
+  const autoNext = bank === "failed" ? nextGateway(failedVia, offered) : undefined;
+  const hideIntro = checking || !!autoNext;
   return (
     <>
       <ClearCart />
       <h1 className="text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:text-[2.5rem]">
         {transfer ? t("Reserva pendiente de transferencia") : t("Revisa y paga tu reserva")}
       </h1>
-      {!autoNext && (
+      {!hideIntro && (
         <p className="mt-2 text-tertiary">
           {transfer
             ? t("Tus plazas están guardadas. Solo falta que llegue tu transferencia.")
@@ -164,7 +174,7 @@ async function Pending({
               )}
         </p>
       )}
-      {notice && !autoNext && (
+      {notice && !hideIntro && (
         <div className="mt-4">
           <FormAlert message={notice} />
         </div>
@@ -185,7 +195,12 @@ async function Pending({
           {t("¿Prefieres pagar ahora de otra forma? También puedes:")}
         </p>
       )}
-      {autoNext ? (
+      {checking ? (
+        <BankCheck
+          locale={locale}
+          nextHref={`/reservar/pendiente?id=${booking.id}&pago=error&fallo=${failedVia}&intento=${tries + 1}`}
+        />
+      ) : autoNext ? (
         <AutoSwitchPay
           bookingId={booking.id}
           locale={locale}
@@ -245,6 +260,24 @@ async function Pending({
       </p>
     </>
   );
+}
+
+/**
+ * The state of this booking's latest Redsys try: "failed" only when the bank's
+ * notification said so (raw_event saved), "pending" while no answer arrived.
+ */
+async function lastRedsysStatus(bookingId: string): Promise<string | null> {
+  const { data } = await createAdminClient()
+    .from("payments")
+    .select("status, raw_event")
+    .eq("booking_id", bookingId)
+    .eq("provider", "redsys")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) return null;
+  if (data.status === "failed" && !data.raw_event) return null;
+  return data.status;
 }
 
 /** The transfer this booking is waiting for, with the account to pay into. */

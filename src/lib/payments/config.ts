@@ -238,10 +238,11 @@ export const paymentUrls = (bookingId: string, locale: Locale = "es", via?: Paym
 
 /**
  * Automatic switch after a failed payment (owner, 2027-01-01: "if Redsys
- * fails, send them to another gateway"). The chain only moves forward, so it
- * can never loop: Redsys card or Bizum -> Stripe -> PayPal -> every method.
+ * fails, send them to another gateway"): Redsys card or Bizum -> Stripe.
+ * Only after the bank confirmed the refusal (see the pay page). Nothing
+ * follows Stripe, so it can never loop.
  */
-const FALLBACK_CHAIN: PaymentProvider[] = ["redsys", "stripe", "paypal"];
+const FALLBACK_CHAIN: PaymentProvider[] = ["redsys", "stripe"];
 
 export function nextGateway(
   failed: string,
