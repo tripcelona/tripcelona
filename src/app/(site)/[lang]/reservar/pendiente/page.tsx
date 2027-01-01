@@ -155,13 +155,15 @@ async function Pending({
       <h1 className="text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-primary md:text-[2.5rem]">
         {transfer ? t("Reserva pendiente de transferencia") : t("Revisa y paga tu reserva")}
       </h1>
-      <p className="mt-2 text-tertiary">
-        {transfer
-          ? t("Tus plazas están guardadas. Solo falta que llegue tu transferencia.")
-          : t(
-              "Guardamos tus plazas durante 15 minutos. La reserva se confirma en cuanto el banco autoriza el pago.",
-            )}
-      </p>
+      {!autoNext && (
+        <p className="mt-2 text-tertiary">
+          {transfer
+            ? t("Tus plazas están guardadas. Solo falta que llegue tu transferencia.")
+            : t(
+                "Guardamos tus plazas durante 15 minutos. La reserva se confirma en cuanto el banco autoriza el pago.",
+              )}
+        </p>
+      )}
       {notice && !autoNext && (
         <div className="mt-4">
           <FormAlert message={notice} />

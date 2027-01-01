@@ -72,9 +72,7 @@ export function AutoSwitchPay({
         {t("No hemos podido completar el pago")}
       </h2>
       <p className="mt-1 text-tertiary">
-        {t(
-          "El motivo puede ser tu tarjeta o tu banco. No te preocupes: tus plazas siguen guardadas. Prueba a pagar de otra forma.",
-        )}
+        {t("El motivo puede ser tu tarjeta o tu banco. Prueba a pagar de otra forma.")}
       </p>
 
       <button
