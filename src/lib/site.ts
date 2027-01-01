@@ -34,7 +34,7 @@ export const primaryNav: NavItem[] = [
   {
     label: "Ofertas de viajes",
     href: "/ofertas-de-viajes",
-    children: [{ label: "Agenda de eventos", href: "/eventos" }],
+    children: [{ label: "Agenda de eventos", href: "/ofertas-de-viajes" }],
   },
   { label: "Sobre nosotros", href: "/sobre-nosotros" },
   { label: "Blog", href: "/blog" },
