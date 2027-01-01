@@ -880,8 +880,9 @@ export const en: Dictionary = {
   "Pago 100 % seguro · Datos cifrados (SSL)": "100% secure payment · Encrypted data (SSL)",
   "Te llevamos al pago seguro en {n} s…": "Taking you to secure payment in {n} s…",
   "Te llevamos al pago seguro…": "Taking you to secure payment…",
-  "Pagar con otro método": "Pay with another method",
   "Tarjeta de crédito, débito o Apple Pay": "Credit card, debit card or Apple Pay",
   "Con tu cuenta PayPal": "With your PayPal account",
   "Comprobando el pago con tu banco…": "Checking the payment with your bank…",
+  "o": "or",
+  "Ver todos los métodos de pago": "See all payment methods",
 };

@@ -205,6 +205,7 @@ async function Pending({
           bookingId={booking.id}
           locale={locale}
           next={autoNext}
+          paypalOffered={offered.includes("paypal")}
           chooseHref={`/reservar/pendiente?id=${booking.id}&pago=error&fallo=${failedVia}&elegir=1`}
         />
       ) : canPay ? (

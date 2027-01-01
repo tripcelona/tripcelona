@@ -183,6 +183,16 @@
   }
 }
 
+@keyframes tc-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
 @keyframes tc-wa-breathe {
   0%,
   100% {
