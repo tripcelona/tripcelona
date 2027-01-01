@@ -187,7 +187,6 @@ async function Pending({
         <AutoSwitchPay
           bookingId={booking.id}
           locale={locale}
-          failed={failedVia}
           next={autoNext}
           chooseHref={`/reservar/pendiente?id=${booking.id}&pago=error&fallo=${failedVia}&elegir=1`}
         />

@@ -881,8 +881,14 @@ export const ca: Dictionary = {
   "Cada pasajero recibe su propio ticket con su nombre y su código QR.":
     "Cada passatger rep el seu propi tiquet amb el seu nom i el seu codi QR.",
   "Corregir los datos de los pasajeros": "Corregir les dades dels passatgers",
-  "El pago con {failed} no ha funcionado. Te llevamos a {next} para pagar de forma segura.": "El pagament amb {failed} no ha funcionat. Et portem a {next} per pagar de manera segura.",
-  "Redirigiendo en {n} s…": "Redirigint en {n} s…",
-  "Redirigiendo…": "Redirigint…",
-  "Pagar con {next}": "Paga amb {next}",
+  "No hemos podido completar el pago": "No hem pogut completar el pagament",
+  "El motivo puede ser tu tarjeta o tu banco. No te preocupes: tus plazas siguen guardadas. Prueba a pagar de otra forma.":
+    "El motiu pot ser la teva targeta o el teu banc. No pateixis: les teves places continuen reservades. Prova de pagar d'una altra manera.",
+  "Pagar con tarjeta de otra forma": "Paga amb targeta d'una altra manera",
+  "Pago 100 % seguro · Datos cifrados (SSL)": "Pagament 100 % segur · Dades xifrades (SSL)",
+  "Te llevamos al pago seguro en {n} s…": "Et portem al pagament segur en {n} s…",
+  "Te llevamos al pago seguro…": "Et portem al pagament segur…",
+  "Pagar con otro método": "Paga amb un altre mètode",
+  "Tarjeta de crédito, débito o Apple Pay": "Targeta de crèdit, dèbit o Apple Pay",
+  "Con tu cuenta PayPal": "Amb el teu compte PayPal",
 };
