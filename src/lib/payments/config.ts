@@ -85,6 +85,16 @@ export async function stripeConfig(env?: PaymentEnv): Promise<StripeConfig | nul
   return { secretKey, webhookSecret, baseUrl: override || STRIPE_BASE_URL };
 }
 
+/**
+ * Stripe's public key (pk_live_…/pk_test_…) for the card form inside our
+ * page. Public by design (it ships to the browser). Null when not saved.
+ */
+export async function stripePublishableKey(env?: PaymentEnv): Promise<string | null> {
+  const e = env ?? (await paymentEnv());
+  const key = e.STRIPE_PUBLISHABLE_KEY?.trim();
+  return key && /^pk_(live|test)_/.test(key) ? key : null;
+}
+
 export type PaypalConfig = PaypalCredentials & { baseUrl: string; live: boolean };
 
 /**

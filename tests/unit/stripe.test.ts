@@ -60,4 +60,20 @@ describe("Stripe events", () => {
     expect(p.get("line_items[0][price_data][unit_amount]")).toBe("16500");
     expect(p.get("line_items[0][price_data][currency]")).toBe("eur");
   });
+  it("embedded session: ui_mode embedded + return_url, no success/cancel", () => {
+    const p = buildCheckoutSession({
+      order: "ORDER2",
+      amountCents: 18000,
+      description: "TC-2 · Tour",
+      okUrl: "https://x/ok",
+      koUrl: "https://x/ko",
+      expiresAt: 1,
+      embedded: true,
+    });
+    expect(p.get("ui_mode")).toBe("embedded");
+    expect(p.get("return_url")).toBe("https://x/ok");
+    expect(p.get("success_url")).toBeNull();
+    expect(p.get("cancel_url")).toBeNull();
+    expect(p.get("line_items[0][price_data][unit_amount]")).toBe("18000");
+  });
 });

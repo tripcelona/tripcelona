@@ -907,4 +907,6 @@ export const fr: Dictionary = {
   "o": "ou",
   "Ver todos los métodos de pago": "Voir tous les moyens de paiement",
   "No necesitas cuenta PayPal: paga con tarjeta": "Pas besoin de compte PayPal : payez par carte",
+  "Paga con tarjeta o Apple Pay": "Payez par carte ou Apple Pay",
+  "Cargando el pago seguro…": "Chargement du paiement sécurisé…",
 };

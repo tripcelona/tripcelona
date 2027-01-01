@@ -11,6 +11,7 @@ export const PAYMENT_FIELDS = [
   "PAYMENT_PROVIDER",
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",
+  "STRIPE_PUBLISHABLE_KEY",
   "PAYCOMET_API_KEY",
   "PAYCOMET_TERMINAL",
   "PAYCOMET_CUSTOMER_CODE",
@@ -87,6 +88,7 @@ const VAULT_FIELDS = [
   "TRANSFER_IBAN",
   "TRANSFER_HOLDER",
   "REDSYS_BIZUM",
+  "STRIPE_PUBLISHABLE_KEY",
 ] as const satisfies readonly PaymentField[];
 
 /** Vault values for those settings; a value saved in the admin still wins. */

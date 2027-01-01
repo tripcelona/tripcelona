@@ -51,6 +51,7 @@ const HOLD_TTL = "15 minutes";
 export type StartPaymentResult =
   | { ok: true; kind: "form"; action: string; fields: SignedRequest }
   | { ok: true; kind: "redirect"; url: string }
+  | { ok: true; kind: "embedded"; clientSecret: string }
   | {
       ok: false;
       reason: "not_configured" | "not_found" | "not_pending" | "no_seats" | "transfer_too_late";
@@ -66,6 +67,8 @@ export async function startPayment(
   bookingId: string,
   locale: Locale = "es",
   chosen?: string,
+  /** Stripe only: card form inside our page (after a confirmed Redsys refusal). */
+  embedded = false,
 ): Promise<StartPaymentResult> {
   // Stripe is accepted as the backup gateway only when the customer picked it.
   const available = await payStepProviders(chosen === "stripe", undefined, chosen === "bizum");
@@ -146,14 +149,18 @@ export async function startPayment(
   const urls = paymentUrls(booking.id, locale, provider);
 
   if (provider === "stripe") {
-    const url = await createStripeSession((await stripeConfig())!, {
+    const session = await createStripeSession((await stripeConfig())!, {
       order,
       amountCents: totalCents,
       description,
       email: booking.email,
       okUrl: stripeReturnUrl(booking.id, locale),
       koUrl: urls.koUrl,
+      embedded,
     });
+    if (session && embedded && session.clientSecret)
+      return { ok: true, kind: "embedded", clientSecret: session.clientSecret };
+    const url = embedded ? null : session?.url;
     if (!url) {
       await db
         .from("payments")
@@ -220,11 +227,14 @@ export async function startPayment(
   return { ok: true, kind: "form", action: config.redirectUrl, fields };
 }
 
-/** POST /v1/checkout/sessions: Stripe answers with the URL of its hosted payment page. */
+/**
+ * POST /v1/checkout/sessions: Stripe answers with the URL of its hosted page,
+ * or (embedded) the client secret the card form inside our page needs.
+ */
 async function createStripeSession(
   config: NonNullable<Awaited<ReturnType<typeof stripeConfig>>>,
   payment: Omit<Parameters<typeof buildCheckoutSession>[0], "expiresAt">,
-): Promise<string | null> {
+): Promise<{ url?: string; clientSecret?: string } | null> {
   try {
     const res = await fetch(`${config.baseUrl}/v1/checkout/sessions`, {
       method: "POST",
@@ -233,6 +243,9 @@ async function createStripeSession(
         Authorization: `Bearer ${config.secretKey}`,
         // The same order never creates two sessions if the customer double-clicks.
         "Idempotency-Key": `checkout-${payment.order}`,
+        // ui_mode "embedded" + Stripe.js v3 initEmbeddedCheckout: pinned so a
+        // newer account API version (which renamed it) can't break the form.
+        ...(payment.embedded ? { "Stripe-Version": "2024-06-20" } : {}),
       },
       // Stripe needs at least 30 minutes; the seat hold is shorter, so a late
       // payment is caught by the amount/seat checks and refunded automatically.
@@ -241,8 +254,13 @@ async function createStripeSession(
         expiresAt: Math.floor(Date.now() / 1000) + 31 * 60,
       }),
     });
-    const json = (await res.json()) as { url?: string; error?: { message?: string } };
-    if (res.ok && json.url) return json.url;
+    const json = (await res.json()) as {
+      url?: string;
+      client_secret?: string;
+      error?: { message?: string };
+    };
+    if (res.ok && (json.url || json.client_secret))
+      return { url: json.url, clientSecret: json.client_secret };
     console.error(`[stripe] checkout refused: HTTP ${res.status} ${json.error?.message ?? ""}`);
   } catch (error) {
     console.error(`[stripe] checkout request failed: ${String(error)}`);

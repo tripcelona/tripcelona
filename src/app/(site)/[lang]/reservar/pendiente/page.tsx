@@ -8,7 +8,13 @@ import { WhatsAppCta } from "@/components/tours/empty-state";
 import { ButtonLink } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getBookingDetails } from "@/lib/booking/details";
-import { isPickableMethod, nextGateway, payStepProviders } from "@/lib/payments/config";
+import {
+  isPickableMethod,
+  nextGateway,
+  payStepProviders,
+  stripePublishableKey,
+} from "@/lib/payments/config";
+import { StripeEmbeddedPay } from "@/components/booking/stripe-embedded-pay";
 import { AutoSwitchPay } from "@/components/booking/auto-switch-pay";
 import { BankCheck } from "@/components/booking/bank-check";
 import { PayForm } from "@/components/booking/pay-form";
@@ -159,6 +165,10 @@ async function Pending({
   const checking = bank === "pending" && tries < 5;
   const autoNext = bank === "failed" ? nextGateway(failedVia, offered) : undefined;
   const hideIntro = checking || !!autoNext;
+  // Stripe's card form opens inside this page when its public key is saved
+  // (owner, 2027-01-01); ?embebido=0 falls back to the button version.
+  const stripeKey =
+    autoNext === "stripe" && first(params.embebido) !== "0" ? await stripePublishableKey() : null;
   return (
     <>
       <ClearCart />
@@ -199,6 +209,15 @@ async function Pending({
         <BankCheck
           locale={locale}
           nextHref={`/reservar/pendiente?id=${booking.id}&pago=error&fallo=${failedVia}&intento=${tries + 1}`}
+        />
+      ) : autoNext && stripeKey ? (
+        <StripeEmbeddedPay
+          bookingId={booking.id}
+          locale={locale}
+          publishableKey={stripeKey}
+          paypalOffered={offered.includes("paypal")}
+          chooseHref={`/reservar/pendiente?id=${booking.id}&pago=error&fallo=${failedVia}&elegir=1`}
+          fallbackHref={`/reservar/pendiente?id=${booking.id}&pago=error&fallo=${failedVia}&embebido=0`}
         />
       ) : autoNext ? (
         <AutoSwitchPay

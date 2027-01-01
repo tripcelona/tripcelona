@@ -16,12 +16,21 @@ export function buildCheckoutSession(payment: {
   okUrl: string;
   koUrl: string;
   expiresAt: number;
+  /** Card form inside our own page (Embedded Checkout) instead of Stripe's page. */
+  embedded?: boolean;
 }): URLSearchParams {
   const p = new URLSearchParams();
   p.set("mode", "payment");
   p.set("client_reference_id", payment.order);
-  p.set("success_url", payment.okUrl);
-  p.set("cancel_url", payment.koUrl);
+  if (payment.embedded) {
+    // Embedded Checkout has no cancel page: after paying Stripe sends the
+    // buyer to return_url, which confirms the booking (same as success_url).
+    p.set("ui_mode", "embedded");
+    p.set("return_url", payment.okUrl);
+  } else {
+    p.set("success_url", payment.okUrl);
+    p.set("cancel_url", payment.koUrl);
+  }
   p.set("locale", "es");
   p.set("expires_at", String(payment.expiresAt));
   p.set("line_items[0][quantity]", "1");

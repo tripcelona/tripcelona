@@ -895,4 +895,6 @@ export const it: Dictionary = {
   "o": "oppure",
   "Ver todos los métodos de pago": "Vedi tutti i metodi di pagamento",
   "No necesitas cuenta PayPal: paga con tarjeta": "Non serve un conto PayPal: paga con carta",
+  "Paga con tarjeta o Apple Pay": "Paga con carta o Apple Pay",
+  "Cargando el pago seguro…": "Caricamento del pagamento sicuro…",
 };

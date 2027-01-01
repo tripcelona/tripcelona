@@ -23,6 +23,7 @@ export async function POST(request: Request) {
   }
 
   if (result.kind === "redirect") return Response.redirect(result.url, 303);
+  if (result.kind === "embedded") return new Response("Unexpected", { status: 500 });
 
   const inputs = Object.entries(result.fields)
     .map(([name, value]) => `<input type="hidden" name="${name}" value="${escapeAttr(value)}">`)
