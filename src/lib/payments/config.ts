@@ -225,12 +225,32 @@ export const PICKABLE_METHODS = [
 export const isPickableMethod = (v: unknown): v is PaymentProvider =>
   typeof v === "string" && (PICKABLE_METHODS as readonly string[]).includes(v);
 
-/** Return pages keep the customer in the language they paid in. */
-export const paymentUrls = (bookingId: string, locale: Locale = "es") => ({
+/**
+ * Return pages keep the customer in the language they paid in. `via` is the
+ * gateway being tried: a failed payment comes back with ?fallo=<via>, so the
+ * pay step can switch to the next gateway on its own (owner, 2027-01-01).
+ */
+export const paymentUrls = (bookingId: string, locale: Locale = "es", via?: PaymentProvider) => ({
   notificationUrl: `${siteUrl()}/api/pagos/redsys/notificacion`,
   okUrl: `${siteUrl()}${localizePath("/reservar/confirmada", locale)}?id=${bookingId}`,
-  koUrl: `${siteUrl()}${localizePath("/reservar/pendiente", locale)}?id=${bookingId}&pago=error`,
+  koUrl: `${siteUrl()}${localizePath("/reservar/pendiente", locale)}?id=${bookingId}&pago=error${via ? `&fallo=${via}` : ""}`,
 });
+
+/**
+ * Automatic switch after a failed payment (owner, 2027-01-01: "if Redsys
+ * fails, send them to another gateway"). The chain only moves forward, so it
+ * can never loop: Redsys card or Bizum -> Stripe -> PayPal -> every method.
+ */
+const FALLBACK_CHAIN: PaymentProvider[] = ["redsys", "stripe", "paypal"];
+
+export function nextGateway(
+  failed: string,
+  offered: PaymentProvider[],
+): PaymentProvider | undefined {
+  const from = FALLBACK_CHAIN.indexOf((failed === "bizum" ? "redsys" : failed) as PaymentProvider);
+  if (from < 0) return undefined;
+  return FALLBACK_CHAIN.slice(from + 1).find((p) => offered.includes(p));
+}
 
 /**
  * Where Stripe sends the buyer back after paying: we read the Checkout Session

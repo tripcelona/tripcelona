@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   // bank still has to clear ("ignored") is shown as it is on the confirmation page.
   const fine = outcome !== "failed" && outcome !== "amount_mismatch";
   return Response.redirect(
-    fine ? paymentUrls(bookingId, locale).okUrl : paymentUrls(bookingId, locale).koUrl,
+    fine ? paymentUrls(bookingId, locale).okUrl : paymentUrls(bookingId, locale, "stripe").koUrl,
     303,
   );
 }

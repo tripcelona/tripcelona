@@ -895,4 +895,8 @@ export const fr: Dictionary = {
   "Cada pasajero recibe su propio ticket con su nombre y su código QR.":
     "Chaque passager reçoit son propre billet avec son nom et son QR code.",
   "Corregir los datos de los pasajeros": "Corriger les informations des passagers",
+  "El pago con {failed} no ha funcionado. Te llevamos a {next} para pagar de forma segura.": "Le paiement avec {failed} n'a pas abouti. Nous vous emmenons vers {next} pour payer en toute sécurité.",
+  "Redirigiendo en {n} s…": "Redirection dans {n} s…",
+  "Redirigiendo…": "Redirection…",
+  "Pagar con {next}": "Payer avec {next}",
 };

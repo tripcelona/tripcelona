@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   const rawLocale = url.searchParams.get("locale") ?? "";
   const locale = isLocale(rawLocale) ? rawLocale : "es";
   const token = url.searchParams.get("token") ?? "";
-  const urls = paymentUrls(bookingId, locale);
+  const urls = paymentUrls(bookingId, locale, "paypal");
 
   const outcome = token ? await settlePaypalOrder(token) : "ignored";
   console.info(`[paypal] return ${outcome}`);

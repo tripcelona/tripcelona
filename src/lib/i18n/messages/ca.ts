@@ -881,4 +881,8 @@ export const ca: Dictionary = {
   "Cada pasajero recibe su propio ticket con su nombre y su código QR.":
     "Cada passatger rep el seu propi tiquet amb el seu nom i el seu codi QR.",
   "Corregir los datos de los pasajeros": "Corregir les dades dels passatgers",
+  "El pago con {failed} no ha funcionado. Te llevamos a {next} para pagar de forma segura.": "El pagament amb {failed} no ha funcionat. Et portem a {next} per pagar de manera segura.",
+  "Redirigiendo en {n} s…": "Redirigint en {n} s…",
+  "Redirigiendo…": "Redirigint…",
+  "Pagar con {next}": "Paga amb {next}",
 };

@@ -8,7 +8,8 @@ import { WhatsAppCta } from "@/components/tours/empty-state";
 import { ButtonLink } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { getBookingDetails } from "@/lib/booking/details";
-import { isPickableMethod, payStepProviders } from "@/lib/payments/config";
+import { isPickableMethod, nextGateway, payStepProviders } from "@/lib/payments/config";
+import { AutoSwitchPay } from "@/components/booking/auto-switch-pay";
 import { PayForm } from "@/components/booking/pay-form";
 import { TransferInstructions } from "@/components/booking/transfer-instructions";
 import { transferConfig } from "@/lib/payments/bank-link";
@@ -141,6 +142,13 @@ async function Pending({
   const providers = onlyPicked ? offered.filter((p) => p === wanted) : offered;
   const preselected = providers.find((p) => p === wanted) ?? providers[0];
   const canPay = providers.length > 0;
+  // A gateway that just failed sends the customer on to the next one by
+  // itself (owner, 2027-01-01). ?elegir=1 ("Elegir otro método") stops it.
+  const failedVia = first(params.fallo);
+  const autoNext =
+    failed && !transfer && first(params.elegir) !== "1"
+      ? nextGateway(failedVia, offered)
+      : undefined;
   return (
     <>
       <ClearCart />
@@ -154,7 +162,7 @@ async function Pending({
               "Guardamos tus plazas durante 15 minutos. La reserva se confirma en cuanto el banco autoriza el pago.",
             )}
       </p>
-      {notice && (
+      {notice && !autoNext && (
         <div className="mt-4">
           <FormAlert message={notice} />
         </div>
@@ -175,7 +183,15 @@ async function Pending({
           {t("¿Prefieres pagar ahora de otra forma? También puedes:")}
         </p>
       )}
-      {canPay ? (
+      {autoNext ? (
+        <AutoSwitchPay
+          bookingId={booking.id}
+          locale={locale}
+          failed={failedVia}
+          next={autoNext}
+          chooseHref={`/reservar/pendiente?id=${booking.id}&pago=error&fallo=${failedVia}&elegir=1`}
+        />
+      ) : canPay ? (
         <PayForm
           bookingId={booking.id}
           locale={locale}

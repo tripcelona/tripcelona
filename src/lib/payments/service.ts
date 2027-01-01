@@ -143,7 +143,7 @@ export async function startPayment(
     lines.length === 1
       ? `${booking.reference} · ${booking.tour_departures.tours.title}`
       : `${lines.length} excursiones · ${lines.map((l) => l.reference).join(", ")}`;
-  const urls = paymentUrls(booking.id, locale);
+  const urls = paymentUrls(booking.id, locale, provider);
 
   if (provider === "stripe") {
     const url = await createStripeSession((await stripeConfig())!, {
