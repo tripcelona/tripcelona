@@ -98,7 +98,6 @@ export function PassengerForm({
                     label={t("Apellidos")}
                     name={k("last")}
                     autoComplete={me ? "family-name" : "off"}
-                    required
                     defaultValue={values[k("last")] ?? last}
                     error={errors[k("last")] ? t(errors[k("last")]) : undefined}
                   />

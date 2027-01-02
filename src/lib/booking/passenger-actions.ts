@@ -69,7 +69,6 @@ export async function savePassengers(
       values[phoneKey] = phone;
       values[docKey] = doc;
       if (!first) errors[firstKey] = "Escribe el nombre.";
-      if (!last) errors[lastKey] = "Escribe los apellidos.";
       if (booker && !phone) errors[phoneKey] = "Escribe tu número de teléfono.";
       else if (phone && !/^\+?[\d\s().-]{6,25}$/.test(phone))
         errors[phoneKey] = booker

@@ -8,8 +8,8 @@ import { PhoneInput } from "@/components/ui/phone-input";
 /**
  * Checkout, before payment (owner, 2026-12-25): one block per seat, so every
  * passenger gets their own ticket with their own name and QR. Passenger 1 is
- * the person booking (name, surname, phone and email required, passed in as
- * `buyer`); passengers 2…n give name and surname, phone optional.
+ * the person booking (name, phone and email required, surname optional, passed in as
+ * `buyer`); passengers 2…n give a name (surname optional), phone optional.
  * Field names: pax_first_{i}, pax_last_{i}, pax_phone_{i} (i from 0).
  */
 export function CheckoutPassengers({
@@ -51,7 +51,6 @@ export function CheckoutPassengers({
             label={t("Apellidos")}
             name={`pax_last_${i}`}
             autoComplete={i === 0 ? "family-name" : "off"}
-            required
             defaultValue={values[`pax_last_${i}`]}
             error={err(`pax_last_${i}`)}
           />

@@ -11,7 +11,7 @@ const clean = (v: FormDataEntryValue | null) =>
 
 /**
  * The passengers typed at checkout (pax_first_i / pax_last_i / pax_phone_i):
- * name + surname required for every seat, phone optional from passenger 2
+ * name required for every seat (surname optional, owner 2027-01-02), phone optional from passenger 2
  * (passenger 1's phone is the booking's own `phone` field).
  */
 export function readCheckoutPassengers(form: FormData, count: number) {
@@ -27,7 +27,6 @@ export function readCheckoutPassengers(form: FormData, count: number) {
     values[`pax_last_${i}`] = last;
     if (i > 0) values[`pax_phone_${i}`] = phone;
     if (!first) errors[`pax_first_${i}`] = "Escribe el nombre.";
-    if (!last) errors[`pax_last_${i}`] = "Escribe los apellidos.";
     if (phone && !/^\+?[0-9 ()-]{6,25}$/.test(phone))
       errors[`pax_phone_${i}`] = "Escribe un teléfono válido o déjalo vacío.";
     passengers.push({ first, last, phone: phone || null });

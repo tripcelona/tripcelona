@@ -14,7 +14,7 @@ export const checkoutSchema = z.object({
     .int("Indica un número entero de viajeros.")
     .min(1, "Mínimo 1 viajero.")
     .max(MAX_TRAVELLERS, `Para más de ${MAX_TRAVELLERS} personas, pide un presupuesto de grupo.`),
-  name: z.string().trim().min(2, "Escribe tu nombre y apellidos.").max(120),
+  name: z.string().trim().min(1, "Escribe el nombre.").max(120),
   email: z.email({ error: "Escribe un email válido." }).trim().max(254),
   phone: z
     .string()
